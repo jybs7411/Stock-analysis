@@ -109,3 +109,12 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - CI(`.github/workflows/ci.yml`): `tools/check-syntax.mjs` · `test-rules.mjs` · `test-forecast.mjs` · `test-worker.mjs` · `build.py` · `smoke.mjs`(빌드본의 모든 탭 열기, 외부 요청은 빈 응답).
 - 리비전 스냅샷(`pentanalyst_rev_snap_v1`)은 IndexedDB `pentanalyst`/`kv` 에 저장(불가하면 localStorage). 동기화 대상 키는 IndexedDB 로 옮기지 않는다.
 - 차트: 퍼센트 스케일(화면 첫 봉 대비, 로그와 배타), 최신 봉 이동 버튼, 구간 고가·저가 표시, Ctrl+Z(그림), Alt+H/V(커서 위치 수평·수직선), Alt+T/F(추세선·피보나치 도구). 차트 영역 안의 버튼은 `chOnDown` 의 제외 목록에 넣어야 클릭된다.
+
+## 화면 구조 UI v2 (2026-12-08, 앱 v1.90.0)
+
+- **헤더 한 줄**(`#appBar`, 고정): 뒤로가기 · 로고 · 5개 섹션(`APP_HUBS`) · 종목 검색 · 미국장 시계 · `⋯`(`#hdrTools`: 동기화 · 외부 링크 · 레벨 · 설정). 폰은 섹션이 하단 5칸 탭바로 간다.
+- **섹션 → 탭**: 오늘(`today`·`watch`·`holdings`·`claude`) / 종목(`analysis`·`bdw`·`prevday`·`multi`) / 발굴(`screener`·`revision`) / 시장(`market`·`fx`·`calendar`) / 연습·도구(`sim`·`arena`·`bdwtools`).
+- **종목 바**(`#symBar`, `symBarSync`): 종목 섹션에서 보조 탭 아래에 고정. 현재 종목(`APP_SYM`)·가격·규칙 신호(`RuleEngine.forEntry`, 일봉이 있을 때만)·관심·종목 리스트·모의 주문. 옆 패널(`mod-dock`)은 기본 닫힘, 여기 버튼으로 연다.
+- **오늘 요약**(`view-today`, `todayRender`): 저장한 손절·매수·목표가에 닿은 종목, 보유 평가, 관심종목 등락. 다른 모듈 데이터를 읽기만 한다.
+- **스크리너**: 필터와 결과가 먼저. 조건 도우미·프리셋·종목 추가는 `scrDrawer` 로 펼친다.
+- **스타일 층**: `<style id="ui2">` 가 메인 스타일·NX 스킨 뒤에서 덮어쓴다. 색 토큰 `--ui-*`, 강조색 1개 + 상승/하락. 본문 글자 12px 이상(표·차트 위 표시는 11px).
