@@ -1490,6 +1490,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
             <select id="chartTypeSel" onchange="chSetType(this.value)" title="차트 유형" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 outline-none focus:border-cyan-400"></select>
             <button type="button" id="btnIndicators" onclick="chOpenIndicators()" class="px-3 py-1 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white font-semibold transition flex items-center gap-1.5"><i class="fa-solid fa-chart-simple"></i>지표 추가</button>
             <button type="button" id="btnLog" onclick="chToggleLog()" title="로그 스케일">로그</button>
+            <button type="button" id="btnPct" onclick="chTogglePct()" title="퍼센트 스케일 (화면 첫 봉 대비)">%</button>
             <button type="button" id="btnAuto" onclick="chToggleAuto()" title="가격 자동 스케일">자동</button>
             <button type="button" id="btnPrev" onclick="chTogglePrev()" title="분봉 차트에 전일 고가·저가·종가 수평선 표시" class="hidden">전일선</button>
             <button type="button" id="btnMagnet" onclick="chToggleMagnet()" title="그림을 그릴 때 캔들의 시·고·저·종가에 달라붙기"><i class="fa-solid fa-magnet mr-1 text-[10px]"></i>자석</button>
@@ -1506,7 +1507,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
               <canvas id="chartOverlay" class="absolute left-0 top-0 pointer-events-none"></canvas>
               <div id="chartLegend" class="absolute top-1.5 left-2 z-10 text-[11px] font-mono-numbers space-y-0.5 pointer-events-none"></div>
               <div id="subLegends" class="absolute inset-0 z-10 pointer-events-none text-[11px] font-mono-numbers"></div>
-              <div class="absolute z-20 bottom-8 right-16 text-[11px]"><button type="button" id="btnExt" onclick="chToggleExt()" title="프리마켓·애프터마켓(장외) 분봉 포함 — 미국 종목 분봉에서만. 장외 봉은 흐리게 표시" class="hidden">장외</button></div>
+              <div class="absolute z-20 bottom-8 right-16 flex gap-1 text-[11px]"><button type="button" id="btnLatest" onclick="chScrollLatest()" title="최신 봉으로 이동" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 hover:text-white"><i class="fa-solid fa-angles-right"></i></button><button type="button" id="btnExt" onclick="chToggleExt()" title="프리마켓·애프터마켓(장외) 분봉 포함 — 미국 종목 분봉에서만. 장외 봉은 흐리게 표시" class="hidden">장외</button></div>
               <div id="studyEditor" class="hidden absolute z-30 top-24 left-3 w-60 bg-slate-900 border border-slate-600 rounded-xl p-3 shadow-2xl"></div>
               <div id="chartLoading" class="hidden absolute inset-0 z-30 grid place-items-center bg-slate-950/60 text-sm text-cyan-300"><span><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>차트 데이터 불러오는 중...</span></div>
               <div id="chartEmpty" class="hidden absolute inset-0 z-20 grid place-items-center text-sm text-slate-500">표시할 시세 데이터가 없습니다. (설정에서 자체 프록시를 연결하세요)</div>
@@ -2216,7 +2217,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     let activeAppTab = 'analysis';
 
     // 앱 버전: 업데이트할 때마다 올린다 (화면 맨 아래에 표시).
-    const APP_VERSION = '1.88.0';
+    const APP_VERSION = '1.89.0';
     (function () { const el = document.getElementById('appVersion'); if (el) el.textContent = `PentAnalyst v${APP_VERSION}`; })();
 
     // ===== 미국장 개장/폐장 시계 (헤더) =====
@@ -7982,7 +7983,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       root: null, mainH: 0, noPreset: false,
       ticker: '', currency: 'USD', interval: 'D', range: '6M',
       sets: {}, hist: [], dsKey: '', tix: null, ha: null,
-      type: 'candles', log: false, auto: true, manual: null, magnet: true,
+      type: 'candles', log: false, pct: false, pctBase: 0, undo: [], auto: true, manual: null, magnet: true,
       barW: 7, R: 0,
       studies: [], drawings: [], tool: 'cursor', draft: null, sel: -1, measure: null,
       presetId: null, presetOpts: {}, presetResult: null, annot: null, showSignals: true, showJournal: true, showPrev: true, sessions: [],
@@ -8135,6 +8136,12 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       if (CH.currency === 'KRW' || CH.currency === 'JPY') return Math.round(p).toLocaleString('en-US');
       const dec = step ? Math.min(5, Math.max(0, Math.ceil(-Math.log10(step) - 1e-9))) : (Math.abs(p) >= 100 ? 2 : Math.abs(p) >= 1 ? 2 : 4);
       return p.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    // 가격축 표기: 퍼센트 스케일이면 화면 첫 봉 종가 대비 등락률
+    function chAxisPrice(p, step) {
+      if (!CH.pctBase) return chFmtPrice(p, step);
+      const q = (p / CH.pctBase - 1) * 100;
+      return `${q > 0.005 ? '+' : ''}${(Math.abs(q) < 0.005 ? 0 : q).toFixed(2)}%`;
     }
     function chFmtVal(v, spec = {}) {
       if (v === null || v === undefined || !Number.isFinite(v)) return '';
@@ -8377,15 +8384,21 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       ctx.save(); ctx.beginPath(); ctx.rect(0, mp.y0, pw, mp.y1 - mp.y0); ctx.clip();
       // 가로 격자 + 축 라벨은 clip 밖에서
       ctx.restore();
-      const step = chNiceStep(sc.hi - sc.lo, Math.max(3, Math.round((mp.y1 - mp.y0) / 55)));
+      const first = CH.hist[Math.min(n - 1, Math.max(0, Math.ceil(chI(0))))];
+      CH.pctBase = CH.pct && first && first.close > 0 ? first.close : 0;
+      const tickCount = Math.max(3, Math.round((mp.y1 - mp.y0) / 55));
+      const step = chNiceStep(sc.hi - sc.lo, tickCount);
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       const priceTicks = [];
-      for (let v = Math.ceil(sc.lo / step) * step; v <= sc.hi; v += step) priceTicks.push(v);
+      if (CH.pctBase) {
+        const toPct = p => (p / CH.pctBase - 1) * 100, qs = chNiceStep(toPct(sc.hi) - toPct(sc.lo), tickCount);
+        for (let q = Math.ceil(toPct(sc.lo) / qs) * qs; q <= toPct(sc.hi); q += qs) priceTicks.push(CH.pctBase * (1 + q / 100));
+      } else for (let v = Math.ceil(sc.lo / step) * step; v <= sc.hi; v += step) priceTicks.push(v);
       priceTicks.forEach(v => {
         const y = Math.round(sc.yOf(v)) + 0.5;
         if (y < mp.y0 + 6 || y > mp.y1 - 6) return;
         ctx.strokeStyle = 'rgba(30,41,59,0.9)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke();
-        ctx.fillStyle = '#64748b'; ctx.fillText(chFmtPrice(v, step), pw + 6, y);
+        ctx.fillStyle = '#64748b'; ctx.fillText(chAxisPrice(v, step), pw + 6, y);
       });
       CH.priceStep = step;
 
@@ -8409,6 +8422,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         }
       });
       chDrawSeries(ctx, sc, i0, i1, chBarColors(mainSts));
+      chDrawHighLow(ctx, sc);
       // 오버레이 선 · 점 · 지그재그 · 수평선
       mainSts.forEach(st => {
         const sp = chSpec(st);
@@ -8442,7 +8456,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       // 사용자 드로잉
       CH.drawings.forEach((d, k) => chDrawDrawing(ctx, sc, d, k === CH.sel));
       ctx.restore();
-      CH.drawings.forEach(d => { if (d.type === 'hline') { const y = sc.yOf(d.pts[0].p); if (y > mp.y0 && y < mp.y1) chAxisTag(ctx, y, chFmtPrice(d.pts[0].p, 0.01), CH_DRAW_COLORS.hline, '#000000'); } });
+      CH.drawings.forEach(d => { if (d.type === 'hline') { const y = sc.yOf(d.pts[0].p); if (y > mp.y0 && y < mp.y1) chAxisTag(ctx, y, chAxisPrice(d.pts[0].p, 0.01), CH_DRAW_COLORS.hline, '#000000'); } });
 
       // 마지막 종가 라인 + 태그
       const last = CH.hist[n - 1];
@@ -8450,7 +8464,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       if (ly > mp.y0 && ly < mp.y1) {
         const col = last.close >= last.open ? CH_UP : CH_DN;
         ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(pw, ly); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-        chAxisTag(ctx, ly, chFmtPrice(last.close, 0.01), col, '#04110b');
+        chAxisTag(ctx, ly, chAxisPrice(last.close, 0.01), col, '#04110b');
       }
 
       // ===== 서브 패널 =====
@@ -8466,6 +8480,26 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ticks.forEach(t => { ctx.fillStyle = t.day ? '#cbd5e1' : '#64748b'; ctx.font = `${t.day ? 'bold ' : ''}10px "JetBrains Mono", monospace`; ctx.fillText(t.text, t.x, CH.layout.dateY + CH_DATE_H / 2 + 1); });
       chPositionLegends();
+      const latest = chEl('btnLatest');
+      if (latest) latest.classList.toggle('hidden', chX(n - 1) <= pw + 1);
+    }
+
+    // 화면에 보이는 구간의 최고가·최저가 표시 (하이킨아시는 실제 가격이 아니라 생략)
+    function chDrawHighLow(ctx, sc) {
+      if (CH.type === 'ha') return;
+      const pw = chPlotW(), a = Math.max(0, Math.ceil(chI(0))), b = Math.min(CH.hist.length - 1, Math.floor(chI(pw)));
+      if (b - a < 2) return;
+      const lineLike = CH.type === 'line' || CH.type === 'area';
+      const hv = c => (lineLike ? c.close : c.high), lv = c => (lineLike ? c.close : c.low);
+      let hi = a, lo = a;
+      for (let i = a + 1; i <= b; i++) { if (hv(CH.hist[i]) > hv(CH.hist[hi])) hi = i; if (lv(CH.hist[i]) < lv(CH.hist[lo])) lo = i; }
+      ctx.save(); ctx.font = '10px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1; ctx.setLineDash([]);
+      [[hi, hv(CH.hist[hi])], [lo, lv(CH.hist[lo])]].forEach(([i, p]) => {
+        const x = chX(i), y = sc.yOf(p), dir = x > pw / 2 ? -1 : 1;
+        ctx.strokeStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dir * 14, y); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.textAlign = dir < 0 ? 'right' : 'left'; ctx.fillText(chFmtPrice(p, 0.01), x + dir * 17, y);
+      });
+      ctx.restore();
     }
 
     function chAxisTag(ctx, y, text, bg, fg) {
@@ -8628,14 +8662,25 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       } catch (e) { return []; }
     }
     function chSaveDrawings() {
-      clearTimeout(CH.saveTimer);
-      CH.saveTimer = setTimeout(() => {
+      const C = CH;
+      clearTimeout(C.saveTimer);
+      C.saveTimer = setTimeout(() => {
         try {
-          const key = `pentanalyst_draw_${CH.ticker}`;
-          if (CH.drawings.length) localStorage.setItem(key, JSON.stringify(CH.drawings.slice(0, 100).map(d => ({ id: d.id, type: d.type, pts: d.pts, color: d.color }))));
+          const key = `pentanalyst_draw_${C.ticker}`;
+          if (C.drawings.length) localStorage.setItem(key, chDrawingsJson(C.drawings));
           else localStorage.removeItem(key);
         } catch (e) { /* 저장 불가 환경 */ }
       }, 250);
+    }
+    const chDrawingsJson = list => JSON.stringify(list.slice(0, 100).map(d => ({ id: d.id, type: d.type, pts: d.pts, color: d.color })));
+    // 그림 되돌리기(Ctrl+Z): 바꾸기 직전 상태를 종목과 함께 쌓는다
+    function chPushUndo(json) { CH.undo.push({ ticker: CH.ticker, json: json || chDrawingsJson(CH.drawings) }); if (CH.undo.length > 30) CH.undo.shift(); }
+    function chUndo() {
+      let u = CH.undo.pop();
+      while (u && u.ticker !== CH.ticker) u = CH.undo.pop();
+      if (!u) return;
+      CH.drawings = JSON.parse(u.json); CH.sel = -1; CH.draft = null;
+      chSaveDrawings(); chDraw(); chDrawOver();
     }
 
     // ---------- 좌표 변환 ----------
@@ -8843,7 +8888,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       const pane = chPaneAt(m.y);
       if (pane) {
         let label = '';
-        if (pane.kind === 'main') label = chFmtPrice(sc.pOf(m.y), 0.01);
+        if (pane.kind === 'main') label = chAxisPrice(sc.pOf(m.y), 0.01);
         else if (pane.scale) label = chFmtVal(pane.scale.pOf(m.y), chSpec(pane.st));
         if (label) chAxisTag(ctx, m.y, label, '#334155', '#f1f5f9');
       }
@@ -8955,7 +9000,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       const ig = chEl('ivIntraGroup'); if (ig) ig.classList.toggle('bg-slate-800', chIsIntra());
       const sel = chEl('chartTypeSel'); if (sel) sel.value = CH.type;
       const tog = (id, on) => { const b = chEl(id); if (b) b.className = `px-2.5 py-1 rounded-lg border transition ${on ? 'bg-cyan-950 border-cyan-600 text-cyan-300 font-semibold' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}`; };
-      tog('btnLog', CH.log); tog('btnAuto', CH.auto); tog('btnMagnet', CH.magnet); tog('btnPrev', CH.showPrev); tog('btnExt', CH.ext);
+      tog('btnLog', CH.log); tog('btnPct', CH.pct); tog('btnAuto', CH.auto); tog('btnMagnet', CH.magnet); tog('btnPrev', CH.showPrev); tog('btnExt', CH.ext);
       const pv = chEl('btnPrev'); if (pv) pv.classList.toggle('hidden', !chIsIntra());
       const xb = chEl('btnExt'); if (xb) xb.classList.toggle('hidden', !chIsIntra());
       Object.keys(CH_TOOLS).forEach(k => { const b = chEl(`tool-${k}`); if (b) b.className = `w-8 h-8 grid place-items-center rounded-lg border transition ${CH.tool === k ? 'bg-cyan-950 text-cyan-300 border-cyan-600' : 'text-slate-400 hover:text-white hover:bg-slate-800 border-transparent'}`; });
@@ -8970,14 +9015,21 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       const box = chEl('proChartContainer'); if (box) box.focus({ preventScroll: true });
     }
     function chSetType(t) { CH.type = t; CH.ha = null; chSyncToolbar(); chBuildLegend(); chDraw(); }
-    function chToggleLog() { CH.log = !CH.log; CH.auto = true; CH.manual = null; chSyncToolbar(); chBuildLegend(); chDraw(); }
+    function chTogglePct() { CH.pct = !CH.pct; if (CH.pct) CH.log = false; CH.auto = true; CH.manual = null; chSyncToolbar(); chBuildLegend(); chDraw(); }
+    function chScrollLatest() {
+      const n = CH.hist.length;
+      if (!n) return;
+      CH.R = n - 1 + Math.max(3, Math.round(chPlotW() / CH.barW * 0.05));
+      chClampView(); chDraw();
+    }
+    function chToggleLog() { CH.log = !CH.log; if (CH.log) CH.pct = false; CH.auto = true; CH.manual = null; chSyncToolbar(); chBuildLegend(); chDraw(); }
     function chToggleAuto() { CH.auto = true; CH.manual = null; chSyncToolbar(); chDraw(); }
     function chToggleMagnet() { CH.magnet = !CH.magnet; chSyncToolbar(); }
-    function chDeleteSelected() { if (CH.sel >= 0) { CH.drawings.splice(CH.sel, 1); CH.sel = -1; chSaveDrawings(); chDraw(); chDrawOver(); } }
+    function chDeleteSelected() { if (CH.sel >= 0) { chPushUndo(); CH.drawings.splice(CH.sel, 1); CH.sel = -1; chSaveDrawings(); chDraw(); chDrawOver(); } }
     function chClearDrawings() {
       if (!CH.drawings.length) return;
       if (!confirm(`${CH.ticker} 차트에 그린 ${CH.drawings.length}개의 그림을 모두 지울까요?`)) return;
-      CH.drawings = []; CH.sel = -1; chSaveDrawings(); chDraw(); chDrawOver();
+      chPushUndo(); CH.drawings = []; CH.sel = -1; chSaveDrawings(); chDraw(); chDrawOver();
     }
 
     // 해당 주기에서 의미 있는 기간 키 (프리셋이 남긴 범위가 새 주기에 맞지 않으면 기본값으로)
@@ -9315,7 +9367,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
     }
     function chOnDown(e) {
       if (!CH.hist.length) return;
-      if (e.target.closest && e.target.closest('.chart-lg-row, #studyEditor')) return;
+      if (e.target.closest && e.target.closest('.chart-lg-row, #studyEditor, #btnExt, #btnLatest')) return;
       const box = chEl('proChartContainer');
       box.focus({ preventScroll: true });
       const { x, y } = chLocal(e);
@@ -9346,7 +9398,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       if (hit) {
         CH.sel = hit.k;
         const d = CH.drawings[hit.k];
-        CH.drag = { mode: hit.h >= 0 ? 'handle' : 'move', h: hit.h, x0: x, y0: y, orig: JSON.parse(JSON.stringify(d.pts)), changed: false };
+        CH.drag = { mode: hit.h >= 0 ? 'handle' : 'move', h: hit.h, x0: x, y0: y, orig: JSON.parse(JSON.stringify(d.pts)), before: chDrawingsJson(CH.drawings), changed: false };
         chDraw(); chDrawOver();
         return;
       }
@@ -9426,7 +9478,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       if (d && d.mode === 'pinch') { if (CH.pointers.size < 2) CH.drag = null; return; }
       if (CH.draft && CH.draft.dragging) { chToolUp(e); return; }
       if (d) {
-        if ((d.mode === 'move' || d.mode === 'handle') && d.changed) chSaveDrawings();
+        if ((d.mode === 'move' || d.mode === 'handle') && d.changed) { chPushUndo(d.before); chSaveDrawings(); }
         if (d.mode === 'pan' && !d.moved && d.touch) { const { x, y } = chLocal(e); CH.mouse = { x, y }; chUpdateHover(); }
         CH.drag = null; box.style.cursor = 'crosshair'; chDraw(); chDrawOver();
       }
@@ -9454,6 +9506,18 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
     function chOnKey(e) {
       if (!CH.hist.length) return;
       const k = e.key;
+      // 자판 배열(QWERTZ 등)에 따라 글자를 우선 보고, 한글 입력 상태처럼 라틴 글자가 아니면 키 위치로 판단
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (k.toLowerCase() === 'z' || (!/^[a-z]$/i.test(k) && e.code === 'KeyZ'))) { e.preventDefault(); chUndo(); return; }
+      if (e.altKey && !e.ctrlKey && !e.metaKey) { // Alt+H 수평선 · Alt+V 수직선(커서 위치) · Alt+T 추세선 · Alt+F 피보나치
+        const line = { KeyH: 'hline', KeyV: 'vline' }[e.code], tool = { KeyT: 'trend', KeyF: 'fib' }[e.code];
+        if (line) {
+          e.preventDefault();
+          const m = CH.mouse, pane = m && chPaneAt(m.y);
+          const pt = pane && pane.kind === 'main' && m.x <= chPlotW() ? chPointAt(m.x, m.y, true) : null;
+          if (pt) chAddDrawing({ type: line, pts: [pt] });
+        } else if (tool) { e.preventDefault(); chSetTool(tool); }
+        return;
+      }
       if (k === 'Delete' || k === 'Backspace') { if (CH.sel >= 0) { e.preventDefault(); chDeleteSelected(); } }
       else if (k === 'Escape') { CH.draft = null; CH.measure = null; CH.sel = -1; if (CH.tool !== 'cursor') chSetTool('cursor'); chDraw(); chDrawOver(); chCloseStudyEditor(); }
       else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); CH.R += (k === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 20 : 5); chClampView(); chDraw(); }
@@ -9500,6 +9564,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
     }
     function chAddDrawing(d) {
       d.id = Date.now() + Math.random();
+      chPushUndo();
       CH.drawings.push(d); CH.sel = CH.drawings.length - 1;
       chSaveDrawings(); chSetTool('cursor'); chDraw(); chDrawOver();
     }
@@ -9558,6 +9623,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
           <select id="chartTypeSel" onchange="chSetType(this.value)" title="차트 유형" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-slate-200 outline-none focus:border-cyan-400"></select>
           <button type="button" id="btnIndicators" onclick="chOpenIndicators()" class="px-2.5 py-1 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white font-semibold"><i class="fa-solid fa-chart-simple mr-1"></i>지표</button>
           <button type="button" id="btnLog" onclick="chToggleLog()" title="로그 스케일">로그</button>
+            <button type="button" id="btnPct" onclick="chTogglePct()" title="퍼센트 스케일 (화면 첫 봉 대비)">%</button>
           <button type="button" id="btnAuto" onclick="chToggleAuto()" title="가격 자동 스케일">자동</button>
           <button type="button" id="btnPrev" onclick="chTogglePrev()" class="hidden">전일선</button>
           <button type="button" id="btnMagnet" onclick="chToggleMagnet()" title="그림 자석"><i class="fa-solid fa-magnet text-[10px]"></i></button>
@@ -9571,6 +9637,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
             <canvas id="chartOverlay" class="absolute left-0 top-0 pointer-events-none"></canvas>
             <div id="chartLegend" class="absolute top-1.5 left-2 z-10 text-[11px] font-mono-numbers space-y-0.5 pointer-events-none"></div>
             <div id="subLegends" class="absolute inset-0 z-10 pointer-events-none text-[11px] font-mono-numbers"></div>
+            <div class="absolute z-20 bottom-8 right-16 text-[11px]"><button type="button" id="btnLatest" onclick="chScrollLatest()" title="최신 봉으로 이동" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 hover:text-white"><i class="fa-solid fa-angles-right"></i></button></div>
             <div id="studyEditor" class="hidden absolute z-30 top-24 left-3 w-60 bg-slate-900 border border-slate-600 rounded-xl p-3 shadow-2xl"></div>
             <div id="chartLoading" class="hidden absolute inset-0 z-30 grid place-items-center bg-slate-950/60 text-sm text-cyan-300"><span><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>불러오는 중...</span></div>
             <div id="chartEmpty" class="hidden absolute inset-0 z-20 grid place-items-center text-sm text-slate-500">표시할 시세 데이터가 없습니다.</div>
@@ -26800,14 +26867,49 @@ ${input}
 
       // ----- 스냅샷 (주간 비교·성과 검증용) -----
       const dayKey = (t = Date.now()) => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
-      function snaps() { if (ST.snaps) return ST.snaps; try { ST.snaps = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch (e) { ST.snaps = []; } if (!Array.isArray(ST.snaps)) ST.snaps = []; return ST.snaps; }
-      function persistSnaps() {
-        for (let i = 0; i < 4; i++) { try { localStorage.setItem(SNAP_KEY, JSON.stringify(ST.snaps)); return true; } catch (e) { if (ST.snaps.length > 2) ST.snaps.shift(); } }
-        return false;
+      // 저장 위치는 IndexedDB (기기 고유·동기화 제외 데이터라 localStorage 용량을 비워 둔다). IndexedDB 를 못 쓰면 예전처럼 localStorage.
+      // 동기화(GSYNC) 대상 데이터는 여기로 옮기지 말 것 — GSYNC 는 localStorage 만 읽는다.
+      const lsSnaps = () => { try { const v = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+      // 같은 날짜는 종목 단위로 합친다 (b 가 우선)
+      function mergeSnaps(a, b) {
+        const by = new Map();
+        [...(Array.isArray(a) ? a : []), ...b].forEach(s => { if (!s || !s.d) return; const o = by.get(s.d); by.set(s.d, o ? { d: s.d, t: o.t, r: { ...o.r, ...s.r } } : s); });
+        return [...by.values()].sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0)).slice(-SNAP_MAX);
       }
+      // 한 트랜잭션 안에서 저장본을 읽어 합친 뒤 다시 쓴다 (다른 탭이 쓴 기록 보존)
+      function idbMerge(list) {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('no indexedDB'));
+          const open = indexedDB.open('pentanalyst', 1);
+          open.onupgradeneeded = () => { open.result.createObjectStore('kv'); };
+          open.onerror = open.onblocked = () => reject(open.error || new Error('indexedDB open failed'));
+          open.onsuccess = () => {
+            const db = open.result;
+            let out = null;
+            try {
+              const tx = db.transaction('kv', 'readwrite'), store = tx.objectStore('kv'), get = store.get(SNAP_KEY);
+              get.onsuccess = () => { out = mergeSnaps(get.result, list); store.put(out, SNAP_KEY); };
+              tx.oncomplete = () => { db.close(); resolve(out); };
+              tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || new Error('indexedDB write failed')); };
+            } catch (e) { db.close(); reject(e); }
+          };
+        });
+      }
+      function snaps() { if (!ST.snaps) ST.snaps = lsSnaps(); return ST.snaps; }
+      let snapChain = Promise.resolve();
+      function persistSnaps() {
+        return snapChain = snapChain.then(() => idbMerge(snaps())).then(all => {
+          ST.snaps = mergeSnaps(all, ST.snaps || []);   // 저장하는 사이에 바뀐 값은 메모리 쪽을 유지
+          try { localStorage.removeItem(SNAP_KEY); } catch (e) { /* 무시 */ }   // IndexedDB 저장이 끝난 뒤에만 비운다
+        }).catch(() => {
+          for (let i = 0; i < 4; i++) { try { localStorage.setItem(SNAP_KEY, JSON.stringify(ST.snaps)); return; } catch (e) { if (ST.snaps.length > 2) ST.snaps.shift(); } }
+        });
+      }
+      // 시작할 때 저장본을 읽어 오고, localStorage 에 남은 기록이 있으면 옮긴다. 기록을 고치는 쪽은 이 로드가 끝난 뒤에 해야 저장본을 덮지 않는다.
+      const snapReady = persistSnaps().then(() => { if (typeof activeAppTab !== 'undefined' && activeAppTab === 'revision') render(); });
       // r: { sym: [등급, 유형 index, 점수, 가격|null] } — 같은 날은 덮어쓴다. 바뀐 게 있을 때만 저장.
-      function saveSnap(rows) {
-        if (!rows.length) return;
+      function saveSnap(rows) { if (rows.length) snapReady.then(() => writeSnap(rows)); }
+      function writeSnap(rows) {
         const list = snaps(), today = dayKey();
         let s = list.find(x => x.d === today), changed = false;
         if (!s) { s = { d: today, t: Date.now(), r: {} }; list.push(s); changed = true; }

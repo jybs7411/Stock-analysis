@@ -104,3 +104,8 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - 이벤트: `switchAppTab`·`executeAnalysis`·전망 카드가 `GAME.emit` 을 부른다.
 
 **화면 스킨(NX)**: 메인 `<style>` 끝의 `NX 스킨` 블록. 색 규칙은 어두운 테마에만, `.nx-*` 부품은 공통(밝은 테마 덮어쓰기 포함).
+
+## 검사·저장·차트 (2026-12-08, 앱 v1.89.0)
+- CI(`.github/workflows/ci.yml`): `tools/check-syntax.mjs` · `test-rules.mjs` · `test-forecast.mjs` · `test-worker.mjs` · `build.py` · `smoke.mjs`(빌드본의 모든 탭 열기, 외부 요청은 빈 응답).
+- 리비전 스냅샷(`pentanalyst_rev_snap_v1`)은 IndexedDB `pentanalyst`/`kv` 에 저장(불가하면 localStorage). 동기화 대상 키는 IndexedDB 로 옮기지 않는다.
+- 차트: 퍼센트 스케일(화면 첫 봉 대비, 로그와 배타), 최신 봉 이동 버튼, 구간 고가·저가 표시, Ctrl+Z(그림), Alt+H/V(커서 위치 수평·수직선), Alt+T/F(추세선·피보나치 도구). 차트 영역 안의 버튼은 `chOnDown` 의 제외 목록에 넣어야 클릭된다.

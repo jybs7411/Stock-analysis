@@ -7005,5 +7005,7 @@
 "VIX 카드는 상승(공포 증가)을 적색, 하락을 녹색으로 표시합니다. 스파크라인은 최근 약 3개월 종가입니다. 카드를 클릭하면 확대 차트 팝업이 열립니다.": "Die VIX-Karte zeigt Anstiege (zunehmende Angst) in Rot und Rückgänge in Grün. Die Sparkline zeigt die Schlusskurse der letzten etwa 3 Monate. Ein Klick auf die Karte öffnet ein vergrößertes Chart-Popup.",
 "VIX 환산 {0}%": "VIX-Äquivalent {0} %",
 "VIX가 {0}({1}) {2}": "VIX liegt bei {0} ({1}) {2}",
-"Worst — 하락 전환": "Worst — dreht nach unten"
+"Worst — 하락 전환": "Worst — dreht nach unten",
+"최신 봉으로 이동": "Zur neuesten Kerze springen",
+"퍼센트 스케일 (화면 첫 봉 대비)": "Prozentskala (zur ersten sichtbaren Kerze)"
 }
