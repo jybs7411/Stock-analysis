@@ -54,6 +54,12 @@
 ## 포트폴리오 엔진 (`mod-portfolio`) 변경 시
 - 순수 함수 모음이다(DOM·네트워크 금지). 임계값은 `CFG` 한 곳. 바꾸면 `node tools/test-portfolio.mjs`가 통과해야 한다. 화면은 과거 값만 말하고 수익 예측·최적 비중을 만들지 않는다.
 
+## 모의투자 (`mod-sim-engine` + `mod-sim`) 변경 시
+- 엔진(`window.SimEngine`)은 순수 함수 모음이다(DOM·네트워크·저장소·현재 시각 금지, 시각은 인자로 받는다). 임계값은 `CFG` 한 곳. 바꾸면 `node --test tools/test-sim.mjs`가 통과해야 한다.
+- 계좌에는 사실(주문·자동 매도선·분할/배당·복기)만 저장하고 현금·보유 수량은 저장하지 않는다(`rebuild`가 계산). 저장은 `mod-sim`의 `commit(fn)`으로만 하고 `fn` 안에서 `await`를 쓰지 않는다. 동기화 합치기는 `SimEngine.merge`가 하며 순서를 바꿔도 결과가 같아야 한다.
+- 기다리는 주문·손절선·목표선은 끝난 봉으로만 체결한다. 분할·배당 정보가 없는 대체 시세로는 자동 체결하지 않는다.
+- 수익 순위나 매매 횟수·수익에 대한 보상을 만들지 않는다. Claude 복기(`simreview`)에는 `reviewData`가 고른 값만 보낸다(종목·날짜·금액·수량·메모·보유 중인 거래 금지).
+
 ## 탭 간 종목 동기화
 - 어느 탭에서든 종목을 고르면 `appSetSymbol(sym, 탭id)`로 공용 '현재 종목'(`APP_SYM`)을 갱신한다. 다른 탭은 열릴 때 `APP_SYM_APPLY[탭id]`로 그 종목에 맞춘다(`switchAppTab` → `appSyncTab`).
 - 새 탭/모듈이 종목을 다룬다면: 종목이 확정되는 지점에서 `appSetSymbol`을 호출하고, `APP_SYM_APPLY.<탭id>`를 등록한다.
@@ -78,6 +84,8 @@
 | `mod-game` | 예측 아레나 탭(`arena`): 예측 채점·퀘스트·레벨 `window.GAME` | nx- (CSS) |
 | `mod-portfolio` | 포트폴리오 엔진 `window.Portfolio` (추이·지수 비교·위험·배당·분할, 순수 함수) | — |
 | `mod-portfolio-ui` | 보유종목 탭 위·아래 분석(`#pfTop`·`#pfMore`)과 오늘 탭 화면 `window.PF` | pf- (CSS) |
+| `mod-sim-engine` | 모의투자 엔진 `window.SimEngine` (체결·정산·통계·합치기·과거 연습, 순수 함수) | — |
+| `mod-sim` | 모의투자 탭(계좌·주문·복기·성과·과거 연습)과 옆 패널 주문 `window.SIM_UI` | sim- (CSS) |
 | `mod-quick` | 빠른 이동(Ctrl+K)·종목 화면 탭 `StockTabs`·구역 탭 `SecTabs`·왼쪽 메뉴의 내 종목 | qk- (CSS) |
 | `mod-overview` | 종목 화면 '요약' 탭(`#ovRoot`) `window.StockOverview` | ov- (CSS) |
 | `mod-claude` | PC의 Claude 연결·작업·화면(Claude 탭, 요약·차트의 Claude 카드, 종목 찾기 서랍) `window.ClaudeLink`·`window.ClaudeDesk` | cl- (CSS) |

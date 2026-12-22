@@ -7,7 +7,7 @@
 - 저널이 앱의 장부/불단왕 일지와 얼마나 겹치는지
 
 **앱**
-- `mod-watch` 알림 엔진, `mod-revision`, `fetchDeep`/`fetchFundamentals` 상세, GSYNC 병합 세부, 불단왕 엔진 세부, `mod-sim`/`mod-exit`/`mod-risk`
+- `mod-watch` 알림 엔진, `mod-revision`, `fetchDeep`/`fetchFundamentals` 상세, GSYNC 병합 세부, 불단왕 엔진 세부, `mod-exit`/`mod-risk`
 - Worker의 stale 캐시(`X-Cache: STALE`)를 UI가 사용자에게 표시하는지
 - Worker 데이터가 Twelve Data 대체에 충분한지 (R-4 선행 조사)
 - (해소) AI 호출은 종목분석·시장만 남기고 나머지 제거함(v1.81.0)
@@ -22,3 +22,4 @@
 - 데스크 첫 번째 탭(종목 분석) 중 앱으로 대체되지 않는 요소가 무엇인지 (감량 범위 확정용)
 
 - (2026-11-13) 전망 엔진은 합성 일봉으로만 테스트했다. 실제 종목 다수에서 구간 적중률·방향 스킬이 어떻게 나오는지는 미측정(앱 화면에서 종목별로는 보인다).
+- (2026-12-22) 모의투자는 가짜 시세로만 시험했다. 실제 분할일·배당락일, 반일장, 서머타임이 바뀌는 날, 여러 기기의 실제 동기화는 아직 겪어 보지 않았다.
