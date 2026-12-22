@@ -44,6 +44,15 @@
 `index.html` 을 고친 뒤에는 `cd tools && npm install && python3 build.py` 로 `docs/` 를 다시 만들어 커밋하세요.
 (`index.html` 을 직접 열어 쓰는 방식은 그대로 동작합니다.) 서비스 워커는 앱 껍데기만 저장하고 시세·검색 응답은 저장하지 않으며, 인터넷이 되면 항상 최신 화면을 받습니다.
 
+### PC의 Claude 연결하기 (윈도우)
+앱의 **Claude 분석** 화면이 이 PC에 설치된 Claude를 찾아 뉴스 조사, 규칙 신호 의견, 차트 판독, 종목 찾기를 맡깁니다. API 키는 필요 없고 쓰던 Claude 구독으로 실행됩니다.
+
+1. Claude Code가 설치돼 있고 로그인돼 있어야 합니다. Node.js 18 이상도 필요합니다.
+2. 앱의 Claude 분석 화면에 나오는 명령을 PowerShell에 붙여 넣습니다. 저장소가 있으면 `node pc/claude-link.mjs install`도 같습니다. 연결 프로그램은 윈도우를 켤 때 함께 실행됩니다.
+3. 앱에서 **이 PC와 연결**을 누르고, PC에 뜨는 확인 창에서 허용합니다.
+
+지우려면 `node "$HOME\.pentanalyst\claude-link.mjs" uninstall`을 실행합니다.
+
 ### Worker(시세 프록시)를 GitHub 푸시로 자동 배포하기 (선택)
 
 저장소 루트의 `wrangler.jsonc`가 `worker/index.js`를 `stock-analysis`로 배포하도록 설정되어 있습니다. Cloudflare에서 Workers & Pages → `stock-analysis` → Settings → Builds 에서 이 저장소를 **Root directory = 저장소 루트(`/`)**, 배포 명령 `npx wrangler deploy`(기본값)로 연결하면, 지정한 브랜치에 푸시할 때마다 Worker가 자동으로 새로 배포되어 대시보드에 코드를 붙여 넣을 필요가 없습니다. (연결하지 않고 대시보드에서 직접 붙여 넣는 방식도 그대로 쓸 수 있습니다.)

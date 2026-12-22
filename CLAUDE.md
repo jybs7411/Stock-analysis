@@ -21,7 +21,12 @@
 - 항목 삭제는 `GSYNC`의 `COLLS`에 등록된 컬렉션(관심종목·장부·불단왕 일지·스크리너 노트)만 삭제 표시(툼스톤)로 전파한다. 새 목록형 데이터는 `COLLS`에 경로·id 필드를 추가하면 된다.
 - 새 데이터 키는 자동 포함된다. 제외할 키(캐시·화면 배치·기기 고유값)는 `GSYNC`의 `EXCLUDE` 정규식에, 항목 단위로 합쳐야 하는 키는 `MERGERS`에 추가한다.
 
-## 브릿지 (Claude 아티팩트 "주식 데스크" 연동)
+## PC의 Claude 연결 (`mod-claude` + `pc/claude-link.mjs`)
+- 앱이 이 PC의 Claude CLI를 직접 부른다(구조는 `project-docs/ARCHITECTURE.md`의 'PC의 Claude 연결'). 새 Claude 기능은 `BUILD`/`DONE` 한 쌍으로 추가하고, 숫자·판정은 앱 값을 쓴다.
+- 보유 여부·수량·평단·메모는 프롬프트에도 이미지에도 넣지 않는다. 자동으로 실행되는 AI 호출을 Claude로 돌리지 않는다.
+- 연결 프로그램에는 파일·명령 도구를 열지 않는다. 고치면 `node --test tools/test-link.mjs`가 통과해야 하고, `PORTS`는 두 파일에서 같아야 한다.
+
+## 브릿지 (예전 방식: Claude 아티팩트 "주식 데스크" 연동)
 - `BRIDGE`(`<script id="mod-bridge">`)는 백업 동기화가 아니라 Claude 아티팩트와의 데이터 교환이라 `GSYNC`와 별개다. 캐시·파일 id 키(`pentanalyst_bridge_*`)는 `GSYNC`의 `EXCLUDE`로 동기화에서 제외한다.
 - 인증은 `GAUTH`를 공유하되, 로그인·동기화 권한(`SCOPE`)은 건드리지 않고 `GAUTH.getBridgeToken`이 `drive.readonly`+`drive.file`을 필요할 때만 추가 동의로 받는다.
 - 읽기: 드라이브 폴더 `주식데스크-브릿지`(이름으로 검색)의 `claude_analysis_YYYYMMDD-HHMM.json` 중 최신(TEST 제외) → 'Claude 분석' 탭(`claude`, 표시 전용). 외부 파일이므로 `<b><i><br>`만 허용하고 나머지는 이스케이프, 링크는 http(s)만.
@@ -75,6 +80,7 @@
 | `mod-portfolio-ui` | 보유종목 탭 위·아래 분석(`#pfTop`·`#pfMore`)과 오늘 탭 화면 `window.PF` | pf- (CSS) |
 | `mod-quick` | 빠른 이동(Ctrl+K)·종목 화면 탭 `StockTabs`·구역 탭 `SecTabs`·왼쪽 메뉴의 내 종목 | qk- (CSS) |
 | `mod-overview` | 종목 화면 '요약' 탭(`#ovRoot`) `window.StockOverview` | ov- (CSS) |
+| `mod-claude` | PC의 Claude 연결·작업·화면(Claude 탭, 요약·차트의 Claude 카드, 종목 찾기 서랍) `window.ClaudeLink`·`window.ClaudeDesk` | cl- (CSS) |
 | `mod-update` | 새 버전 감지·업데이트 알림(`version.json` 비교) `window.AppUpdate` | upd (id) |
 | `mod-watch` | 관심종목 탭(저장·알림·리스크) | watch / wl |
 
@@ -82,6 +88,7 @@
 
 ## 기타 디렉터리
 - `worker/index.js` — Yahoo 프록시 Worker (`/api/spark`, `/api/quotes` 등). 변경 시 재배포 필요.
+- `pc/claude-link.mjs` — PC에서 도는 Claude 연결 프로그램(배포본 `pc/`에 복사됨).
 - `tools/` — `build.py`(index.html→docs/), `i18n-extract.mjs`/`i18n-build.mjs`/`i18n-merge.py`(번역). index.html을 고친 뒤 docs 갱신: `cd tools && python3 build.py`.
 - `pwa/`, `site/` — PWA 자산·Pages 배포 설정.
 

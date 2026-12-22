@@ -133,3 +133,23 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - Worker `/api/chart`는 배당·분할 이벤트를 함께 요청한다(`events=div,split`). 재배포 전에는 '지금까지 받은 배당'이 안내 문구로 대신되고, 분할은 거래 가격과 그날 시세의 차이로 추정한다.
 - 분할 전 거래는 화면에서만 보정한다. 장부는 사용자가 '장부에도 반영'을 눌렀을 때만 `Ledger.applySplits`가 바꾸며 거래에 `adj` 시각을 남긴다. 동기화 병합은 `adj`가 더 최신인 거래를 쓴다.
 - 시작 탭 기본값은 '오늘'이다(새로고침 시 마지막 탭 복원과 '시장' 시작 설정은 그대로).
+
+## PC의 Claude 연결 (v1.94.0~)
+`앱(mod-claude) → http://127.0.0.1 → pc/claude-link.mjs → claude -p → 답을 앱이 저장·표시`
+
+**연결 프로그램 `pc/claude-link.mjs`** (Node 18+, 의존성 없음)
+- 명령: 인자 없음(서버) / `install`(`~/.pentanalyst`에 복사 + 시작 프로그램 바로가기) / `uninstall` / `status`. `build.py`가 배포본 `pc/`에 복사하고, 앱의 설치 안내가 그 주소에서 내려받는다.
+- 실행: `claude -p --safe-mode`, 세션 저장 안 함, 프롬프트는 표준 입력. 도구는 `read` 작업이면 없음, `web` 작업이면 WebSearch·WebFetch만. 자식 프로세스에서 `CLAUDE*`·`ANTHROPIC*` 환경 변수를 뺀다(구독 대신 API 요금이 나가지 않게).
+- 접근 제한: 127.0.0.1에만 열림, `Host`·`Origin` 확인, 윈도우 확인 창(기본 버튼 '아니요')에서 허용한 주소만 토큰 발급. 파일에는 해시만 두고, 같은 주소라도 브라우저마다 따로 허용한다(최근 5개). 시험은 `node --test tools/test-link.mjs`.
+- 포트: 38917 → 41873 → 45391 중 비어 있는 첫 번째. 앱도 세 개를 모두 찾아본다(`PORTS`가 두 파일에서 같아야 함).
+- API: `GET /health`, `POST /pair`, `POST /unpair`, `POST /jobs {task, prompt, image?, deep?}`, `GET /jobs/:id?from=`, `DELETE /jobs/:id`. 한 번에 하나씩 실행하고 나머지는 줄을 선다(최대 8개).
+
+**앱 `mod-claude`** — `window.ClaudeLink`(연결·`ask`), `window.ClaudeDesk`(화면)
+- 작업은 `BUILD[종류]`(자료를 묶어 프롬프트를 만듦)와 `DONE[종류]`(답을 검사해 저장) 한 쌍이다: `opinion` 규칙 신호 의견, `macrofit` 거시 영향(거시 자료가 없으면 `macro`를 먼저 받음), `news` 뉴스·실적 조사, `chart` 차트 판독, `macro` 거시 브리핑, `scan` 관심종목 살펴보기, `screen` 종목 찾기, `pull` 눌림목 해설.
+- 차트 판독 자료: 화면 이미지(`chSnapCanvas`, 매매일지 표시는 끄고 찍음), 일봉 지표, 6개 전략 판정, 레벨 지도(0.3 ATR 안에서 겹치는 가격을 묶음), 스윙, 최근 40봉.
+- `macro`·`scan`·`screen`은 JSON으로 받는다. `scan`의 판정·가격대는 답이 아니라 앱 규칙 값을 넣고, `screen`의 티커는 `fetchQuotes`로 확인해 시세가 없으면 뺀다.
+- Claude 없이 계산하는 것: 눌림목 후보, 지난 5거래일 되돌아보기(5일 전 일봉까지만으로 규칙을 다시 계산).
+- 저장: 결과 `pentanalyst_ai_v1`(GSYNC `MERGERS`에서 항목별 최신), 조건 `pentanalyst_ai_cond`. 토큰·작업 번호·자동 실행 설정은 `pentanalyst_bridge_*`(동기화 제외). 새로 고쳐도 진행 중인 작업을 이어받는다.
+- 전문가 의견·질문·5인 토론은 `askAi`를 쓴다(연결돼 있으면 Claude, 아니면 Gemini). 자동 실행과 시장 브리핑은 `callGemini` 그대로.
+- 화면 카드(거시·종목 찾기·관심종목)는 `mod-bridge`의 부품을 `window.BRIDGE_CARDS`로 함께 쓴다. 드라이브로 받은 옛 자료는 Claude 화면 맨 아래에 접혀 있다.
+- 한계: PC가 켜져 있고 앱이 열려 있을 때만 새로 받는다. https 화면에서는 브라우저의 로컬 네트워크 접근 허용이 필요하다(Edge·Chrome).

@@ -66,7 +66,7 @@
       document.documentElement.lang = L;
       window.setLang = function (l) { try { localStorage.setItem('pentanalyst_lang', l); } catch (e) { /* ignore */ } location.reload(); };
       window.tr = function (x) { return x; };
-      if (L !== 'ko') document.write('<script src="i18n/' + L + '.js?v=79205261d7"><\/script>');
+      if (L !== 'ko') document.write('<script src="i18n/' + L + '.js?v=58cdf0d3a7"><\/script>');
       document.addEventListener('DOMContentLoaded', function () { document.querySelectorAll('.lang-btn').forEach(function (b) { b.classList.toggle('is-on', b.dataset.lang === L); }); });
     })();
   </script>
@@ -203,7 +203,7 @@
   </script>
   <title>PentAnalyst - 5인 전문가 다각도 주식 분석 터미널</title>
   <!-- Tailwind CSS -->
-  <link rel="stylesheet" href="app.css?v=5575ba9957">
+  <link rel="stylesheet" href="app.css?v=c4c2a152cf">
   <!-- FontAwesome Icons -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1122,6 +1122,25 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
       .stk-tabs, #subTabRow { gap: 1.125rem; margin: 0 -.75rem; padding: 0 .75rem; } .stk-tools, .sec-tabs { margin: 0 -.75rem; padding: .5rem .75rem; }
       main .rounded-2xl { border-radius: var(--r) !important; }
     }
+
+    /* ===== Claude (연결·의견·리서치) ===== */
+    .cl-badge { display: inline-block; vertical-align: middle; margin-left: .25rem; padding: .0625rem .4rem; border: 1px solid var(--ui-line); border-radius: .375rem; font-size: .6875rem; font-weight: 500; color: var(--ui-sub); } .cl-badge.rule { color: var(--ui-accent); }
+    .cl-page { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); } .cl-two { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); align-items: start; }
+    .cl-bar, .cl-act, .cl-opts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; } .cl-opts .pf-btn { margin-left: auto; } .cl-link .pf-note { max-width: 46rem; } .cl-link .pf-note + .pf-btn { margin-top: .625rem; }
+    .cl-led { display: inline-block; width: .625rem; height: .625rem; margin-right: .5rem; border-radius: 50%; background: var(--ui-sub); } .cl-link[data-s="on"] .cl-led { background: var(--pf-up); }
+    .cl-ck { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .8125rem; color: var(--ui-text); cursor: pointer; } .cl-ck input { width: 1rem; height: 1rem; accent-color: var(--ui-accent); }
+    .cl-steps { display: grid; gap: 1rem; margin: .75rem 0; padding-left: 1.25rem; list-style: decimal; font-size: .875rem; color: var(--ui-text); } .cl-steps > li > * + * { margin-top: .375rem; } .cl-cmd { display: flex; align-items: flex-start; gap: .5rem; } .cl-cmd code { flex: 1; min-width: 0; padding: .5rem .625rem; border: 1px solid var(--ui-line); border-radius: .5rem; background: var(--ui-panel2); font-size: .75rem; overflow-wrap: anywhere; user-select: all; }
+    .cl-run { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .375rem 0; font-size: .8125rem; color: var(--ui-text); } .cl-run .pf-btn { margin-left: auto; } .cl-run > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .cl-md { max-width: 46rem; font-size: .875rem; line-height: 1.65; color: var(--ui-text); overflow-wrap: anywhere; } .cl-md h4 { margin: 1.125rem 0 .375rem; font-size: .875rem; font-weight: 700; } .cl-md > :first-child { margin-top: 0; } .cl-md ul { padding-left: 1.125rem; list-style: disc; } .cl-md li + li { margin-top: .3125rem; } .cl-md p + p { margin-top: .5rem; } .cl-md li::marker { color: var(--ui-sub); } .cl-md a { color: var(--ui-accent); text-decoration: underline; text-underline-offset: 2px; }
+    .cl-tb { overflow-x: auto; } .cl-tb table { width: 100%; font-size: .8125rem; border-collapse: collapse; } .cl-tb th { padding: .375rem .625rem .375rem 0; font-size: .75rem; font-weight: 500; text-align: left; white-space: nowrap; color: var(--ui-sub); } .cl-tb td { padding: .4375rem .625rem .4375rem 0; border-top: 1px solid var(--ui-line); vertical-align: top; white-space: nowrap; color: var(--ui-text); } .cl-md .cl-tb td { min-width: 5rem; white-space: normal; word-break: keep-all; } .cl-tb small { display: block; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: var(--ui-sub); }
+    .cl-md .cl-tb { margin: .5rem 0; } .cl-sym { font-weight: 700; color: var(--ui-text); } .cl-sym:hover { text-decoration: underline; } .cl-st { margin-bottom: .25rem; font-size: 1rem; } .cl-old { margin-top: .75rem; } p.cl-old { margin: 0 0 .5rem; }
+    .cl-seg { flex-wrap: wrap; margin-bottom: .75rem; } .cl-dot { display: inline-block; width: .375rem; height: .375rem; margin-left: .25rem; border-radius: 50%; background: var(--ui-accent); vertical-align: middle; }
+    .cl-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .625rem 1rem; } .cl-empty p { flex: 1 1 18rem; max-width: 44rem; font-size: .8125rem; line-height: 1.55; color: var(--ui-sub); }
+    .cl-g { margin-top: .75rem; } .cl-g h3 { margin-bottom: .375rem; font-size: .75rem; font-weight: 600; color: var(--ui-sub); } .cl-c { display: flex; flex-wrap: wrap; gap: .375rem; } .cl-c button { min-height: 2rem; padding: 0 .6875rem; border: 1px solid var(--ui-line); border-radius: .5rem; font-size: .75rem; color: var(--ui-text); } .cl-c button:hover { background: var(--ui-panel2); } .cl-c button[aria-pressed="true"] { background: var(--ui-text); border-color: transparent; color: var(--ui-bg); font-weight: 600; } .cl-pre { margin-top: .5rem; }
+    .cl-memo { display: block; margin-top: .75rem; } .cl-memo span { display: block; margin-bottom: .375rem; font-size: .75rem; font-weight: 600; color: var(--ui-sub); } .cl-memo textarea { width: 100%; padding: .625rem .75rem; border: 1px solid var(--ui-line); border-radius: .55rem; background: var(--ui-bg); font-size: .875rem; color: var(--ui-text); }
+    .cl-more { margin-top: .75rem; } .cl-more > summary { display: inline-flex; align-items: center; min-height: 2.25rem; font-size: .8125rem; font-weight: 600; color: var(--ui-sub); cursor: pointer; } .cl-more > summary::before { content: ''; width: .4375rem; height: .4375rem; margin: 0 .625rem 0 .125rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); } .cl-more[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); } .cl-more > summary::-webkit-details-marker { display: none; } .cl-more > summary:hover { color: var(--ui-text); } .pf-btn:disabled { opacity: .5; cursor: default; } .cl-card .cl-act { margin-top: .75rem; } .cl-act > .cl-run { flex: 1; }
+    .cl-lead { max-width: 60rem; font-size: .875rem; line-height: 1.6; color: var(--ui-text); } .cl-news { margin-top: .625rem; } .cl-news li { display: grid; grid-template-columns: 4.5rem 3.75rem minmax(0, 1fr); gap: .5rem; padding: .4375rem 0; border-top: 1px solid var(--ui-line); font-size: .8125rem; } .cl-news .cl-sym { text-align: left; } .cl-news .tx { color: var(--ui-text); line-height: 1.5; }
+    @media (pointer: coarse) { .cl-c button { min-height: 2.75rem; } }
   </style>
 </head>
 <body class="bg-[#000000] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-white">
@@ -1194,7 +1213,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
       <button type="button" role="tab" aria-selected="false" aria-controls="view-today" onclick="switchAppTab('today')" id="tabBtn-today" title="홈" class="subtab hidden"><i class="fa-solid fa-house"></i><span>홈</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="view-watch" onclick="switchAppTab('watch')" id="tabBtn-watch" title="관심종목" class="subtab hidden"><i class="fa-solid fa-star"></i><span>관심종목</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="view-holdings" onclick="switchAppTab('holdings')" id="tabBtn-holdings" title="내 보유종목 · 산 금액 · 평가손익" class="subtab hidden"><i class="fa-solid fa-wallet"></i><span>보유종목</span></button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="view-claude" onclick="switchAppTab('claude')" id="tabBtn-claude" title="Claude 아티팩트가 정리한 거시·스크리너·눌림목·알림 스캔" class="subtab hidden"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Claude 분석</span></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="view-claude" onclick="switchAppTab('claude')" id="tabBtn-claude" title="이 PC의 Claude에게 거시·뉴스·종목 찾기를 맡기는 곳" class="subtab hidden"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Claude 분석</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="view-analysis" onclick="switchAppTab('analysis')" id="tabBtn-analysis" title="종목 분석" class="subtab hidden"><i class="fa-solid fa-chart-line"></i><span>종목 분석</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="view-bdw" onclick="switchAppTab('bdw')" id="tabBtn-bdw" title="불단왕 매매법" class="subtab hidden"><i class="fa-solid fa-fire"></i><span>불단왕 매매법</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="view-prevday" onclick="switchAppTab('prevday')" id="tabBtn-prevday" title="전일 복기" class="subtab hidden"><i class="fa-solid fa-clock-rotate-left"></i><span>전일 복기</span></button>
@@ -1441,7 +1460,8 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     </div>
 
     <div id="view-claude" class="hidden space-y-4">
-      <div id="claudeRoot"><div class="text-sm text-slate-500 py-10 text-center">준비 중...</div></div>
+      <div id="claudeRoot"></div>
+      <details id="bridgeOld" class="cl-more"><summary>예전 방식: 드라이브로 주고받던 주식 데스크 자료</summary><div id="bridgeRoot"></div></details>
     </div>
 
     <div id="view-watch" class="hidden space-y-4">
@@ -1680,6 +1700,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
           <div class="flex items-center gap-3 font-mono-numbers"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-emerald-500 inline-block"></span>상승</span><span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-rose-500 inline-block"></span>하락</span></div>
         </div>
       </section>
+      <div id="chClaude" class="pf"></div>
 
       </div>
       <!-- Finviz 지표 / 기술적 분석 & 타겟 (탭 2개, 카드 1개) -->
@@ -1794,7 +1815,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
             <button id="aiAnalyzeBtn" onclick="runAiAnalysis()" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-60 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30" title="Gemini를 호출합니다 (호출 1회당 소액 과금)">
               <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI 심층 분석 실행</span>
             </button>
-            <span class="text-[10px] text-slate-500">호출 1회당 소액 과금 · 버튼을 누를 때만 실행</span>
+            <span class="text-[11px] text-slate-500">버튼을 누를 때만 실행돼요. PC의 Claude가 연결돼 있으면 Claude가, 아니면 Gemini가 분석해요.</span>
           </div>
         </div>
 
@@ -1853,11 +1874,11 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
               5인의 투자 위원회 인터랙티브 Q&A & 난상 토론
             </h3>
             <p class="text-xs text-slate-400 mt-1">
-              원하는 전문가를 지정하거나 <b class="text-cyan-300">5인 합동 토론</b>으로 전원에게 질문하세요. 합동 토론에서는 전문가들이 서로의 말을 받아 반박·보완하는 채팅이 펼쳐지고, 내가 중간에 끼어들 수도 있습니다. Gemini 키가 필요하며 질문(또는 '토론 이어가기') 1번에 AI 호출 1회입니다.
+              원하는 전문가를 지정하거나 <b class="text-cyan-300">5인 합동 토론</b>으로 전원에게 질문하세요. 합동 토론에서는 전문가들이 서로의 말을 받아 반박·보완하는 채팅이 펼쳐지고, 내가 중간에 끼어들 수도 있습니다. Claude나 Gemini 연결이 필요하며 질문(또는 '토론 이어가기') 1번에 AI 호출 1회입니다.
             </p>
           </div>
           <div class="text-xs text-slate-400 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
-            <i class="fa-solid fa-brain text-purple-400 mr-1"></i> Gemini 키 연결 시 AI 답변 / 미연결 시 지표 기반 자동 응답
+            <i class="fa-solid fa-brain text-purple-400 mr-1"></i> Claude나 Gemini 연결 시 AI 답변 / 미연결 시 지표 기반 자동 응답
           </div>
         </div>
 
@@ -1981,6 +2002,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
             <button id="screenerLoadAllBtn" onclick="loadAllScreener()" class="hidden px-2.5 py-1.5 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 border border-cyan-700/60 text-[11px] text-cyan-200 transition">전체 불러오기</button>
           </div>
           <div class="scr-tools flex flex-wrap items-center gap-1.5">
+            <button type="button" class="symbtn" data-scr-drawer="claude" aria-expanded="false" aria-controls="scrDrawer-claude" onclick="scrDrawer('claude')"><i class="fa-solid fa-comment-dots"></i><span class="scr-lbl">Claude로 찾기</span></button>
             <button type="button" class="symbtn" data-scr-drawer="filters" aria-expanded="false" aria-controls="scrDrawer-filters" onclick="scrDrawer('filters')"><i class="fa-solid fa-sliders"></i><span class="scr-lbl">조건 직접 고르기</span></button>
             <button type="button" class="symbtn" data-scr-drawer="guide" aria-expanded="false" aria-controls="scrDrawer-guide" onclick="scrDrawer('guide')"><i class="fa-solid fa-compass"></i><span class="scr-lbl">조건 도우미</span></button>
             <button type="button" class="symbtn" data-scr-drawer="presets" aria-expanded="false" aria-controls="scrDrawer-presets" onclick="scrDrawer('presets')"><i class="fa-solid fa-wand-magic-sparkles"></i><span class="scr-lbl">프리셋</span></button>
@@ -1996,6 +2018,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
           </button>
         </div>
         <p id="screenerHint" class="hidden mt-3 text-[11px] text-amber-300 bg-amber-950/40 border border-amber-800/60 rounded-lg px-3 py-1.5"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i><span></span></p>
+        <div id="scrDrawer-claude" data-scr-panel class="hidden mt-3"><div id="scrClaude" class="pf"></div></div>
         <div id="scrDrawer-guide" data-scr-panel class="hidden mt-3"><div id="scrWizard"></div></div>
         <div id="scrDrawer-presets" data-scr-panel class="hidden mt-3">
         <!-- Strategy Presets -->
@@ -2353,7 +2376,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     let activeAppTab = 'analysis';
 
     // 앱 버전: 업데이트할 때마다 올린다 (화면 맨 아래에 표시).
-    const APP_VERSION = '1.93.0';
+    const APP_VERSION = '1.94.0';
     (function () { const el = document.getElementById('appVersion'); if (el) el.textContent = `PentAnalyst v${APP_VERSION}`; })();
 
     // ===== 미국장 개장/폐장 시계 (헤더) =====
@@ -2645,6 +2668,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
         const on = open && b.dataset.scrDrawer === name;
         b.setAttribute('aria-expanded', String(on)); b.setAttribute('aria-pressed', String(on));
       });
+      if (open && name === 'claude' && window.ClaudeDesk) { window.ClaudeDesk.screener(); if (window.ClaudeLink.state() === 'idle' && window.ClaudeLink.paired()) window.ClaudeLink.check(); }
     }
     // 헤더 '더보기' 메뉴
     function hdrMenu(force) {
@@ -3728,7 +3752,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
       const dev = (function () { let d = jparse(ls.get(DEV_KEY)); if (!d || !d.id) { const ua = navigator.userAgent || ''; const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : '기기'; const br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : ''; d = { id: Math.random().toString(36).slice(2, 10), name: os + (br ? ' · ' + br : '') }; ls.set(DEV_KEY, JSON.stringify(d)); } return d; })();
       const hash = str => { let x = 5381; for (let i = 0; i < str.length; i++) x = ((x << 5) + x + str.charCodeAt(i)) | 0; return x; };
       // 화면에 바로 다시 그리는 모듈이 있는 키(모의투자·예측 아레나). 나머지는 받은 뒤 새로고침해야 화면·메모리가 새 값을 쓴다
-      const HOT = /^pentanalyst_(sim_v1|game_v1|cal_v1|rev_v1|draw_.*|recent_searches)$/;
+      const HOT = /^pentanalyst_(ai_v1|ai_cond|sim_v1|game_v1|cal_v1|rev_v1|draw_.*|recent_searches)$/;
       function dirty0() { return ls.get(DIRTY_KEY) === '1'; }
       const auth = () => (typeof GAUTH !== 'undefined' ? GAUTH : null);
       const user = () => { const a = auth(); return a && a.getUser ? a.getUser() : null; };
@@ -3812,6 +3836,14 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
       // ---------- 항목 단위 합치기 ----------
       const byId = (a, b, idf) => { const out = a.slice(), seen = new Set(a.map(idf)); b.forEach(x => { const id = idf(x); if (!seen.has(id)) { seen.add(id); out.push(x); } }); return out; };
       const MERGERS = {
+        pentanalyst_ai_v1(l, r) {   // Claude 리서치 결과: 거시·관심종목은 최신 것, 종목별 글은 글마다 최신 것, 찾기 결과는 합쳐서 최근 8개
+          const A = jparse(l), B = jparse(r); if (!isObj(A) || !isObj(B)) return null;
+          const nw = (x, y) => !x ? y : !y ? x : (y.at || 0) > (x.at || 0) ? y : x, out = Object.assign({}, B, A), N = Object.assign({}, B.notes || {});
+          ['macro', 'scan'].forEach(k => { const v = nw(A[k], B[k]); if (v) out[k] = v; });
+          Object.keys(A.notes || {}).forEach(k => { N[k] = nw(A.notes[k], N[k]); }); out.notes = N;
+          const sm = {}; (B.screens || []).concat(A.screens || []).forEach(x => { if (x && x.id) sm[x.id] = x; }); out.screens = Object.values(sm).sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 8);
+          return JSON.stringify(out);
+        },
         pentanalyst_watch_v1(l, r) {
           const A = jparse(l), B = jparse(r); if (!isObj(A) || !isObj(B)) return null;
           const out = Object.assign({}, B, A);
@@ -4757,6 +4789,17 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     // (무료 키는 구글 검색 grounding 이 막혀 있거나 한도가 매우 작을 수 있음)
     // 검색 없는 재시도에는 fallbackPrompt 를 사용 — 검색한 것처럼 지어내지 않도록 프롬프트를 바꾼다.
     // json=true: 검색 도구 없는 호출에서만 JSON 모드(responseMimeType)를 켠다. 검색 grounding 과는 절대 함께 쓰지 않는다.
+    // 사용자가 직접 누른 AI 기능: 이 PC의 Claude 가 연결돼 있으면 그쪽을 쓰고(웹 검색 포함), 아니면 Gemini
+    const claudeOn = () => !!(window.ClaudeLink && window.ClaudeLink.ready());
+    const hasAnyAi = () => claudeOn() || hasAnyGeminiKey();
+    async function askAi(prompt, opts = {}) {
+      if (claudeOn()) {
+        const r = await window.ClaudeLink.ask({ web: !!opts.grounding, prompt });
+        if (!r.error) return { text: r.text, grounded: !!opts.grounding, keyUsed: 'Claude', model: r.model };
+        if (!hasAnyGeminiKey()) return { error: r.error, keyUsed: 'Claude', status: 0 };
+      }
+      return callGemini(prompt, opts);
+    }
     async function callGemini(prompt, { grounding = false, fallbackPrompt = null, json = false } = {}) {
       const free = geminiFreeKey(), paid = geminiPaidKey();
       if (!free && !paid) return null;
@@ -4840,8 +4883,8 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
       return r;
     }
 
-    async function fetchGeminiGroundingAnalysis(ticker, realMarket, verifiedText = '') {
-      if (!hasAnyGeminiKey()) return null;
+    async function fetchGeminiGroundingAnalysis(ticker, realMarket, verifiedText = '', useClaude = false) {
+      if (!useClaude && !hasAnyGeminiKey()) return null;
       const prompt = `Conduct a live Google Search for the US stock ticker: "${ticker}".
 ${verifiedText ? `VERIFIED DATA (from the exchange/Yahoo feed — treat as ground truth, prefer it over search results when they conflict):\n${verifiedText}\n` : ''}
 Use search to find only what is NOT in the verified data: the exact company name, the latest news/earnings context, and any missing ratios or analyst targets.
@@ -4876,10 +4919,10 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         .replace(`Conduct a live Google Search for the US stock ticker: "${ticker}".`, `Analyze the US stock ticker: "${ticker}". You have NO internet access right now: use only the verified market data below and your general knowledge.`)
         .replace('Use search to find only what is NOT in the verified data: the exact company name, the latest news/earnings context, and any missing ratios or analyst targets.', 'Do NOT invent any numbers, price targets, news or earnings. Rely on the VERIFIED DATA above; fill name/sector only if you are sure; use null for every number you cannot be certain about.')
         .replace('"summary": "2-3 sentences based on real Google search findings"', '"summary": "2-3 sentences, only well-established facts about the business"');
-      const r = await callGemini(prompt, { grounding: true, fallbackPrompt });
+      const r = await (useClaude ? askAi : callGemini)(prompt, { grounding: true, fallbackPrompt });
       if (!r) return null;
       if (r.error) {
-        showToast('Gemini 호출 실패', `AI 분석을 건너뜁니다 (${r.keyUsed || '키'} 사용 중 오류): ${r.error}`, 'warning');
+        showToast('AI 호출 실패', `AI 분석을 건너뜁니다 (${r.keyUsed || '키'} 사용 중 오류): ${r.error}`, 'warning');
         return null;
       }
       let parsed = extractJson(r.text);
@@ -5034,7 +5077,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         }));
       } else {
         experts = buildTemplateExperts({ tech, pe, shortFloat, low52 });
-        expertsNotice = '※ 전문가 의견은 [AI 심층 분석 실행] 버튼을 눌렀을 때만 Gemini로 생성됩니다(호출 1회당 유료). 지금은 실제 지표로 계산 가능한 항목만 표시하고 나머지는 비워 둡니다.';
+        expertsNotice = '※ 전문가 의견은 [AI 심층 분석 실행] 버튼을 눌렀을 때만 Claude나 Gemini로 생성됩니다. 지금은 실제 지표로 계산 가능한 항목만 표시하고 나머지는 비워 둡니다.';
       }
 
       let bullCase = Array.isArray(g.bullCase) ? g.bullCase : [];
@@ -5061,7 +5104,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       }
 
       const feedParts = [];
-      if (geminiInsight) feedParts.push((geminiInsight.__grounded ? 'Google Search' : 'Gemini(검색 없음)') + (geminiInsight.__keyUsed ? `·${geminiInsight.__keyUsed}` : ''));
+      if (geminiInsight) feedParts.push(geminiInsight.__keyUsed === 'Claude' ? 'Claude(웹 검색)' : (geminiInsight.__grounded ? 'Google Search' : 'Gemini(검색 없음)') + (geminiInsight.__keyUsed ? `·${geminiInsight.__keyUsed}` : ''));
       if (fundamentals) feedParts.push('Yahoo 재무(프록시)');
       if (deep) feedParts.push('Yahoo 심층(프록시)');
       if (market) feedParts.push('Yahoo 시세');
@@ -5293,15 +5336,16 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
     async function runAiAnalysis(opts = {}) {
       if (!analysisInputs) return;
       if (opts && opts.auto && (currentAnalysisData && currentAnalysisData.aiDone)) return;
-      if (!hasAnyGeminiKey()) {
-        showToast('Gemini 키 필요', '설정에서 Gemini API 키를 입력하면 AI 분석을 실행할 수 있습니다.', 'info');
+      const useClaude = !(opts && opts.auto) && claudeOn();
+      if (!useClaude && !hasAnyGeminiKey()) {
+        showToast('AI 연결 필요', 'Claude 화면에서 이 PC의 Claude를 연결하거나, 설정에서 Gemini API 키를 입력해 주세요.', 'info');
         openApiSettingsModal();
         return;
       }
       const seq = analysisSeq;
       updateAiButton(true);
       try {
-        const g = await fetchGeminiGroundingAnalysis(analysisInputs.upperTicker, analysisInputs.market, buildVerifiedDataText(analysisInputs));
+        const g = await fetchGeminiGroundingAnalysis(analysisInputs.upperTicker, analysisInputs.market, buildVerifiedDataText(analysisInputs), useClaude);
         if (seq !== analysisSeq) return;
         if (g) {
           currentAnalysisData = composeAnalysis(analysisInputs, g);
@@ -9560,8 +9604,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       if (!root) return;
       if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen();
     }
-    function chSnapshot() {
-      if (!CH.W || !CH.hist.length) return;
+    function chSnapCanvas() {
       const out = document.createElement('canvas');
       out.width = Math.round(CH.W * CH.dpr); out.height = Math.round(CH.H * CH.dpr) + 30 * CH.dpr;
       const ctx = out.getContext('2d');
@@ -9570,6 +9613,11 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       ctx.setTransform(CH.dpr, 0, 0, CH.dpr, 0, 0);
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px "Pretendard Variable", "Segoe UI", sans-serif'; ctx.textBaseline = 'middle';
       ctx.fillText(`${CH.ticker} · ${CH_IV[CH.interval].name} · ${CH.hist[CH.hist.length - 1].date}${CH.presetId ? ' · ' + CHART_PRESETS[CH.presetId].name : ''}`, 10, 15);
+      return out;
+    }
+    function chSnapshot() {
+      if (!CH.W || !CH.hist.length) return;
+      const out = chSnapCanvas();
       out.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${CH.ticker}_${CH.interval}_chart.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
     }
 
@@ -10193,10 +10241,10 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       const d = currentAnalysisData;
       const persona = CHAT_PERSONAS[activeChatTarget] || CHAT_PERSONAS.roundtable;
       input.value = '';
-      if (activeChatTarget === 'roundtable' && hasAnyGeminiKey()) { runDebate(question); return; } // 5인 합동 토론: 채팅형 난상토론
+      if (activeChatTarget === 'roundtable' && hasAnyAi()) { runDebate(question); return; } // 5인 합동 토론: 채팅형 난상토론
       appendChatBubble('user', '투자자 질문:', question);
 
-      if (!hasAnyGeminiKey()) {
+      if (!hasAnyAi()) {
         appendChatBubble('ai', persona.label + ' (지표 기반 자동 응답)', templateAnswer(activeChatTarget, d));
         return;
       }
@@ -10209,12 +10257,12 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
 지표(빈 값은 데이터 없음): P/E ${fmtNum(d.pe)}, PEG ${fmtNum(d.peg)}, ROE ${fmtNum(d.roe, null, '%')}, Short Float ${fmtNum(d.shortFloat, null, '%')}, RSI ${fmtNum(d.rsi)}, SMA20 ${d.sma20Diff}, SMA50 ${d.sma50Diff}, SMA200 ${d.sma200Diff}, 애널리스트 목표가 ${d.targetAvg !== null ? fmtPx(d.targetAvg) : ''}.
 아래 검증 데이터 외의 수치는 지어내지 말고, 모르면 모른다고 답하세요.\n검증 데이터:\n${buildVerifiedDataText(analysisInputs)} 한국어로 간결하게(최대 8문장) 답하고, 투자 권유가 아님을 마지막에 한 줄로 밝히세요.
 질문: ${question}`;
-      const r = await callGemini(prompt, { grounding: true });
+      const r = await askAi(prompt, { grounding: true });
       sendBtn.disabled = false;
       if (!r || r.error) {
-        bodyEl.textContent = `Gemini 호출 실패${r?.error ? ` (${r.keyUsed ? r.keyUsed + ': ' : ''}${r.error})` : ''}. 지표 기반 자동 응답으로 대체합니다.\n\n` + templateAnswer(activeChatTarget, d);
+        bodyEl.textContent = `AI 호출 실패${r?.error ? ` (${r.keyUsed ? r.keyUsed + ': ' : ''}${r.error})` : ''}. 지표 기반 자동 응답으로 대체합니다.\n\n` + templateAnswer(activeChatTarget, d);
       } else {
-        bodyEl.textContent = (r.text.trim() || '(빈 응답)') + (r.fallback ? '\n\n※ 구글 검색 한도/권한 문제로 검색 없이 답변했습니다.' : '') + (r.keyUsed ? `\n(${r.keyUsed} 사용${r.grounded ? ' · 검색 Grounding' : ''})` : '');
+        bodyEl.textContent = (r.text.trim() || '(빈 응답)') + (r.fallback ? '\n\n※ 구글 검색 한도/권한 문제로 검색 없이 답변했습니다.' : '') + (r.keyUsed ? `\n(${r.keyUsed} 사용${r.grounded ? ' · 웹 검색' : ''})` : '');
       }
       document.getElementById('expertChatHistory').scrollTop = document.getElementById('expertChatHistory').scrollHeight;
     }
@@ -10299,7 +10347,7 @@ ${buildVerifiedDataText(analysisInputs)}`;
 
     async function runDebate(userText, { more = false } = {}) {
       if (!currentAnalysisData) { showToast('분석 필요', '먼저 종목 분석을 실행해 주세요.', 'info'); return; }
-      if (!hasAnyGeminiKey()) { showToast('Gemini 키 필요', '설정에서 Gemini API 키를 입력하면 5인 토론을 볼 수 있습니다.', 'info'); openApiSettingsModal(); return; }
+      if (!hasAnyAi()) { showToast('AI 연결 필요', 'Claude 화면에서 이 PC의 Claude를 연결하거나, 설정에서 Gemini API 키를 입력해 주세요.', 'info'); openApiSettingsModal(); return; }
       const d = currentAnalysisData;
       userText = String(userText || '').trim();
       debate.skip = true; await debate.playing; debate.skip = false; // 재생 중이던 토론은 즉시 마저 보여주고 새로 시작
@@ -10318,7 +10366,7 @@ ${buildVerifiedDataText(analysisInputs)}`;
       const sendBtn = document.getElementById('sendQuestionBtn'), moreBtn = document.getElementById('debateMoreBtn');
       if (sendBtn) sendBtn.disabled = true; if (moreBtn) moreBtn.disabled = true;
       const wait = debateTyping('위원회가 토론을 준비하는 중…');
-      const r = await callGemini(prompt, { grounding: true });
+      const r = await askAi(prompt, { grounding: true });
       wait.remove();
       debate.busy = false;
       if (sendBtn) sendBtn.disabled = false; if (moreBtn) moreBtn.disabled = false;
@@ -25183,6 +25231,7 @@ ${input}
       }
 
       // ---------- 계산 (입력이 바뀌었을 때만) ----------
+      window.addEventListener('claude-changed', () => { if (activeAppTab === 'today') paintToday(); });
       function changed() { ST.ver++; clearTimeout(changed.t); changed.t = setTimeout(() => { if (activeAppTab === 'holdings') paintHoldings(); else if (activeAppTab === 'today') paintToday(); window.dispatchEvent(new Event('pf-changed')); }, 60); }
       const curOf = s => (Q[s] && Q[s].currency) || (H[s] && H[s].cur) || window.Ledger.curOfSym(s);
       function model() {
@@ -25450,7 +25499,7 @@ ${input}
         const watch = w.length ? `<section class="pf-card td-mv"><div class="pf-h"><h2>많이 움직인 관심종목</h2><span class="pf-sub">선은 최근 1개월</span><button type="button" class="pf-btn" data-pf="go" data-v="watch">전체 ${w.length}종목</button></div><div class="pf-two">${mvw.map(x => { const q = Q[x.sym]; return `<button type="button" class="pf-row" data-today-sym="${esc(x.sym)}"><span class="nm"><b>${esc(x.sym)}</b> <span class="pf-sub">${esc(nameOf(x.sym, x.name))}</span></span>${spark(SPK[x.sym])}<span class="pf-num">${q ? money(q.price, curOf(x.sym)) : '—'}</span><span class="pf-num ${tone(q && q.changePct)}">${q ? pct(q.changePct, 2) : '—'}</span></button>`; }).join('')}</div></section>` : '';
         const noProxy = getProxyUrl() ? '' : '<div class="pf-warn"><i class="fa-solid fa-plug-circle-xmark"></i><span style="flex:1 1 14rem">시세 서버 주소가 없어 시세·일정을 받지 못해요.</span><button type="button" class="pf-btn" data-pf="settings">설정 열기</button></div>';
         root.className = root.className.replace(/\bspace-y-\d\b/, '') + (/\bpf\b/.test(root.className) ? '' : ' pf');
-        root.innerHTML = `<div style="display:grid;gap:.75rem;grid-template-columns:minmax(0,1fr)">${noProxy}<div class="pf-grid2 pf-today-top" style="align-items:start">${hero}${look || evs}</div>${strip}${look ? `<div class="${map ? 'pf-grid2 pf-today-top' : ''}" style="align-items:start">${map}${evs}</div>` : ''}${watch}</div>`;
+        root.innerHTML = `<div style="display:grid;gap:.75rem;grid-template-columns:minmax(0,1fr)">${noProxy}<div class="pf-grid2 pf-today-top" style="align-items:start">${hero}${look || evs}</div>${strip}${window.ClaudeDesk ? window.ClaudeDesk.todayHtml() : ''}${look ? `<div class="${map ? 'pf-grid2 pf-today-top' : ''}" style="align-items:start">${map}${evs}</div>` : ''}${watch}</div>`;
         const st = root.querySelector('.pf-strip'); if (st) st.scrollLeft = sx;
         if (has) { const r = drawCurve($('tdChart'), m, 'ret', '3m'); if (r) $('tdLeg').innerHTML = `<span><i style="color:var(--ui-accent)"></i>내 포트폴리오 <b class="pf-num" style="color:var(--ui-text)">${pct(r.ret)}</b></span>${r.bret === null ? '' : `<span><i style="color:var(--pf-bm)"></i>${benchName()} <b class="pf-num" style="color:var(--ui-text)">${pct(r.bret)}</b></span>`}`; }
         const mp = $('tdMap');
@@ -25564,7 +25613,7 @@ ${input}
       function redraw() {
         if (activeAppTab !== 'analysis' || !currentAnalysisData) return;
         const p = pane();
-        if (p === 'chart') { analysisTab('tech'); chResizeAll(true); renderMiniTrendPreview(); } else if (p === 'fin') analysisTab('finviz');
+        if (p === 'chart') { analysisTab('tech'); chResizeAll(true); renderMiniTrendPreview(); if (window.ClaudeDesk) window.ClaudeDesk.chart(); } else if (p === 'fin') analysisTab('finviz');
         else if (p === 'value' && window.forecastRedraw) window.forecastRedraw();
         else if (p === 'overview' && window.StockOverview) window.StockOverview.paint();
       }
@@ -25772,15 +25821,16 @@ ${input}
         const W = root.clientWidth, held = !!heldRow(d.ticker), s = [d.ticker, d.price, d.aiDone, held, W, range, window.THEME, analysisSeq, (d.bullCase || []).length].join('|'); if (!W || (s === sig && !force)) return; sig = s;
         const flags = computeRedFlags(analysisInputs).filter(x => x.rating === 'bad' || x.rating === 'warn').map(x => `${x.label}: ${x.text}`), good = (d.bullCase || []).slice(0, 4), bad = [...(d.bearCase || []), ...flags].slice(0, 5), li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
         const hasPx = d.history && d.history.length > 1, any = (d.finviz || []).some(x => rateMetric(x.key, x.raw));
-        root.innerHTML = `<div class="ov"><div class="ov-main">${hasPx ? verdictHtml(d, held) + priceHtml(d) : '<section class="pf-card"><div class="pf-skel">시세를 받지 못했어요. 설정에서 시세 서버 주소를 확인해 주세요.</div></section>'}
+        root.innerHTML = `<div class="ov"><div class="ov-main">${hasPx ? verdictHtml(d, held) + '<div id="ovClaude"></div>' + priceHtml(d) : '<section class="pf-card"><div class="pf-skel">시세를 받지 못했어요. 설정에서 시세 서버 주소를 확인해 주세요.</div></section>'}
           ${any ? `<section class="pf-card"><div class="pf-h"><h2>다섯 가지 점검</h2><span class="pf-sub">누르면 자세한 자료로 이동해요</span></div>${checks(d)}<p class="pf-note">일반적인 경험칙으로 나눈 등급이에요. 업종마다 적정 수준이 다르니 같은 업종끼리 비교하세요.</p></section>` : ''}
           ${good.length || bad.length ? `<section class="pf-card ov-pc">${good.length ? `<div><h2><i class="fa-solid fa-plus pf-up"></i>좋은 점</h2><ul>${li(good)}</ul></div>` : ''}${bad.length ? `<div><h2><i class="fa-solid fa-minus pf-down"></i>조심할 점</h2><ul>${li(bad)}</ul></div>` : ''}</section>` : ''}</div><div class="ov-side">${sideHtml(d)}</div></div>`;
         if (hasPx) drawPrice(d);
+        if (window.ClaudeDesk) window.ClaudeDesk.stock();
       }
       document.addEventListener('click', e => { const b = e.target.closest('[data-ov-range]'); if (b) { range = b.dataset.ovRange; paint(); const n = document.querySelector(`[data-ov-range="${range}"]`); if (n) n.focus({ preventScroll: true }); } });
       let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => paint(), 120); });
       window.addEventListener('pf-changed', () => paint(true));
-      window.StockOverview = { paint };
+      window.StockOverview = { paint, PART };
     })();
   </script>
   <script id="mod-watch">
@@ -29955,6 +30005,7 @@ ${input}
       }
       // 가벼운 파일: 미국 정규장 30분 / 그 외 3시간. 상세 파일은 sendQuotes 안에서 3시간 간격 유지
       function autoSend() {
+        if (window.ClaudeLink && window.ClaudeLink.paired()) return;   // PC의 Claude 를 직접 쓰면 드라이브로 시세를 보낼 필요가 없다
         if (ls.get(K.granted) !== '1' || !GAUTH.getUser()) return;
         if (Date.now() - (Number(ls.get(K.qlast)) || 0) < (usOpenNow() ? LIVE_EVERY_MS : DETAIL_EVERY_MS)) return;
         sendQuotes(false);
@@ -29962,6 +30013,7 @@ ${input}
       function deskUrl() { return ls.get(K.desk) || DESK_URL; }
       // 관심종목 행의 "주식 데스크에서 보기" 링크 (티커 대문자, 거래소 접미사 제외)
       window.bridgeDeskLink = function (s) {
+        if (window.ClaudeLink && window.ClaudeLink.paired()) return '';
         const t = String(s || '').toUpperCase().split(':')[0];
         if (!t) return '';
         return `<a href="${esc(deskUrl().replace(/#.*$/, ''))}#${encodeURIComponent(t)}" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded border border-slate-600 text-[11px] text-cyan-300 hover:underline" title="주식 데스크에서 보기">데스크 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
@@ -29997,7 +30049,7 @@ ${input}
       }
       function screensCard(list) {
         const body = list.map((s, i) => {
-          const rows = arr(s && s.rows).map(r => r && `<tr class="border-t border-slate-800 align-top"><td class="py-1.5 pr-2">${sym(r.sym)}<div class="text-[11px] text-slate-500">${esc(r.name)}</div></td><td class="py-1.5 pr-2 text-xs text-slate-400">${esc(r.sector)}</td><td class="py-1.5 text-xs text-slate-300">${rich(r.why)}${r.risk ? `<div class="text-rose-300/80 mt-0.5">리스크: ${rich(r.risk)}</div>` : ''}${arr(r.m).length ? `<div class="flex flex-wrap gap-1 mt-1">${arr(r.m).map(c => `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] text-slate-300">${rich(c)}</span>`).join('')}</div>` : ''}</td></tr>`).join('');
+          const rows = arr(s && s.rows).map(r => r && `<tr class="border-t border-slate-800 align-top"><td class="py-1.5 pr-2">${sym(r.sym)}<div class="text-[11px] text-slate-500">${esc(r.name)}</div>${typeof window.watchHas === 'function' ? `<button type="button" class="text-[11px] text-slate-400 hover:underline" data-act="wl" data-sym="${esc(r.sym)}" data-name="${esc(r.name)}" aria-pressed="${window.watchHas(r.sym)}">${window.watchHas(r.sym) ? '관심종목에 있음' : '관심종목에 추가'}</button>` : ''}</td><td class="py-1.5 pr-2 text-xs text-slate-400">${esc(r.sector)}</td><td class="py-1.5 text-xs text-slate-300">${rich(r.why)}${r.risk ? `<div class="text-rose-300/80 mt-0.5">리스크: ${rich(r.risk)}</div>` : ''}${arr(r.app).length ? `<div class="flex flex-wrap gap-1 mt-1" title="앱이 받은 시세로 계산">${arr(r.app).map(c => `<span class="px-1.5 py-0.5 rounded border border-cyan-700 text-[11px] text-cyan-300 font-mono-numbers">${esc(c)}</span>`).join('')}</div>` : ''}${arr(r.m).length ? `<div class="flex flex-wrap gap-1 mt-1">${arr(r.m).map(c => `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] text-slate-300">${rich(c)}</span>`).join('')}</div>` : ''}</td></tr>`).join('');
           const src = arr(s && s.sources).map(x => `<li>${link(x && x.u, x && x.t)}</li>`).join('');
           return `<details class="rounded-lg border border-slate-800 bg-slate-950/50" ${i === 0 ? 'open' : ''}><summary class="cursor-pointer px-3 py-2 text-sm font-semibold text-slate-200">${esc(s && s.title)} ${(k => `<span class="px-1.5 py-0.5 rounded border text-[10px] font-normal align-middle ${KIND[k][1]}">${KIND[k][0]}</span>`)(s && /^insight-(pullback|weekly)$/.test(String(s.id || '')) ? 'rule' : 'ai')} <span class="text-xs font-normal text-slate-500">${arr(s && s.rows).length}종목${s && s.asOf ? ` · ${esc(s.asOf)}` : ''}</span></summary><div class="px-3 pb-3 space-y-2">
             ${s && s.summary ? `<p class="text-sm text-slate-300">${rich(s.summary)}</p>` : ''}${s && s.method ? `<p class="text-[11px] text-slate-500">방법: ${rich(s.method)}</p>` : ''}
@@ -30036,13 +30088,13 @@ ${input}
         const rows = arr(a.results).filter(Boolean).map(r => {
           const v = verdictView(r.verdict, r.sym);
           const lv = isObj(r.levels) ? ['buy', 'sell', 'stop'].filter(k => num(r.levels[k]) > 0).map(k => `${{ buy: '매수', sell: '매도', stop: '손절' }[k]} ${r.levels[k]}`).join(' · ') : '';
-          return `<li class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-slate-800 pt-1.5">${sym(r.sym)}<span class="px-1.5 py-0.5 rounded border text-[11px] ${v[1]}">${v[0]}</span>${lv ? `<span class="text-xs text-slate-400">${esc(lv)}</span>` : ''}${r.note ? `<span class="text-xs text-slate-300 basis-full">${rich(r.note)}</span>` : ''}${opinionLine(r.opinion)}</li>`;
+          return `<li class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-slate-800 pt-1.5">${sym(r.sym)}${num(r.chg) !== null ? `<span class="text-xs font-mono-numbers ${r.chg >= 0 ? 'pf-up' : 'pf-down'}">${r.chg >= 0 ? '+' : '−'}${Math.abs(r.chg).toFixed(1)}%</span>` : ''}${r.verdict ? `<span class="px-1.5 py-0.5 rounded border text-[11px] ${v[1]}">규칙 ${v[0]}</span>` : ''}${lv ? `<span class="text-xs text-slate-400">${esc(lv)}</span>` : ''}${r.note ? `<span class="text-xs text-slate-300 basis-full">${rich(r.note)}</span>` : ''}${opinionLine(r.opinion)}${arr(r.why).length ? `<span class="text-[11px] text-slate-500 basis-full">고른 이유: ${esc(r.why.join(', '))}</span>` : ''}${arr(r.news).length ? `<ul class="basis-full space-y-0.5 text-xs text-slate-400">${arr(r.news).map(n => `<li><span class="font-mono-numbers">${esc(n.d)}</span> ${n.u ? link(n.u, n.t) : esc(n.t)}</li>`).join('')}</ul>` : ''}${r.watch ? `<span class="text-xs text-slate-300 basis-full"><b>다음에 볼 것</b> <span>${rich(r.watch)}</span></span>` : ''}</li>`;
         }).join('');
-        return card('알림 스캔', 'fa-bell', `${a.summary ? `<p class="text-sm text-slate-300">${rich(a.summary)}</p>` : ''}${rows ? `<ul class="space-y-1.5">${rows}</ul>` : '<p class="text-xs text-slate-500">스캔 결과가 아직 없어요.</p>'}`, a.asOf ? `<span class="text-xs text-slate-500">${esc(a.asOf)}</span>` : '', 'rule');
+        return card(a.results && a.results.some(x => x && x.news) ? '관심종목 살펴보기' : '알림 스캔', 'fa-bell', `${a.summary ? `<p class="text-sm text-slate-300">${rich(a.summary)}</p>` : ''}${rows ? `<ul class="space-y-1.5">${rows}</ul>` : '<p class="text-xs text-slate-500">스캔 결과가 아직 없어요.</p>'}`, a.asOf ? `<span class="text-xs text-slate-500">${esc(a.asOf)}</span>` : '', a.results && a.results.some(x => x && x.news) ? 'ai' : 'rule');
       }
 
       function render() {
-        const root = document.getElementById('claudeRoot');
+        const root = document.getElementById('bridgeRoot');
         if (!root) return;
         const d = ST.data, cards = [];
         if (d) {
@@ -30072,9 +30124,10 @@ ${input}
 
       function onClick(e) {
         const el = e.target.closest('[data-act]');
-        if (!el || !el.closest('#claudeRoot')) return;
+        if (!el || !el.closest('#view-claude, #scrClaude')) return;
         const a = el.dataset.act;
         if (a === 'open') quickSearch(el.dataset.sym);
+        else if (a === 'wl') { window.watchToggle(el.dataset.sym, { name: el.dataset.name || el.dataset.sym }); const on = window.watchHas(el.dataset.sym); el.setAttribute('aria-pressed', String(on)); el.textContent = on ? '관심종목에 있음' : '관심종목에 추가'; }
         else if (a === 'refresh') refresh(true);
         else if (a === 'grant') refresh(true).then(() => ST.data && autoSend());
         else if (a === 'send') sendQuotes(true);
@@ -30088,7 +30141,7 @@ ${input}
       function init() {
         loadCache();
         document.addEventListener('click', onClick);
-        TAB_HOOKS.claude = () => { render(); if (!ST.data && ls.get(K.granted) === '1' && GAUTH.getUser()) refresh(false); };
+        document.getElementById('bridgeOld').addEventListener('toggle', e => { if (e.target.open) { render(); if (!ST.data && ls.get(K.granted) === '1' && GAUTH.getUser()) refresh(false); } });
         render();
         // 앱을 열면 한 번: 이미 권한을 준 적이 있을 때만 조용히 분석을 받고, 시세는 3시간 간격으로 보낸다
         const boot = () => {
@@ -30106,7 +30159,398 @@ ${input}
         const v = res && VERDICT[String(res.verdict || '').toLowerCase()] && verdictView(res.verdict, s);
         return v ? `<span class="px-1.5 py-0.5 rounded border text-[11px] ${v[1]}" title="${esc(`규칙 신호(알림 스캔)${res.asOf ? ' ' + res.asOf : ''}${res.note ? ': ' + String(res.note).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '') : ''}`)}">규칙 ${v[0]}</span>` : '';
       };
+      window.BRIDGE_CARDS = { macro: macroCard, screens: screensCard, alerts: alertsCard, rich };
       return { refresh, sendQuotes, buildQuotes };
+    })();
+  </script>
+
+  <script id="mod-claude">
+    // ===== 이 PC의 Claude — window.ClaudeLink(연결·작업) · window.ClaudeDesk(화면) =====
+    // PC 연결 프로그램(pc/claude-link.mjs, 127.0.0.1)이 Claude Code CLI 를 대신 불러 준다. 앱은 자료를 묶어 보내고 답을 받아 저장·표시한다.
+    //  - 숫자·점수·판정은 전부 앱(RuleEngine·TA)이 계산한 값을 넘긴다. Claude 는 동의/반론/보류와 해석, 웹 조사만 한다.
+    //  - 보유 수량·평균 매수가·메모와 보유 여부는 어떤 요청에도 넣지 않는다.
+    //  - 토큰·작업 번호는 이 기기에만(pentanalyst_bridge_*: 동기화 제외), 결과(pentanalyst_ai_v1)는 GSYNC 로 다른 기기에도 간다.
+    (function () {
+      const $ = id => document.getElementById(id), esc = escapeHtml, num = v => typeof v === 'number' && Number.isFinite(v), arr = v => Array.isArray(v) ? v : [], r2 = v => num(v) ? +v.toFixed(2) : null;
+      const K = { link: 'pentanalyst_bridge_link', jobs: 'pentanalyst_bridge_jobs', daily: 'pentanalyst_bridge_daily', tried: 'pentanalyst_bridge_daily_try', deep: 'pentanalyst_bridge_deep', store: 'pentanalyst_ai_v1', cond: 'pentanalyst_ai_cond' };
+      const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+      const jget = (k, d) => { try { const v = JSON.parse(get(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } };
+      const desktop = () => !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent), today = () => new Date().toLocaleDateString('en-CA');
+      const ago = t => { const m = (Date.now() - t) / 60000; return m < 1 ? '방금' : m < 60 ? `${Math.round(m)}분 전` : m < 2880 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`; };
+      const pct = (v, d = 1) => num(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}%` : '—', tone = v => !num(v) ? '' : v >= 0 ? 'pf-up' : 'pf-down';
+
+      // ---------- 연결 ----------
+      let L = jget(K.link, {}); const C = { state: L.token ? 'checking' : 'idle', info: null, limit: null, pairing: false, probed: false };
+      const PORTS = [38917, 41873, 45391], ready = () => C.state === 'on'; let port = L.port || PORTS[0];   // 연결 프로그램과 같은 목록: 앞 포트를 다른 프로그램이 쓰면 다음 것을 쓴다
+      async function call(method, path, body, ms = 15000, pt = port) {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+        try {
+          const r = await fetch(`http://127.0.0.1:${pt}${path}`, { method, signal: c.signal, cache: 'no-store', headers: { ...(L.token ? { 'x-pa-token': L.token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+          return { status: r.status, j: await r.json().catch(() => ({})) };
+        } catch (e) { return { status: 0, j: {} }; } finally { clearTimeout(t); }
+      }
+      let checking = null;
+      function check(fresh) {
+        return checking || (checking = (async () => {
+          const was = C.state; C.probed = true; if (C.state === 'idle' || C.state === 'off') { C.state = 'checking'; if (was === 'idle') changed(); }
+          const hit = await new Promise(ok => { let n = PORTS.length; PORTS.forEach(pt => call('GET', '/health' + (fresh ? '?fresh' : ''), null, 60000, pt).then(r => { if (r.status === 200 && r.j.app === 'pentanalyst-claude') { port = pt; ok(r); } else if (!--n) ok(null); })); }), r = hit || { status: 0, j: {} }, j = r.j;   // 처음엔 브라우저가 '이 기기의 앱에 접근' 허용을 묻느라 오래 걸릴 수 있다
+          if (r.status !== 200 || j.app !== 'pentanalyst-claude') C.state = 'off';
+          else if (!j.paired) { C.state = 'unpaired'; if (L.token) { L = {}; set(K.link, null); } }
+          else { C.info = j.claude || {}; if (j.limit) C.limit = j.limit; C.state = !C.info.found ? 'noclaude' : !C.info.loggedIn ? 'nologin' : 'on'; }
+          checking = null; if (C.state !== was) changed(); if (ready() && was !== 'on') resume();
+          return C.state;
+        })());
+      }
+      async function pair() {
+        if (C.pairing) return; C.pairing = true; changed();
+        const r = await call('POST', '/pair', {}, 130000); C.pairing = false;
+        if (r.status === 200 && r.j.token) { L = { token: r.j.token, port }; set(K.link, JSON.stringify(L)); C.state = 'checking'; await check(true); if (ready()) showToast('Claude 연결됨', '이제 앱 안에서 바로 Claude에게 맡길 수 있어요.', 'success'); }
+        else { showToast('연결하지 못했어요', r.status === 403 || r.status === 429 ? 'PC에 뜬 확인 창에서 허용하지 않았어요. 20초 뒤에 다시 누를 수 있어요.' : '연결 프로그램이 응답하지 않아요.', 'warning'); if (!r.status) C.state = 'off'; }
+        changed();
+      }
+      async function unpair() { await call('POST', '/unpair', {}); L = {}; set(K.link, null); set(K.daily, null); C.state = 'unpaired'; changed(); }
+
+      // ---------- 작업: 보내고, 진행을 읽고, 끝나면 종류별로 저장한다 ----------
+      const RUN = new Map(), FAIL = new Map();
+      const ERR = { login: '이 PC의 Claude에 로그인이 풀렸어요. 터미널에서 claude를 실행해 로그인해 주세요.', limit: 'Claude 사용 한도에 도달했어요. 한도가 풀린 뒤 다시 눌러 주세요.', busy: 'Claude가 붐비고 있어요. 잠시 뒤 다시 눌러 주세요.', timeout: '시간이 너무 오래 걸려 멈췄어요. 다시 눌러 주세요.', cancelled: '중지했어요.', noclaude: '이 PC에서 Claude CLI를 찾지 못했어요.', queue: '기다리는 작업이 너무 많아요. 끝난 뒤 다시 눌러 주세요.', off: 'PC 연결 프로그램과 연결이 끊겼어요.', gone: '연결 프로그램이 다시 켜지면서 작업이 사라졌어요. 다시 눌러 주세요.', format: '답을 정해진 형식으로 읽지 못했어요. 다시 눌러 주세요.', nodata: '필요한 자료가 아직 없어요. 시세를 불러온 뒤 다시 눌러 주세요.', failed: 'Claude가 답을 만들지 못했어요. 다시 눌러 주세요.' };
+      const langLine = () => !window.LANG || window.LANG === 'ko' ? '' : `\n\nIMPORTANT: Write every human-readable text (including the section titles) in ${window.LANG === 'de' ? 'GERMAN (Deutsch)' : 'ENGLISH'}. Keep JSON keys, ticker symbols, numbers and the fixed words of the first line unchanged.`;
+      async function submit(o) { const r = await call('POST', '/jobs', { task: o.web ? 'web' : 'read', prompt: o.prompt + langLine(), image: o.image || undefined, deep: !!o.deep }, 30000); return r.status === 200 ? { id: r.j.id } : { error: r.status === 429 ? 'queue' : r.status === 401 ? (check(), 'off') : r.status ? 'failed' : 'off' }; }
+      async function track(id, on) {
+        let text = '', miss = 0;
+        for (;;) {
+          const r = await call('GET', `/jobs/${id}?from=${text.length}`), j = r.j;
+          if (r.status === 404) return { error: 'gone' };
+          if (r.status !== 200) { if (++miss > 6) { check(); return { error: 'off' }; } }
+          else {
+            miss = 0; if (j.limit) C.limit = j.limit;
+            if (j.whole) text = ''; else text += j.text;       // 도구를 쓴 뒤 새로 쓰기 시작하면 처음부터 다시 받는다
+            if (j.status === 'done') return j.len === text.length ? { text, model: j.model } : { text: (await call('GET', `/jobs/${id}?from=0`)).j.text || text, model: j.model };
+            if (j.status === 'error') return { error: j.error || 'failed' };
+            if (on) on({ text, step: j.step, steps: j.steps, ahead: j.status === 'queued' ? j.ahead : -1 });
+          }
+          await new Promise(k => setTimeout(k, document.hidden ? 2500 : 700));
+        }
+      }
+      // 한 번 묻고 답만 받는 호출(전문가 의견·질문·토론용)
+      async function ask(o) { const s = await submit({ deep: get(K.deep) === '1', ...o }); if (s.error) return { error: ERR[s.error] || ERR.failed }; const r = await track(s.id, o.on); return r.error ? { error: ERR[r.error] || ERR.failed } : r; }
+
+      const saveJobs = () => { const o = {}; RUN.forEach((j, k) => { if (j.id) o[k] = { id: j.id, kind: j.kind, arg: j.arg, at: j.at }; }); set(K.jobs, Object.keys(o).length ? JSON.stringify(o) : null); };
+      async function follow(key, j) {
+        const r = await track(j.id, p => { const fresh = p.text !== j.text || JSON.stringify(p.step) !== JSON.stringify(j.step) || p.ahead !== j.ahead; Object.assign(j, p); if (fresh) live(key, j); });
+        let err = r.error || '';
+        if (!err) { try { err = (await DONE[j.kind](r.text, j.arg, r)) || ''; } catch (e) { console.error('Claude 결과 저장 실패', e); err = 'format'; } }
+        RUN.delete(key); saveJobs(); if (err) FAIL.set(key, err); changed();
+        return !err;
+      }
+      async function run(kind, arg, key) {
+        key = key || kind + (arg && arg.sym ? '|' + arg.sym : ''); if (RUN.has(key)) return false;
+        const j = { kind, arg: arg || {}, at: Date.now(), text: '', step: '', ahead: -1 }; RUN.set(key, j); FAIL.delete(key); changed();
+        let s; try { const o = await BUILD[kind](j.arg); s = o && o.error ? o : o ? await submit({ deep: get(K.deep) === '1', ...o }) : { error: 'nodata' }; } catch (e) { console.error('Claude 요청 준비 실패', e); s = { error: 'failed' }; }
+        if (s.error) { RUN.delete(key); FAIL.set(key, s.error); changed(); return false; }
+        j.id = s.id; saveJobs(); return follow(key, j);
+      }
+      function resume() { const o = jget(K.jobs, {}); Object.keys(o).forEach(k => { const x = o[k]; if (RUN.has(k) || !x || !DONE[x.kind] || Date.now() - x.at > 36e5) return; const j = { ...x, text: '', step: '', ahead: -1 }; RUN.set(k, j); follow(k, j); }); if (Object.keys(o).length) changed(); }
+      function stop(key) { const j = RUN.get(key); if (!j) return; if (j.id) call('DELETE', '/jobs/' + j.id); else { j.cancel = true; if (j.sub) stop(j.sub); } }
+
+      // ---------- 저장 ----------
+      const store = () => { const s = jget(K.store, {}); s.notes = s.notes && typeof s.notes === 'object' ? s.notes : {}; s.screens = arr(s.screens); return s; };
+      function save(fn) {
+        const s = store(); fn(s); s.v = 1;
+        s.screens = s.screens.slice(0, 8); const ks = Object.keys(s.notes).sort((a, b) => s.notes[b].at - s.notes[a].at); ks.slice(60).forEach(k => delete s.notes[k]);
+        set(K.store, JSON.stringify(s));
+      }
+      const parse = t => { const j = extractJson(t); return j && typeof j === 'object' && !Array.isArray(j) ? j : null; };
+      const S = (v, n = 1200) => String(v == null ? '' : v).slice(0, n), links = a => arr(a).filter(x => x && /^https?:\/\//i.test(x.u || '')).slice(0, 12).map(x => ({ t: S(x.t, 160), u: S(x.u, 600) }));
+
+      // ---------- Claude 에게 넘길 자료 ----------
+      const macroOk = () => { const m = store().macro; return !!m && Date.now() - m.at <= 4 * 864e5; };
+      const macroText = () => {
+        const m = store().macro; if (!macroOk()) return '[거시 환경] 최근 자료 없음. 거시 관련 내용은 "자료 없음"이라고만 쓸 것.';
+        const d = m.data, strip = s => S(s).replace(/<[^>]+>/g, '');
+        return `[거시 환경] ${d.asOf} 기준으로 Claude가 웹에서 정리한 자료\n요약: ${strip(d.headline)}\n지표: ${arr(d.tiles).map(t => `${strip(t.k)} ${strip(t.v)}${t.n ? ` (${strip(t.n)})` : ''}`).join(' / ')}\n해석: ${arr(d.read).map(strip).join(' / ')}\n섹터: ${strip(d.sectors)}\n일정: ${arr(d.cal).map(c => `${c.d} ${strip(c.e)}`).join(' / ')}`;
+      };
+      const VW = { buy: '매수', hold: '관망', avoid: '매수 금지(하락 추세)' };
+      const FLAG = { overheat: 'RSI 과열', expensive: 'PER 높음', below200: '200일선 아래', earnings_near: '실적 발표가 가까워 보류', chase_hold: '이미 올라 지지선에서 멀어 추격 보류', earnings_unknown: '실적 발표일 미확인', no_sma200_support: '200일선 계산 불가' };
+      function ruleText(sym) {
+        const r = ruleForSym(sym); if (!r) return '[앱 규칙 신호] 없음 (일봉이 부족하거나 지수·환율)';
+        const P = (window.StockOverview && window.StockOverview.PART) || {};
+        return `[앱 규칙 신호] 판정 ${VW[r.v] || r.v}, 점수 ${r.sc}. 점수 근거: ${r.p.filter(x => x[1]).map(x => `${P[x[0]] || x[0]} ${x[1] > 0 ? '+' : ''}${x[1]}`).join(', ')}. 가격대: ${r.lv ? `지지 ${r2(r.lv.support)}, 매수 ${r2(r.lv.buy)}, 손절 ${r2(r.lv.stop)}, 목표 ${r2(r.lv.sell)}` : '없음'}. 표시: ${r.f.map(x => FLAG[x] || x).join(', ') || '없음'}`;
+      }
+      function facts(h) {
+        const n = h.length, cl = h.map(b => b.close), last = cl[n - 1], ret = k => n > k ? r2((last / cl[n - 1 - k] - 1) * 100) : null, sm = p => n >= p ? smaSeries(cl, p)[n - 1] : null;
+        const m = macdSeries(cl), bb = bollingerSeries(cl, 20, 2), at = TA.atr(h, 14)[n - 1], w = h.slice(-252), hi = Math.max(...w.map(b => b.high)), lo = Math.min(...w.map(b => b.low)), v20 = h.slice(-20).reduce((a, b) => a + (b.volume || 0), 0) / 20, L0 = h[n - 1], s20 = sm(20), s50 = sm(50), s200 = sm(200), gap = s => s ? r2((last / s - 1) * 100) : null;
+        return { 기준일: L0.date, 종가: r2(last), 수익률_퍼센트: { '5일': ret(5), '20일': ret(20), '60일': ret(60), '120일': ret(120), '250일': ret(250) }, 이동평균: { '20일': r2(s20), '50일': r2(s50), '200일': r2(s200), '20일선대비': gap(s20), '50일선대비': gap(s50), '200일선대비': gap(s200) }, RSI14: r2(rsiSeries(cl, 14)[n - 1]), MACD: { 선: r2(m.macd[n - 1]), 시그널: r2(m.signal[n - 1]), 히스토그램: r2(m.hist[n - 1]), 전봉: r2(m.hist[n - 2]) }, 볼린저: { 상단: r2(bb.upper[n - 1]), 하단: r2(bb.lower[n - 1]) }, ATR14: r2(at), ATR_퍼센트: r2(at / last * 100), '52주': { 고점: r2(hi), 저점: r2(lo), 고점대비: r2((last / hi - 1) * 100) }, 거래량_대_20일평균: v20 ? r2(L0.volume / v20) : null };
+      }
+      const cur = sym => analysisInputs && currentAnalysisData && analysisInputs.upperTicker === sym ? { inp: analysisInputs, d: currentAnalysisData, h: arr(analysisInputs.history) } : null;
+      const stockText = (sym, c) => `[종목] ${c.d.name || sym} (${sym}), 통화 ${activeCurrency}, 섹터 ${c.d.sector || '-'} / 산업 ${c.d.industry || '-'}\n${ruleText(sym)}\n[앱이 받은 시세·재무]\n${buildVerifiedDataText(c.inp).replace(/\d+\.\d{3,}/g, x => String(+(+x).toFixed(2)))}\n[앱이 계산한 일봉 지표]\n${c.h.length > 30 ? JSON.stringify(facts(c.h)) : '일봉 부족'}`;
+
+      // 레벨 지도: 이동평균·볼린저·고저점·스윙·전략 가격대·내가 그은 선을 모아 0.3 ATR 안에서 겹치면 한 줄로 묶는다
+      const BOARD = ['brooks', 'bdw4', 'sqz', 'turtle', 'elder', 'ichimoku'];
+      const board = h => BOARD.map(id => { const P = CHART_PRESETS[id]; let r = null; try { r = P && h.length >= 60 ? P.analyze(h, {}) : null; } catch (e) { /* 계산 불가 */ } return P && { id, name: P.short || P.name, full: P.name, r }; }).filter(Boolean);
+      function swings(h, k, look) {
+        const n = h.length, out = [];
+        for (let i = Math.max(k, n - look); i < n - k; i++) { let hi = true, lo = true; for (let j = i - k; j <= i + k; j++) if (j !== i) { if (h[j].high >= h[i].high) hi = false; if (h[j].low <= h[i].low) lo = false; } if (hi) out.push({ t: '고점', i, p: h[i].high }); if (lo) out.push({ t: '저점', i, p: h[i].low }); }
+        return out;
+      }
+      function packet(sym, h, bd) {
+        const n = h.length, cl = h.map(b => b.close), last = cl[n - 1], atr = TA.atr(h, 14)[n - 1] || last * .01, X = [], add = (p, s) => { if (num(p) && p > 0) X.push({ p, s }); }, f = v => v.toFixed(2);
+        [20, 50, 200].forEach(p => { if (n >= p) add(smaSeries(cl, p)[n - 1], p + '일선'); });
+        const bb = bollingerSeries(cl, 20, 2), mx = a => Math.max(...a.map(b => b.high)), mn = a => Math.min(...a.map(b => b.low)); add(bb.upper[n - 1], '볼린저 상단'); add(bb.lower[n - 1], '볼린저 하단');
+        [[252, 0, '52주'], [21, 1, '직전20일'], [61, 1, '직전60일']].forEach(([a, b, t]) => { const w = b ? h.slice(-a, -1) : h.slice(-a); if (w.length) { add(mx(w), t + ' 고점'); add(mn(w), t + ' 저점'); } }); add(h[n - 2].high, '전일 고가'); add(h[n - 2].low, '전일 저가');
+        const sw = swings(h, 5, 250), sh = sw.filter(s => s.t === '고점').slice(-4), sl = sw.filter(s => s.t === '저점').slice(-4); sh.concat(sl).forEach(s => add(s.p, `스윙${s.t}(${h[s.i].date.slice(5)})`));
+        if (CH.ticker === sym) arr(CH.drawings).forEach(d => { if (d.type === 'hline') add(d.pts[0].p, '내가 그은 수평선'); else if (d.type === 'rect') { add(Math.max(d.pts[0].p, d.pts[1].p), '내가 그린 박스 상단'); add(Math.min(d.pts[0].p, d.pts[1].p), '내가 그린 박스 하단'); } });
+        bd.forEach(b => arr(b.r && b.r.annot && b.r.annot.levels).forEach(l => add(l.price, `${b.name} ${String(l.label).replace(/\s*[-\d.,]+$/, '').trim()}`)));
+        X.sort((a, b) => a.p - b.p); const g = [];
+        X.forEach(x => { const c = g[g.length - 1]; if (c && x.p - c.hi <= atr * .3) { c.hi = x.p; c.it.push(x); } else g.push({ lo: x.p, hi: x.p, it: [x] }); });
+        const dist = p => `${(p - last) / atr >= 0 ? '+' : ''}${((p - last) / atr).toFixed(1)} ATR, ${pct((p / last - 1) * 100)}`, out = [`[기준] ${sym} 일봉, 기준일 ${h[n - 1].date}, 종가 ${f(last)}, ATR14 ${f(atr)}`, '[레벨 지도] 위에서 아래로. 괄호는 현재가와의 거리, 겹침은 0.3 ATR 안에 모인 레벨 수']; let put = false;
+        g.reverse().forEach(c => { const mid = c.it.reduce((a, x) => a + x.p, 0) / c.it.length; if (!put && mid < last) { out.push(`  > 현재가 ${f(last)}`); put = true; } out.push(`  ${c.hi - c.lo > .005 ? `${f(c.lo)}~${f(c.hi)}` : f(mid)} (${dist(mid)}) ${[...new Set(c.it.map(x => x.s))].join(' · ')}${c.it.length > 1 ? ` [겹침 ${c.it.length}]` : ''}`); }); if (!put) out.push(`  > 현재가 ${f(last)}`);
+        const sp = a => a.map(s => `${h[s.i].date} ${f(s.p)} (${n - 1 - s.i}봉 전)`).join(' / ') || '없음'; out.push(`[최근 스윙] 고점: ${sp(sh)} | 저점: ${sp(sl)}`, '[최근 40봉] 날짜 시/고/저/종 등락 거래량');
+        for (let i = Math.max(1, n - 40); i < n; i++) { const b = h[i]; out.push(`  ${b.date} ${f(b.open)}/${f(b.high)}/${f(b.low)}/${f(b.close)} ${pct((b.close / h[i - 1].close - 1) * 100, 2)} ${b.volume || 0}`); }
+        return out.join('\n');
+      }
+      const boardJson = bd => bd.map(b => { if (!b.r) return { 전략: b.full, 상태: '자료 부족' }; const s = b.r.stats, v = b.r.verdict || {}; return { 전략: b.full, 판정톤: v.tone || 'info', 판정: v.text || '', 핵심항목: arr(b.r.rows).filter(x => x.v).slice(0, 7).map(x => `${x.k}: ${String(x.v).slice(0, 140)}`), 과거신호: b.r.noStats || !s || !s.n ? '없음' : { 횟수: s.n, 승률: r2(s.winRate), 평균수익률: r2(s.avgRet), 손익비: r2(s.profitFactor), 표본부족: s.n < 20 } }; });
+      function chartPng(sym) {
+        if (CH.ticker !== sym || !CH.W || !arr(CH.hist).length || !$('dashChartCol') || !$('dashChartCol').offsetParent) return null;
+        const jr = CH.showJournal;   // 매매일지 표시(내 진입가·손절선)는 보내지 않는다: 잠깐 끄고 찍은 뒤 되돌린다
+        try { if (jr) { CH.showJournal = false; chDrawBase(); chDrawOverlay(); } const c = chSnapCanvas(), k = Math.min(1, 1500 / c.width), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return { type: 'image/png', data: o.toDataURL('image/png').split(',')[1] }; } catch (e) { return null; } finally { if (jr) { CH.showJournal = jr; chDrawBase(); chDrawOverlay(); } }
+      }
+
+      const STYLE = '쉬운 말로 짧은 문장을 쓰고(한국어면 해요체), 전문용어는 처음에 한 번 풀어 써. 한국어 답에 한자를 섞지 마. 자료의 숫자는 그대로 인용해.';
+      const END = '마지막 줄에 "참고용 분석이며 투자 조언이 아니에요."를 써.';
+      const BUILD = {
+        opinion({ sym }) {
+          const c = cur(sym); if (!c) return null;
+          return { prompt: `아래 자료를 보고, 앱이 이미 계산한 규칙 신호에 대한 의견을 써. 점수와 판정을 다시 계산하거나 바꾸지 마. 자료에 없는 뉴스·실적·수치는 쓰지 마. ${STYLE}\n\n첫 줄에는 다음 셋 중 하나만 그대로 써: STANCE: agree (규칙 신호에 동의) / STANCE: counter (반론) / STANCE: hold (판단 보류)\n둘째 줄에는 이유를 한 문장으로 써. 그 다음 아래 소제목을 그대로 쓰고, 각 소제목 아래에 불릿 2~4개(불릿 하나는 두 문장 이내, 가능하면 숫자 근거 포함)를 써:\n## 강점\n## 리스크\n## 거시 환경 영향\n## 확인할 신호\n(가격이나 지표가 얼마가 되면 생각을 바꿀지)\n## 이 규칙이 놓칠 수 있는 것\n${END}\n\n${stockText(sym, c)}\n\n${macroText()}` };
+        },
+        async macrofit({ sym }) {
+          const c = cur(sym); if (!c) return null;
+          if (!macroOk()) { const me = RUN.get('macrofit|' + sym) || {}; if (!RUN.has('macro')) { me.sub = 'macro'; run('macro'); } while (RUN.has('macro') && !me.cancel) await new Promise(r => setTimeout(r, 500)); if (me.cancel) return { error: 'cancelled' }; if (!macroOk()) return { error: FAIL.get('macro') || 'failed' }; }
+          return { prompt: `거시 환경과 이 종목을 연결해서 설명해. 두 자료에 있는 사실만 근거로 쓰고, 거시 자료의 기준일을 한 번 언급해. ${STYLE}\n소제목은 그대로 써. 앞의 세 개는 불릿 2~4개씩, 마지막은 두세 문장:\n## 거시가 불리한 점\n## 거시가 유리한 점\n## 2주 안에 확인할 일정\n## 거시를 반영하면\n(규칙 신호를 그대로 볼지, 더 보수적으로 볼지와 이유)\n${END}\n\n${macroText()}\n\n${stockText(sym, c)}` };
+        },
+        news({ sym }) {
+          const c = cur(sym), nm = c ? c.d.name || sym : sym;
+          return { web: true, prompt: `오늘은 ${today()}이야. ${nm} (${sym})에 대해 웹에서 최근 30일 뉴스, 가장 최근 실적과 회사 전망(가이던스), 애널리스트 의견 변화, 다가오는 일정을 찾아 정리해. 회사 발표와 주요 언론을 먼저 보고, 중요한 사실은 서로 다른 출처 두 곳에서 확인해. 날짜를 꼭 쓰고, 확인하지 못한 것은 "미확인"이라고 써. 사실마다 끝에 [출처 이름](URL) 링크를 붙여. ${STYLE}\n소제목은 그대로 써:\n## 한눈에\n(두세 문장: 지금 이 회사에서 가장 중요한 일)\n## 최근 소식\n(불릿 4~7개, 날짜 먼저, 주가에 좋은지 나쁜지 이유와 함께)\n## 최근 실적과 회사 전망\n(매출·이익·예상 대비·가이던스)\n## 의견이 갈리는 지점\n(낙관과 비관이 각각 무엇을 근거로 하는지)\n## 다가오는 일정\n## 앱의 규칙 신호와 비교하면\n(규칙이 못 보는 사실이 있는지. 점수나 판정을 새로 만들지는 마)\n${END}\n\n앱이 가진 자료(시세·재무는 이 값을 우선):\n${c ? stockText(sym, c) : ruleText(sym)}` };
+        },
+        chart({ sym }) {
+          const c = cur(sym); if (!c || c.h.length < 60) return null;
+          const bd = board(c.h), image = chartPng(sym), st = image ? { 보고있는_봉: CH_IV[CH.interval].name, 표시구간: CH.range, 적용한_프리셋: CH.presetId ? CHART_PRESETS[CH.presetId].name : null, 내가_그은_선: arr(CH.drawings).length } : null;
+          return { image, prompt: `주식 차트를 읽어 줘. ${image ? '첨부 이미지는 사용자가 지금 보고 있는 차트 화면이야. 이미지에서 눈으로 읽은 것과 표의 숫자에서 읽은 것을 구분하고, 이미지는 모양을 확인하는 데만 써. ' : ''}아래 자료에 있는 것만 근거로 써. 뉴스·실적처럼 자료에 없는 사실은 쓰지 마. 전략 신호가 엇갈리면 왜 엇갈리는지 설명해. 진입·손절·목표 가격은 [레벨 지도]에 있는 가격에서만 고르고 ATR 거리와 손익비를 계산해. 겹침이 많은 구간은 근거가 더 강하다고 봐. 과거 신호가 20회 미만이면 참고만 하라고 써. ${STYLE}\n소제목은 그대로 써:\n## 한 줄 결론\n(관망 / 눌림 대기 / 분할 접근 / 비중 축소 중 하나 + 확신도 낮음·보통·높음 + 이유 한 문장)\n## 차트에서 읽은 것\n(추세·구조·거래량·가격 반응 3~5개)\n## 전략 신호 정리\n## 시나리오\n(상승·횡보·하락을 표로: 조건 가격 | 다음에 볼 가격 | 볼 신호)\n## 진입·손절 후보\n(레벨과 근거, 손익비)\n## 틀렸다는 신호\n## 이 자료로는 모르는 것\n${END}\n\n${st ? `[화면 상태] ${JSON.stringify(st)}\n` : ''}${ruleText(sym)}\n[일봉 지표] ${JSON.stringify(facts(c.h))}\n[6개 전략 판정] ${JSON.stringify(boardJson(bd))}\n${packet(sym, c.h, bd)}` };
+        },
+        async macro() {
+          const NM = { '^GSPC': 'S&P 500', '^IXIC': '나스닥', '^RUT': '러셀 2000', '^VIX': 'VIX', '^TNX': '미 10년 국채금리(%)', 'DX-Y.NYB': '달러지수', 'KRW=X': '달러/원', 'EURUSD=X': '유로/달러', 'CL=F': 'WTI 유가', 'GC=F': '금' }, q = await fetchQuotes(Object.keys(NM)).catch(() => null);
+          return { web: true, prompt: `오늘은 ${today()}이야. 미국 주식 투자자를 위한 거시 브리핑을 만들어. 웹에서 최근 정책금리와 연준 발언, 물가(CPI·PCE), 고용, 국채금리, 달러, 유가, 기업 실적 흐름, 정책·지정학 위험, 앞으로 2주 일정을 찾아. 정부·중앙은행 발표와 주요 언론을 우선하고, 숫자마다 기준일을 확인해. 확인 못 한 숫자는 빼. ${STYLE}\n\n앱이 방금 받은 시세(지수·환율·원자재는 이 값을 그대로 써): ${arr(q).filter(x => num(x.price)).map(x => `${NM[x.symbol] || x.symbol} ${r2(x.price)} (${pct(x.changePct, 2)})`).join(', ') || '없음'}\n\n설명 없이 JSON 하나만 출력해. 문자열 안에 큰따옴표를 쓰지 마:\n{"headline":"지금 국면을 세네 문장으로","tiles":[{"k":"지표 이름","v":"값","n":"기준일과 예상 대비 등 한 줄","c":"good|warn|bad|"}],"read":["투자자에게 뜻하는 바 5~7개. 각각 원인 → 영향 → 볼 것 순서로 두세 문장"],"sectors":"유리한 섹터와 불리한 섹터, 이유","cal":[{"d":"YYYY-MM-DD","e":"일정과 왜 중요한지"}],"caveat":"불확실한 점","src":[{"t":"출처 이름","u":"https://..."}]}\ntiles는 8개, cal은 5~8개, src는 5개 이상.` };
+        },
+        async scan() {
+          const list = await flagged(); if (!list.length) return null;
+          return { web: true, prompt: `오늘은 ${today()}이야. 아래는 관심 있는 종목 중 오늘 앱이 골라낸 것들이야. 종목마다 웹에서 최근 7일 뉴스와 실적 일정을 찾아, 왜 움직였는지와 앱의 규칙 신호에 대한 의견을 써. 점수·판정·가격대는 앱 값이니 바꾸지 마. 뉴스가 없으면 news를 빈 배열로 두고 "뚜렷한 소식 없음"이라고 써. ${STYLE}\n\n${list.map(x => `- ${x.sym} ${x.name || ''}: 고른 이유 ${x.why.join(', ')}; 현재가 ${r2(x.price)} (${pct(x.chg)}); ${ruleText(x.sym)}`).join('\n')}\n\n설명 없이 JSON 하나만 출력해. 문자열 안에 큰따옴표를 쓰지 마:\n{"summary":"오늘 이 종목들에서 꼭 볼 것 두세 문장","items":[{"sym":"티커","news":[{"d":"YYYY-MM-DD","t":"소식 한 줄","u":"https://..."}],"stance":"agree|counter|hold","why":"무엇 때문에 움직였고 규칙 신호를 어떻게 보는지 두세 문장","watch":"다음에 확인할 것 한 문장"}]}` };
+        },
+        screen({ lines, pool, n }) {
+          const P = pool ? `\n\n반드시 아래 후보 안에서만 골라. 숫자는 앱이 받은 값이니 그대로 써:\n${pool.join('\n')}` : '\n\n후보를 먼저 넓게 찾은 뒤 좁혀. 티커는 야후 파이낸스 표기로 써(한국 005930.KS, 독일 SAP.DE).';
+          return { web: true, prompt: `오늘은 ${today()}이야. 아래 조건에 맞는 주식을 ${n || 10}개 안쪽으로 찾아 줘. 웹에서 최근 자료로 확인하고, 조건을 모두 확인하지 못한 종목은 빼거나 무엇이 미확인인지 써. 억지로 개수를 채우지 마. ${STYLE}\n\n조건:\n${lines.map(x => '- ' + x).join('\n')}\n\n${macroText()}${P}\n\n설명 없이 JSON 하나만 출력해. 문자열 안에 큰따옴표를 쓰지 마:\n{"title":"결과 제목(짧게)","summary":"고른 종목들의 공통점과 가장 눈여겨볼 것 두세 문장","method":"어떻게 찾고 걸렀는지","rows":[{"sym":"티커","name":"회사 이름","sector":"섹터","m":["확인한 숫자나 사실 2~4개, 짧게"],"why":"조건에 맞는 이유 두세 문장","risk":"가장 큰 위험 한 문장"}],"caveat":"한계","sources":[{"t":"출처 이름","u":"https://..."}]}` };
+        },
+        pull() {
+          const r = pullbacks().slice(0, 10); if (!r.length) return null;
+          return { prompt: `아래는 앱이 규칙으로 고른 눌림목(상승 추세 속 되돌림) 후보야. 표의 숫자만 근거로 해설해. 판정은 바꾸지 마. ${STYLE}\n소제목은 그대로 써:\n## 먼저 볼 종목\n(2~4개, 이유와 손절까지의 거리)\n## 조금 더 기다릴 종목\n(무엇이 채워지면 되는지)\n## 조심할 종목\n## 거시와 함께 보면\n${END}\n\n${r.map(x => `- ${x.s} ${x.n}: 현재가 ${r2(x.px)}, RSI ${r2(x.rsi)}, 20일선 대비 ${pct(x.d20)}, 200일선 대비 ${pct(x.d200)}, 3개월 ${pct(x.p3)}, 상태 ${PB[x.pb][0]}, 점수 ${x.sc}, 가격대 ${x.lv ? `지지 ${r2(x.lv.support)} / 매수 ${r2(x.lv.buy)} / 손절 ${r2(x.lv.stop)} / 목표 ${r2(x.lv.sell)}` : '-'}`).join('\n')}\n\n${macroText()}` };
+        }
+      };
+      const note = kind => (text, arg, r) => { if (!text.trim()) return 'format'; const key = kind + (arg.sym ? '|' + arg.sym : ''), c = arg.sym && cur(arg.sym); save(s => { s.notes[key] = { at: Date.now(), text: S(text, 14000), model: r.model || '', px: c && num(c.d.price) ? c.d.price : null }; }); };
+      const DONE = {
+        opinion: note('opinion'), macrofit: note('macrofit'), news: note('news'), chart: note('chart'), pull: note('pull'),
+        macro(t) {
+          const j = parse(t); if (!j || !j.headline) return 'format';
+          save(s => { s.macro = { at: Date.now(), data: { asOf: today(), headline: S(j.headline), tiles: arr(j.tiles).slice(0, 10).map(x => ({ k: S(x.k, 60), v: S(x.v, 60), n: S(x.n, 200), c: ['good', 'warn', 'bad'].includes(x.c) ? x.c : '' })), read: arr(j.read).slice(0, 9).map(x => S(x)), sectors: S(j.sectors), cal: arr(j.cal).slice(0, 12).map(x => ({ d: S(x.d, 12), e: S(x.e, 240) })), caveat: S(j.caveat, 500), src: links(j.src) } }; });
+        },
+        async scan(t) {
+          const j = parse(t); if (!j || !Array.isArray(j.items)) return 'format';
+          const list = await flagged(true), by = Object.fromEntries(list.map(x => [x.sym, x]));
+          const results = j.items.map(x => { const sym = S(x && x.sym, 16).toUpperCase(), f = by[sym]; if (!f) return null; const r = ruleForSym(sym); return { sym, name: f.name || '', chg: f.chg, why: f.why, verdict: r ? r.v : '', levels: r && r.lv ? { buy: r2(r.lv.buy), sell: r2(r.lv.sell), stop: r2(r.lv.stop) } : null, news: arr(x.news).filter(n => n && n.t).slice(0, 4).map(n => ({ d: S(n.d, 12), t: S(n.t, 240), u: /^https?:\/\//i.test(n.u || '') ? S(n.u, 600) : '' })), opinion: { stance: ['agree', 'counter', 'hold'].includes(x.stance) ? x.stance : 'hold', why: S(x.why, 900) }, watch: S(x.watch, 300) }; }).filter(Boolean);
+          if (!results.length) return 'format'; save(s => { s.scan = { at: Date.now(), data: { asOf: today(), summary: S(j.summary), results } }; });
+        },
+        async screen(t, arg) {
+          const j = parse(t); if (!j || !Array.isArray(j.rows)) return 'format';
+          const rows = j.rows.filter(x => x && /^[A-Za-z0-9.\-^=]{1,15}$/.test(String(x.sym || '').trim())).slice(0, 20).map(x => ({ sym: String(x.sym).trim().toUpperCase(), name: S(x.name, 80), sector: S(x.sector, 60), m: arr(x.m).slice(0, 5).map(v => S(v, 90)), why: S(x.why, 700), risk: S(x.risk, 400) }));
+          const q = rows.length ? await fetchQuotes(rows.map(r => r.sym)).catch(() => null) : [], by = Object.fromEntries(arr(q).filter(x => num(x.price)).map(x => [x.symbol, x])), lost = [];
+          const good = q ? rows.filter(r => by[r.sym] || (lost.push(r.sym), false)) : rows;   // 시세가 없는 티커는 지어낸 것일 수 있어 뺀다
+          good.forEach(r => { const x = by[r.sym]; if (!x) return; const v = ruleForSym(r.sym); r.app = [`현재가 ${x.price >= 1000 ? Math.round(x.price).toLocaleString('en-US') : x.price.toFixed(2)} ${x.currency || ''}`.trim(), `오늘 ${pct(x.changePct)}`, num(x.marketCap) ? (x.currency === 'KRW' ? `시총 ${(x.marketCap / 1e12).toFixed(1)}조원` : `시총 ${(x.marketCap / 1e9).toFixed(x.marketCap >= 1e11 ? 0 : 1)}B`) : '', num(x.pe) ? `PER ${x.pe.toFixed(1)}` : '', v ? `규칙 ${VW[v.v].replace(/\(.*/, '')} ${v.sc}점` : ''].filter(Boolean); });
+          save(s => { s.screens.unshift({ id: 'c' + Date.now(), at: Date.now(), asOf: today(), title: S(j.title, 80) || arg.lines[0], summary: S(j.summary), method: `${arg.lines.join(' · ')}${j.method ? ` / ${S(j.method, 500)}` : ''}`, rows: good, caveat: [S(j.caveat, 500), lost.length ? `시세를 확인하지 못해 뺀 종목: ${lost.join(', ')}` : '', q ? '' : '시세 서버에 연결하지 못해 티커를 확인하지 않았어요.'].filter(Boolean).join(' '), sources: links(j.sources) }); });
+        }
+      };
+
+      // ---------- 앱이 직접 고르는 것(Claude 없이) ----------
+      let flagCache = null;
+      async function flagged(keep) {   // 관심종목에서 오늘 볼 것: 목표가 도달 → 크게 움직임 → 실적 임박 → 규칙 매수 조건
+        if (keep && flagCache) return flagCache;
+        const w = typeof window.watchSymbols === 'function' ? window.watchSymbols() : []; if (!w.length) return [];
+        const by = Object.fromEntries(arr(await fetchQuotes(w.map(x => x.sym)).catch(() => null)).map(q => [q.symbol, q])), earn = { ...(jget('pentanalyst_bridge_earn_v1', {})), ...(jget('pentanalyst_watch_cache_v1', {}).earn || {}) };
+        const out = w.map(x => {
+          const q = by[x.sym]; if (!q || !num(q.price)) return null; const why = [], p = q.price, chg = q.changePct, e = earn[x.sym], d = e && e.nextDate ? window.RuleEngine.daysUntil(String(e.nextDate).slice(0, 10), today()) : null, r = ruleForSym(x.sym); let rank = 9;
+          const hit = (k, t) => { why.push(t); rank = Math.min(rank, k); };
+          if (num(x.stop) && p <= x.stop) hit(0, '정해 둔 손절가 이하'); else if (num(x.goal) && p >= x.goal) hit(0, '정해 둔 목표가 도달'); else if (num(x.buy) && p <= x.buy) hit(1, '정해 둔 매수가 이하');
+          if (num(chg) && Math.abs(chg) >= 4) hit(1, `하루 ${pct(chg)}`); if (d !== null && d >= 0 && d <= 7) hit(2, `실적 발표 D-${d}`); if (r && r.v === 'buy') hit(3, '규칙 매수 조건');
+          return { sym: x.sym, name: x.name || q.name || '', price: p, chg, why, rank };
+        }).filter(Boolean).sort((a, b) => a.rank - b.rank || Math.abs(b.chg || 0) - Math.abs(a.chg || 0));
+        const top = out.filter(x => x.why.length).slice(0, 8); out.filter(x => !x.why.length).slice(0, Math.max(0, 4 - top.length)).forEach(x => { x.why.push(`관심종목 중 많이 움직인 편 ${pct(x.chg)}`); top.push(x); });
+        return (flagCache = top);
+      }
+      const PB = { approach: ['접근 가능', 'pf-up'], wait_support: ['지지선까지 대기', ''], hold_wait: ['조건 부족', 'pf-sub'] };
+      const master = () => typeof SCREENER_MASTER_DATA !== 'undefined' ? SCREENER_MASTER_DATA : [], loaded = () => master().filter(e => arr(e.hist).length > 60);
+      function pullbacks() {
+        const o = { approach: 0, wait_support: 1, hold_wait: 2 };
+        return loaded().map(e => { const r = ruleForSym(e.ticker); return r && r.pb && r.v !== 'avoid' ? { s: e.ticker, n: e.name, px: e.price, rsi: e.rsi, d20: e.sma20Pct, d200: e.sma200Pct, p3: e.perf3m, sc: r.sc, lv: r.lv, pb: r.pb } : null; }).filter(Boolean).sort((a, b) => o[a.pb] - o[b.pb] || b.sc - a.sc);
+      }
+      // 지난주 되돌아보기: 5거래일 전까지의 일봉만으로 규칙을 다시 돌리고, 그 뒤 5일 수익률을 SPY 와 비교한다(재무 값은 과거 시점 자료가 없어 뺀다)
+      let wk = null;
+      async function weekly() {
+        const es = loaded(), sig = `${es.length}|${today()}`; if (wk && wk.sig === sig) return; if (es.length < 30) return;
+        const sp = await fetchSpark(['SPY'], '1mo', '1d').catch(() => null), sc = sp && sp.SPY && arr(sp.SPY.c).filter(num), spy = sc && sc.length > 5 ? (sc[sc.length - 1] / sc[sc.length - 6] - 1) * 100 : null, G = {};
+        for (let i = 0; i < es.length; i++) {
+          const h = es[i].hist, a = h.slice(0, -5); if (a.length >= 200) { const r = window.RuleEngine.forEntry({ hist: a, price: a[a.length - 1].close, ...screenerTechFields(a, null) }, {}); if (r) { const x = (h[h.length - 1].close / a[a.length - 1].close - 1) * 100, g = G[r.v] || (G[r.v] = []); if (num(x)) g.push({ s: es[i].ticker, x }); } }
+          if (i % 25 === 24) await new Promise(k => setTimeout(k));
+        }
+        wk = { sig, spy, from: es[0].hist[es[0].hist.length - 6].date, g: ['buy', 'hold', 'avoid'].filter(k => G[k]).map(k => { const a = G[k].sort((p, q) => q.x - p.x); return { k, n: a.length, avg: a.reduce((s, y) => s + y.x, 0) / a.length, win: num(spy) ? a.filter(y => y.x > spy).length / a.length * 100 : null, top: a[0], low: a[a.length - 1] }; }) }; changed();
+      }
+
+      // ---------- 글 표시 ----------
+      function md(t) {
+        const inl = s => esc(s).replace(/\[([^\]]{1,160})\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${a}</a>`).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '$1'), out = []; let ul = false, tb = null;
+        const flush = () => { if (ul) { out.push('</ul>'); ul = false; } if (tb) { out.push(`<div class="cl-tb"><table>${tb.map((r, i) => `<tr>${r.map(c => i ? `<td>${inl(c)}</td>` : `<th>${inl(c)}</th>`).join('')}</tr>`).join('')}</table></div>`); tb = null; } };
+        String(t || '').split('\n').forEach(l => {
+          const s = l.trim(); let m;
+          if (/^\|.*\|$/.test(s)) { if (ul) flush(); if (!/^\|[\s:|-]+\|$/.test(s)) (tb = tb || []).push(s.slice(1, -1).split('|').map(x => x.trim())); return; }
+          if (!s || /^-{3,}$/.test(s)) return flush();
+          if ((m = /^#{1,5}\s+(.*)/.exec(s))) { flush(); out.push(`<h4>${inl(m[1])}</h4>`); }
+          else if ((m = /^(?:[-*•]|\d+[.)])\s+(.*)/.exec(s))) { if (tb) flush(); if (!ul) { out.push('<ul>'); ul = true; } out.push(`<li>${inl(m[1])}</li>`); }
+          else { flush(); out.push(`<p>${inl(s)}</p>`); }
+        }); flush(); return out.join('');
+      }
+      const STANCE = { agree: ['규칙에 동의', 'pf-up'], counter: ['규칙에 반론', 'pf-down'], hold: ['판단 보류', ''] };
+      function noteHtml(n) { const m = /^\s*\**STANCE:\s*(agree|counter|hold)\**[^\n]*\n?/i.exec(n.text), st = m && STANCE[m[1].toLowerCase()]; return `${st ? `<p class="cl-st"><b class="${st[1]}">${st[0]}</b></p>` : ''}<div class="cl-md">${md(m ? n.text.slice(m[0].length) : n.text)}</div>`; }
+      const stepText = j => j.ahead > 0 ? `<span>앞의 작업 ${j.ahead}개가 끝나기를 기다리는 중</span>` : j.step && j.step.kind === 'search' ? `<span>웹에서 찾는 중</span> <span class="pf-sub">${esc(j.step.q)}</span>` : j.step ? `<span>자료를 읽는 중</span> <span class="pf-sub">${esc(j.step.q)}</span>` : j.text ? '<span>쓰는 중</span>' : '<span>자료를 보고 생각하는 중</span>';
+      const JSONK = { macro: 1, scan: 1, screen: 1 };
+      const runHtml = (key, j) => `<div class="cl-run"><i class="fa-solid fa-spinner fa-spin"></i><span data-cl-step="${esc(key)}">${stepText(j)}</span><button type="button" class="pf-btn" data-cl="stop" data-v="${esc(key)}">중지</button></div>${JSONK[j.kind] ? '' : `<div class="cl-md" data-cl-live="${esc(key)}">${md(j.text.replace(/^\s*STANCE:.*\n?/i, ''))}</div>`}`;
+      function live(key, j) { document.querySelectorAll('[data-cl-step]').forEach(e => { if (e.dataset.clStep === key) e.innerHTML = stepText(j); }); document.querySelectorAll('[data-cl-live]').forEach(e => { if (e.dataset.clLive === key) e.innerHTML = md(j.text.replace(/^\s*STANCE:.*\n?/i, '')); }); }
+      const failHtml = key => FAIL.has(key) ? `<div class="pf-warn"><i class="fa-solid fa-triangle-exclamation"></i><span style="flex:1">${ERR[FAIL.get(key)] || ERR.failed}</span></div>` : '';
+      const badge = '<span class="cl-badge">Claude</span>', offBtn = () => `<button type="button" class="pf-btn" data-cl="setup">${desktop() ? 'Claude 연결하기' : '연결 방법 보기'}</button>`;
+
+      // ---------- 종목 요약 탭 ----------
+      const TABS = [['opinion', '규칙 신호 의견', '규칙 점수와 재무·지표·거시 자료를 함께 읽고 동의하는지, 무엇을 놓쳤는지 써요.'], ['news', '최신 뉴스·실적', '웹에서 최근 소식과 실적, 의견이 갈리는 지점을 출처와 함께 찾아요. 1~3분 걸려요.'], ['macrofit', '거시 영향', '금리·물가·일정이 이 종목에 유리한지 불리한지 짚어요.']]; let tab = 'opinion';
+      function noteCard(key, kind, arg, title, desc, label, head) {
+        const j = RUN.get(key), n = store().notes[key], c = arg.sym && cur(arg.sym), mv = n && num(n.px) && c && num(c.d.price) ? (c.d.price / n.px - 1) * 100 : null;
+        const act = j ? '' : ready() ? `<button type="button" class="pf-btn ${n ? '' : 'main'}" data-cl="run" data-k="${kind}" data-v="${esc(arg.sym || '')}">${n ? '다시 받기' : label}</button>` : n ? '' : offBtn();
+        return `<section class="pf-card cl-card"><div class="pf-h"><h2>${title}</h2>${n && !j ? `<span class="pf-sub">${ago(n.at)}</span>` : ''}${n || head ? act : ''}</div>${head || ''}${failHtml(key)}${j ? runHtml(key, j) : n ? `${num(mv) && Math.abs(mv) >= 3 ? `<p class="pf-sub cl-old"><span>이 글을 쓴 뒤 주가가 ${pct(mv)} 움직였어요.</span></p>` : ''}${noteHtml(n)}` : `<div class="cl-empty"><p>${desc}</p>${head ? '' : act}</div>`}</section>`;
+      }
+      function stock() {
+        const el = $('ovClaude'), d = currentAnalysisData; if (!el || !d) return; const s = d.ticker, T = TABS.find(t => t[0] === tab), nn = store().notes;
+        if (!ready() && !desktop() && !TABS.some(t => nn[t[0] + '|' + s])) { el.innerHTML = ''; return; }
+        el.innerHTML = noteCard(`${tab}|${s}`, tab, { sym: s }, 'Claude 의견', T[2], '의견 받기', `<span class="pf-seg cl-seg" role="group" aria-label="Claude 의견 종류">${TABS.map(t => `<button type="button" data-cl="tab" data-v="${t[0]}" aria-pressed="${t[0] === tab}">${t[1]}${RUN.has(`${t[0]}|${s}`) ? ' <i class="fa-solid fa-spinner fa-spin"></i>' : nn[`${t[0]}|${s}`] ? ' <i class="cl-dot" title="받아 둔 글 있음"></i>' : ''}</button>`).join('')}</span>`);
+      }
+      function chart() {
+        const el = $('chClaude'), d = currentAnalysisData; if (!el || !d) return; const key = `chart|${d.ticker}`;
+        if (!ready() && !desktop() && !store().notes[key]) { el.innerHTML = ''; return; }
+        el.innerHTML = noteCard(key, 'chart', { sym: d.ticker }, 'Claude 차트 판독', '지금 보이는 차트 화면과 일봉 지표, 여섯 가지 전략 판정, 겹치는 가격대를 함께 읽어요. 내가 그은 수평선과 박스도 반영해요.', '차트 읽어 달라고 하기');
+      }
+
+      // ---------- 종목 찾기 ----------
+      const COND = [['mkt', '시장', ['미국 전체', '나스닥', 'S&P 500', '한국(코스피·코스닥)', '독일(XETRA)', '유럽', '일본', '중국·홍콩']], ['theme', '테마', ['AI·데이터센터', '반도체', '클라우드·SaaS', '사이버보안', '로봇·자동화', '방산·우주', '전기차·배터리', '원전·우라늄', '전력망·전력설비', '태양광·청정에너지', '비만치료제·바이오', '고령화·의료기기', '핀테크·결제', '인프라·리쇼어링', '금·귀금속']], ['style', '투자 스타일', ['가치주(저평가)', '성장주', '저평가 성장(GARP)', '고배당', '배당 성장', '퀄리티(우량)', '모멘텀', '턴어라운드', '과매도 반등', '저변동·방어', '현금부자(순현금)', '소형 고성장']], ['macro', '지금 거시 환경에서', ['고금리에 강함', '금리 인하 수혜', '인플레이션 헤지', '달러 강세 수혜', '달러 약세 수혜', '내수 중심(관세 영향 적음)', '경기 방어', 'AI 설비투자 수혜']], ['evt', '최근 일어난 일', ['실적이 예상보다 좋음', '회사 전망(가이던스) 상향', '목표가 최근 상향', '내부자 순매수', '자사주 매입 활발', '30일 안에 실적 발표']], ['ex', '뺄 것', ['ETF·펀드', '적자 기업', '주가 5달러 미만', '중국 기업', '리츠', '최근 1년 내 상장', '시총 20억$ 미만']], ['hor', '투자 기간', ['몇 주', '3~12개월', '1년 이상']], ['n', '종목 수', ['5개', '10개', '15개']]];
+      const PRE = { '지금 거시에 맞는 우량주': { macro: ['고금리에 강함', '인플레이션 헤지'], style: ['퀄리티(우량)'], mkt: ['미국 전체'] }, 'AI 인프라, 덜 오른 곳': { theme: ['AI·데이터센터', '전력망·전력설비'], memo: '주가가 최근 3개월 동안 상대적으로 덜 오른 곳' }, '실적 뒤 전망을 올린 기업': { evt: ['실적이 예상보다 좋음', '회사 전망(가이던스) 상향'], mkt: ['미국 전체'] }, '배당이 꾸준히 느는 가치주': { style: ['가치주(저평가)', '배당 성장'], ex: ['적자 기업'] }, '과매도 우량주': { style: ['과매도 반등', '퀄리티(우량)'], ex: ['적자 기업'] } };
+      let cond = jget(K.cond, {}); const ONE = { hor: 1, n: 1 };
+      const pool = () => arr(window.__scrFiltered).filter(e => arr(e.hist).length || num(e.price));
+      const condLines = () => [...COND.filter(c => c[0] !== 'n' && arr(cond[c[0]]).length).map(c => `${c[1]}: ${cond[c[0]].join(', ')}`), ...(String(cond.memo || '').trim() ? [`추가 조건: ${String(cond.memo).trim()}`] : [])];
+      const poolLine = e => { const r = ruleForSym(e.ticker), v = (t, x, u = '') => num(x) ? `${t} ${r2(x)}${u}` : ''; return `${e.ticker} | ${e.name} | ${e.sector || ''} | ${[v('시총$B', e.marketCapVal), v('PER', e.pe), v('선행PER', e.fpe), v('ROE%', e.roe), v('매출성장%', e.revGrowth), v('배당%', e.divYield), v('RSI', e.rsi), v('200일선대비%', e.sma200Pct), v('3개월%', e.perf3m), r ? `규칙 ${VW[r.v]} ${r.sc}` : ''].filter(Boolean).join(', ')}`; };
+      function screener(force) {
+        const el = $('scrClaude'); if (!el || (!force && el.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA')) return;
+        const j = RUN.get('screen'), p = pool().length, chips = c => `<div class="cl-c" role="group" aria-label="${c[1]}">${c[2].map(o => `<button type="button" data-cl="cond" data-k="${c[0]}" data-v="${esc(o)}" aria-pressed="${arr(cond[c[0]]).includes(o)}">${o}</button>`).join('')}</div>`, n = condLines().length, main = COND.slice(1, 4), more = [COND[0], ...COND.slice(4)], cnt = more.reduce((a, c) => a + arr(cond[c[0]]).length, 0), list = store().screens;
+        el.innerHTML = `<section class="pf-card cl-card"><div class="pf-h"><h2>Claude로 종목 찾기</h2>${n ? '<button type="button" class="pf-btn" data-cl="condreset">조건 지우기</button>' : ''}</div>
+          <p class="pf-note" style="margin-top:0">숫자 조건은 표의 필터가 더 빠르고 정확해요. 여기서는 테마, 최근 소식, 사업 내용처럼 읽어 봐야 아는 조건을 맡겨요.</p>
+          <label class="cl-memo"><span>원하는 종목을 말로 설명해 주세요</span><textarea rows="2" maxlength="500" data-cl-memo placeholder="예: AI 데이터센터에 전력을 공급하는 회사 중 흑자이고 최근 전망을 올린 곳">${esc(cond.memo || '')}</textarea></label>
+          <div class="cl-c cl-pre" role="group" aria-label="예시 조건">${Object.keys(PRE).map(k => `<button type="button" data-cl="pre" data-v="${esc(k)}">${k}</button>`).join('')}</div>
+          ${main.map(c => `<div class="cl-g"><h3>${c[1]}</h3>${chips(c)}</div>`).join('')}
+          <details class="cl-more"${cnt ? ' open' : ''}><summary>조건 더 고르기</summary>${more.map(c => `<div class="cl-g"><h3>${c[1]}</h3>${chips(c)}</div>`).join('')}</details>
+          ${p > 0 ? `<label class="cl-ck"><input type="checkbox" data-cl-pool ${cond.pool ? 'checked' : ''}><span>지금 표에 걸러진 <b class="pf-num">${p}</b>종목 안에서만 고르기</span>${p > 60 ? '<span class="pf-sub">위에서부터 60종목만 보내요</span>' : ''}</label>` : ''}
+          ${failHtml('screen')}<div class="cl-act">${j ? runHtml('screen', j) : ready() ? `<button type="button" class="pf-btn main" data-cl="screen" ${n || cond.pool ? '' : 'disabled'}>Claude에게 찾아 달라고 하기</button><span class="pf-sub">웹을 찾아보느라 2~6분 걸려요. 다른 화면을 봐도 계속돼요.</span>` : offBtn()}</div></section>
+          ${list.length && window.BRIDGE_CARDS ? `<div class="cl-old">${window.BRIDGE_CARDS.screens(list)}</div>` : ''}`;
+      }
+
+      // ---------- Claude 화면 ----------
+      const cmd = () => { const u = new URL('pc/claude-link.mjs', location.href).href.split(/[?#]/)[0]; return `iwr -UseBasicParsing "${u}" -OutFile "$env:TEMP\\claude-link.mjs"; node "$env:TEMP\\claude-link.mjs" install`; };
+      const WIN = { five_hour: '5시간 한도', seven_day: '주간 한도', seven_day_opus: '주간 Opus 한도', seven_day_sonnet: '주간 Sonnet 한도' };
+      function limitHtml() { const l = C.limit; if (!l || !l.resetsAt || l.resetsAt * 1000 < Date.now()) return ''; const t = new Date(l.resetsAt * 1000).toLocaleString([], { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }), nm = WIN[l.type] || '사용 한도'; return l.status && l.status !== 'allowed' ? `<div class="pf-warn"><i class="fa-solid fa-gauge-high"></i><span><span>${nm}</span>에 ${l.status === 'rejected' ? '도달했어요' : '가까워졌어요'}${num(l.used) ? ` (${Math.round(l.used * 100)}%)` : ''}. <span class="pf-num">${esc(t)}</span>에 다시 채워져요.</span></div>` : ''; }
+      function linkCard() {
+        const head = (t, r) => `<section class="pf-card cl-link" data-s="${C.state}"><div class="pf-h"><h2><i class="cl-led"></i>${t}</h2>${r || ''}</div>`;
+        if (ready()) return `${head('이 PC의 Claude와 연결됨', `<span class="pf-sub">Claude Code ${esc(C.info.version || '')}${C.info.plan ? ` · ${esc(C.info.plan)}` : ''}</span>`)}
+          <div class="cl-opts"><label class="cl-ck"><input type="checkbox" data-cl-opt="daily" ${get(K.daily) === '1' ? 'checked' : ''}><span>평일에 앱을 처음 열면 오늘의 리서치를 자동으로 받기</span></label><label class="cl-ck"><input type="checkbox" data-cl-opt="deep" ${get(K.deep) === '1' ? 'checked' : ''}><span>더 깊게 읽기 (Opus)</span><span class="pf-sub">느리고 구독 사용량을 더 써요</span></label><button type="button" class="pf-btn" data-cl="unpair">연결 끊기</button></div>${limitHtml()}
+          <p class="pf-note">내 Claude 구독 사용량으로 실행돼요. 종목 이름과 시세·재무·지표만 보내고, 보유 수량·평균 매수가·메모는 보내지 않아요.</p></section>`;
+        if (!desktop()) return `${head('PC에서 받은 리서치를 여기서 볼 수 있어요')}<p class="pf-note" style="margin-top:0">Claude는 PC에 설치된 것을 쓰기 때문에 새로 받기는 PC에서만 돼요. Google 동기화를 켜 두면 결과가 이 기기에도 나타나요.</p></section>`;
+        if (C.state === 'checking' || C.state === 'idle') return `${head('이 PC에서 Claude를 찾는 중')}<p class="pf-note" style="margin-top:0">브라우저가 이 기기의 앱에 접근해도 되는지 물으면 허용을 눌러 주세요.</p>${C.state === 'idle' ? '<button type="button" class="pf-btn" data-cl="check">찾기</button>' : ''}</section>`;
+        if (C.state === 'unpaired') return `${head('연결 프로그램을 찾았어요')}<p class="pf-note" style="margin-top:0">버튼을 누르면 PC 화면에 확인 창이 떠요. 거기서 허용하면 끝나요.</p><button type="button" class="pf-btn main" data-cl="pair" ${C.pairing ? 'disabled' : ''}>${C.pairing ? 'PC에 뜬 확인 창을 봐 주세요' : '이 PC와 연결'}</button></section>`;
+        if (C.state === 'noclaude') return `${head('이 PC에 Claude CLI가 없어요')}<p class="pf-note" style="margin-top:0">Claude 데스크톱 앱의 Code 탭을 한 번 열거나 Claude Code를 설치한 뒤 다시 찾아 주세요.</p><div class="cl-act"><a class="pf-btn main" href="https://claude.com/claude-code" target="_blank" rel="noopener noreferrer">Claude Code 설치 안내</a><button type="button" class="pf-btn" data-cl="check">다시 찾기</button></div></section>`;
+        if (C.state === 'nologin') return `${head('Claude에 로그인해 주세요')}<p class="pf-note" style="margin-top:0">PowerShell에서 claude를 실행해 로그인한 뒤 다시 찾아 주세요.</p><button type="button" class="pf-btn main" data-cl="check">다시 찾기</button></section>`;
+        return `${head('이 PC의 Claude를 앱에 연결해 보세요')}<p class="pf-note" style="margin-top:0">한 번만 설치하면 앱이 PC에 있는 Claude를 알아서 찾아요. API 키는 필요 없고 쓰던 Claude 구독으로 실행돼요.</p>
+          <ol class="cl-steps"><li><b>PowerShell을 열고 아래 한 줄을 붙여 넣으세요</b><div class="cl-cmd"><code>${esc(cmd())}</code><button type="button" class="pf-btn" data-cl="copy">복사</button></div><span class="pf-sub">연결 프로그램이 내 사용자 폴더에 저장되고, 윈도우를 켤 때 함께 실행돼요. Node.js 18 이상이 필요해요.</span></li><li><b>설치가 끝나면 다시 찾기를 누르세요</b><div class="cl-act"><button type="button" class="pf-btn main" data-cl="check">다시 찾기</button></div></li></ol>
+          <p class="pf-sub"><span>찾지 못하면 주소창 왼쪽 아이콘에서 로컬 네트워크 접근이 허용돼 있는지 확인해 주세요. Edge와 Chrome에서 돼요.</span></p></section>`;
+      }
+      function pullCard() {
+        const n = loaded().length, m = master().length, rows = n > 30 ? pullbacks() : [], key = 'pull', j = RUN.get(key), nt = store().notes[key];
+        const tr = r => `<tr><td><button type="button" class="cl-sym" data-act="open" data-sym="${esc(r.s)}">${esc(r.s)}</button><small>${esc(r.n)}</small></td><td><span class="${PB[r.pb][1]}">${PB[r.pb][0]}</span></td><td class="pf-num">${num(r.rsi) ? r.rsi.toFixed(0) : '—'}</td><td class="pf-num">${pct(r.d20)}</td><td class="pf-num">${r.lv && num(r.lv.buy) ? r.lv.buy.toFixed(2) : '—'}</td><td class="pf-num">${r.lv && num(r.lv.stop) ? r.lv.stop.toFixed(2) : '—'}</td></tr>`;
+        return `<section class="pf-card cl-card"><div class="pf-h"><h2>눌림목 후보 <span class="cl-badge rule">규칙 신호</span></h2><span class="pf-sub"><span class="pf-num">${n}</span>/<span class="pf-num">${m}</span><span>종목 계산</span></span>${rows.length && ready() && !j ? `<button type="button" class="pf-btn" data-cl="run" data-k="pull" data-v="">Claude 해설 받기</button>` : ''}</div>${failHtml(key)}
+          ${rows.length ? `<div class="cl-tb"><table><tr><th>종목</th><th>상태</th><th>RSI</th><th>20일선 대비</th><th>규칙 매수가</th><th>손절가</th></tr>${rows.slice(0, 12).map(tr).join('')}</table></div>` : `<p class="pf-note" style="margin-top:0">${n < m * .9 ? '종목 자료를 불러오는 중이에요. 잠시 뒤 채워져요.' : '지금 조건에 맞는 종목이 없어요.'}</p>`}
+          ${j ? runHtml(key, j) : nt ? `<details class="cl-more" open><summary><span>Claude 해설</span><span class="pf-sub" style="margin-left:.5rem">${ago(nt.at)}</span></summary>${noteHtml(nt)}</details>` : ''}</section>`;
+      }
+      function weekCard() {
+        if (!wk) return ''; const nm = { buy: '매수', hold: '관망', avoid: '매수 금지' };
+        return `<section class="pf-card cl-card"><div class="pf-h"><h2>지난 5거래일, 규칙은 어땠나 <span class="cl-badge rule">규칙 신호</span></h2><span class="pf-sub">SPY <b class="pf-num ${tone(wk.spy)}">${pct(wk.spy)}</b></span></div><div class="cl-tb"><table><tr><th>그때 판정</th><th>종목 수</th><th>평균 수익률</th><th>SPY보다 나은 비율</th><th>가장 좋음 · 나쁨</th></tr>${wk.g.map(g => `<tr><td>${nm[g.k]}</td><td class="pf-num">${g.n}</td><td class="pf-num ${tone(g.avg)}">${pct(g.avg)}</td><td class="pf-num">${num(g.win) ? Math.round(g.win) + '%' : '—'}</td><td class="pf-num"><span>${esc(g.top.s)} ${pct(g.top.x)}</span> · <span>${esc(g.low.s)} ${pct(g.low.x)}</span></td></tr>`).join('')}</table></div><p class="pf-note"><span class="pf-num">${esc(wk.from)}</span><span>까지의 일봉만으로 규칙을 다시 계산한 뒤 그 뒤 5거래일과 비교했어요. 재무 점수는 빠져 있고, 한 주 결과는 우연의 영향이 커요.</span></p></section>`;
+      }
+      function daily() { const s = store(), a = RUN.get('macro'), b = RUN.get('scan'), wl = typeof window.watchSymbols === 'function' ? window.watchSymbols().length : 0; return { s, a, b, wl, old: !s.macro || new Date(s.macro.at).toLocaleDateString('en-CA') !== today() }; }
+      async function runDaily() { flagCache = null; await run('macro'); if (typeof window.watchSymbols === 'function' && window.watchSymbols().length && ready()) await run('scan'); }
+      function paintTab() {
+        const root = $('claudeRoot'); if (!root) return; const { s, a, b, wl } = daily(), B = window.BRIDGE_CARDS, y = scrollY;
+        const part = (key, j, d, html, title, empty) => `${j ? `<section class="pf-card"><div class="pf-h"><h2>${title} ${badge}</h2></div>${runHtml(key, j)}</section>` : failHtml(key)}${d && B ? html(d.data) : j ? '' : `<section class="pf-card"><div class="pf-h"><h2>${title} ${badge}</h2></div><p class="pf-note" style="margin-top:0">${empty}</p></section>`}`;
+        root.className = 'pf'; root.innerHTML = `<div class="cl-page">${linkCard()}
+          ${ready() ? `<div class="cl-bar"><button type="button" class="pf-btn main" data-cl="daily" ${a || b ? 'disabled' : ''}>오늘의 리서치 받기</button><button type="button" class="pf-btn" data-cl="run" data-k="macro" data-v="" ${a ? 'disabled' : ''}>거시만</button><button type="button" class="pf-btn" data-cl="run" data-k="scan" data-v="" ${b || !wl ? 'disabled' : ''}>관심종목만</button><button type="button" class="pf-btn" data-cl="goscreen">종목 찾기 맡기기</button><span class="pf-sub">${s.macro ? `마지막으로 받은 때 ${ago(s.macro.at)}` : '거시 브리핑과 관심종목 뉴스를 차례로 받아요. 5분 안팎 걸려요.'}</span></div>` : ''}
+          ${part('macro', a, s.macro, d => B.macro(d), '거시 브리핑', '금리·물가·고용·일정을 웹에서 찾아 투자자 눈으로 정리해요. 받아 두면 종목 의견에도 함께 쓰여요.')}
+          ${part('scan', b, s.scan, d => B.alerts(d), '관심종목 살펴보기', wl ? '목표가에 닿았거나 크게 움직였거나 실적이 가까운 관심종목을 앱이 고르고, Claude가 이유를 찾아요.' : '관심종목을 추가하면 오늘 볼 종목을 골라 이유를 찾아 드려요.')}
+          ${s.screens.length && B ? B.screens(s.screens) : ''}<div class="cl-two">${pullCard()}${weekCard()}</div></div>`;
+        if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
+      }
+      // 홈: 받아 둔 브리핑 요약
+      function todayHtml() {
+        const { s, a, b, old } = daily(), rich = window.BRIDGE_CARDS ? window.BRIDGE_CARDS.rich : esc, m = s.macro && Date.now() - s.macro.at < 4 * 864e5 ? s.macro : null, sc = s.scan && Date.now() - s.scan.at < 4 * 864e5 ? s.scan : null;
+        if (!m && !sc && !a && !b && !ready()) return '';
+        return `<section class="pf-card cl-card"><div class="pf-h"><h2>오늘의 리서치 ${badge}</h2>${m ? `<span class="pf-sub">${ago(m.at)}</span>` : ''}${ready() && old && !a && !b ? '<button type="button" class="pf-btn main" data-cl="daily">새로 받기</button>' : ''}<button type="button" class="pf-btn" data-cl="setup">자세히</button></div>${a ? runHtml('macro', a) : b ? runHtml('scan', b) : failHtml('macro')}
+          ${m ? `<p class="cl-lead">${rich(m.data.headline)}</p>` : a ? '' : '<p class="pf-note" style="margin-top:0">거시 상황과 관심종목 소식을 한 번에 정리해요.</p>'}${sc ? `<ul class="cl-news">${arr(sc.data.results).slice(0, 4).map(r => `<li><button type="button" class="cl-sym" data-today-sym="${esc(r.sym)}">${esc(r.sym)}</button><span class="pf-num ${tone(r.chg)}">${pct(r.chg)}</span><span class="tx">${rich(r.opinion.why)}</span></li>`).join('')}</ul>` : ''}</section>`;
+      }
+
+      // ---------- 그리기·이벤트 ----------
+      let pend = 0;
+      function changed() { if (pend) return; pend = setTimeout(() => { pend = 0; if (activeAppTab === 'claude') paintTab(); else if (activeAppTab === 'analysis') { stock(); chart(); } else if (activeAppTab === 'screener') screener(); if (activeAppTab === 'today') window.dispatchEvent(new Event('claude-changed')); }, 30); }
+      const probe = () => { if (desktop() && !C.probed && location.protocol !== 'file:') check(); };
+      function onTab() {
+        probe(); paintTab();
+        const p = master().filter(e => !e.loaded && !e.missing); if (p.length && getProxyUrl()) enqueueScreener(p, false);
+        let k = 0; const t = setInterval(() => { if (activeAppTab !== 'claude' || ++k > 60) return clearInterval(t); const left = master().some(e => !e.loaded && !e.missing); if (!left || k % 4 === 0) changed(); if (!left) { clearInterval(t); weekly(); } }, 1500);
+      }
+      const ACT = {
+        check() { C.state = 'checking'; changed(); check(true); }, pair, unpair, tab(v) { tab = v; stock(); }, stop, daily: runDaily,
+        run(v, b) { if (b.dataset.k === 'scan') flagCache = null; run(b.dataset.k, v ? { sym: v } : {}); },
+        setup() { switchAppTab('claude'); scrollTo(0, 0); }, goscreen() { switchAppTab('screener'); const d = $('scrDrawer-claude'); if (d && d.classList.contains('hidden')) scrDrawer('claude'); },
+        copy(v, b) { navigator.clipboard.writeText(cmd()).then(() => { b.textContent = '복사됨'; }, () => showToast('복사하지 못했어요', '명령을 직접 선택해 복사해 주세요.', 'warning')); },
+        cond(v, b) { const k = b.dataset.k, a = arr(cond[k]); cond[k] = a.includes(v) ? a.filter(x => x !== v) : ONE[k] ? [v] : [...a, v]; keepCond(); },
+        pre(v) { cond = JSON.parse(JSON.stringify(PRE[v])); keepCond(); }, condreset() { cond = {}; keepCond(); },
+        screen() { const lines = condLines(), p = cond.pool ? pool().slice(0, 60) : null; if (!lines.length) lines.push('특별한 조건 없음: 후보 가운데 지금 가장 살펴볼 만한 종목'); run('screen', { lines, pool: p && p.length ? p.map(poolLine) : null, n: parseInt((cond.n || [])[0], 10) || 10 }, 'screen'); }
+      };
+      function keepCond() { set(K.cond, JSON.stringify(cond)); const f = document.activeElement, q = f && f.dataset && f.dataset.cl ? [f.dataset.cl, f.dataset.k, f.dataset.v] : null; screener(true); if (q) { const n = [...document.querySelectorAll('#scrClaude [data-cl]')].find(x => x.dataset.cl === q[0] && x.dataset.k === q[1] && x.dataset.v === q[2]); if (n) n.focus({ preventScroll: true }); } }
+      document.addEventListener('click', e => { const b = e.target.closest('[data-cl]'); if (b && !b.disabled && Object.hasOwn(ACT, b.dataset.cl)) ACT[b.dataset.cl](b.dataset.v, b); });
+      document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.clOpt) { set(K[t.dataset.clOpt], t.checked ? '1' : null); if (t.dataset.clOpt === 'daily' && t.checked) set(K.tried, null); } else if (t.matches && t.matches('[data-cl-pool]')) { cond.pool = t.checked; keepCond(); } });
+      document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-cl-memo]')) { cond.memo = e.target.value; set(K.cond, JSON.stringify(cond)); const b = document.querySelector('#scrClaude [data-cl="screen"]'); if (b) b.disabled = !(condLines().length || cond.pool); } });
+      window.addEventListener('gsync-changed', () => { if (!RUN.size) changed(); });
+      function boot() {
+        if (!L.token || !desktop()) return;
+        check().then(() => { const d = new Date(); if (!ready() || get(K.daily) !== '1' || d.getDay() % 6 === 0 || get(K.tried) === today() || !daily().old || RUN.size) return; set(K.tried, today()); setTimeout(runDaily, 15000); });
+        setInterval(() => { if (!document.hidden && !RUN.size) check(); }, 90000);
+      }
+      TAB_HOOKS.claude = onTab; setTimeout(boot, 2500);
+      window.ClaudeLink = { ready, ask, check, paired: () => !!L.token, state: () => C.state };
+      window.ClaudeDesk = { stock, chart, screener, todayHtml, run, md, _t: { packet, pullbacks, weekly, flagged, facts, BUILD, DONE } };
     })();
   </script>
 

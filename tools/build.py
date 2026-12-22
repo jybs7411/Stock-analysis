@@ -55,6 +55,9 @@ open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 shutil.copy(os.path.join(ROOT, 'pwa', 'manifest.webmanifest'), OUT)
 shutil.rmtree(os.path.join(OUT, 'icons'), ignore_errors=True)
 shutil.copytree(os.path.join(ROOT, 'pwa', 'icons'), os.path.join(OUT, 'icons'))
+# PC의 Claude 연결 프로그램: 앱의 'Claude 연결' 안내가 이 주소에서 내려받는다
+os.makedirs(os.path.join(OUT, 'pc'), exist_ok=True)
+shutil.copy(os.path.join(ROOT, 'pc', 'claude-link.mjs'), os.path.join(OUT, 'pc'))
 # 번역 사전(i18n/en.js, de.js) 복사 — 선택한 언어일 때만 앱이 읽는다
 shutil.rmtree(os.path.join(OUT, 'i18n'), ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'i18n'))
