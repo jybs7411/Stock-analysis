@@ -66,7 +66,7 @@
       document.documentElement.lang = L;
       window.setLang = function (l) { try { localStorage.setItem('pentanalyst_lang', l); } catch (e) { /* ignore */ } location.reload(); };
       window.tr = function (x) { return x; };
-      if (L !== 'ko') document.write('<script src="i18n/' + L + '.js"><\/script>');
+      if (L !== 'ko') document.write('<script src="i18n/' + L + '.js?v=79205261d7"><\/script>');
       document.addEventListener('DOMContentLoaded', function () { document.querySelectorAll('.lang-btn').forEach(function (b) { b.classList.toggle('is-on', b.dataset.lang === L); }); });
     })();
   </script>
@@ -203,7 +203,7 @@
   </script>
   <title>PentAnalyst - 5인 전문가 다각도 주식 분석 터미널</title>
   <!-- Tailwind CSS -->
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=5575ba9957">
   <!-- FontAwesome Icons -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1083,6 +1083,10 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     .td-at { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .75rem; width: 100%; padding: .625rem .5rem; margin: 0 -.5rem; width: calc(100% + 1rem); text-align: left; border-radius: .5rem; } .td-at + .td-at { box-shadow: 0 -1px 0 var(--ui-line); } .td-at:hover { background: var(--ui-panel2); }
     .td-at .a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; } .td-at .p { font-size: .875rem; } .td-at .t { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; min-width: 0; }
     .td-tag { flex: none; font-size: .75rem; font-weight: 600; padding: .125rem .5rem; border-radius: .375rem; background: var(--ui-panel2); color: var(--ui-text); } .td-tag.down { color: var(--pf-down); } .td-tag.up { color: var(--pf-up); } .td-tag.warn { color: var(--ui-warn); } .td-tag.acc { color: var(--ui-accent); } .td-at:hover .td-tag { background: var(--ui-panel); }
+    #updCheck { min-height: 2.75rem; padding: 0 .625rem; color: var(--ui-accent); font-weight: 600; }
+    #updBar { position: fixed; z-index: 47; left: calc(var(--side-w, 0px) + 1.5rem); bottom: 1.5rem; width: 22rem; max-width: calc(100vw - 1.5rem); padding: 1rem; border-radius: .75rem; background: var(--ui-panel); border: 1px solid var(--ui-line); box-shadow: 0 8px 28px rgba(0,0,0,.28); }
+    #updBar[hidden] { display: none; } #updBar b { font-size: .9375rem; } #updBar p { margin: .25rem 0 .75rem; } #updBar .bt { display: flex; gap: .5rem; } #updBar .go { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--ui-panel); }
+    html[data-nav="phone"] #updBar { left: .75rem; right: .75rem; width: auto; bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
     .td-n { font-size: .8125rem; font-weight: 600; padding: .0625rem .5rem; border-radius: 9999px; background: var(--ui-accent-bg); color: var(--ui-accent); }
     #wlHold, #deepSection > div:first-child, #simHead h2 { display: none !important; }
     #view-bdw > * { margin-top: 0 !important; } #view-prevday #prevdayRoot > div > * + * { margin-top: .75rem; } body[data-hub="stock"] #appMain { padding-top: 1rem; }
@@ -2197,7 +2201,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
         ※ 본 분석은 투자 권유나 금융 자문이 아니며, 모든 투자 결정과 책임은 투자자 본인에게 있습니다. 화폐 단위는 미국 달러(USD $) 기준입니다.
       </p>
       <p id="dataFresh" class="text-slate-500 font-mono-numbers hidden" aria-live="polite"></p>
-      <p id="appVersion" translate="no" class="text-slate-600 font-mono-numbers"></p>
+      <p><span id="appVersion" translate="no" class="text-slate-600 font-mono-numbers"></span> <button type="button" id="updCheck" class="hidden">업데이트 확인</button></p>
     </div>
   </footer>
 
@@ -2349,7 +2353,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     let activeAppTab = 'analysis';
 
     // 앱 버전: 업데이트할 때마다 올린다 (화면 맨 아래에 표시).
-    const APP_VERSION = '1.92.0';
+    const APP_VERSION = '1.93.0';
     (function () { const el = document.getElementById('appVersion'); if (el) el.textContent = `PentAnalyst v${APP_VERSION}`; })();
 
     // ===== 미국장 개장/폐장 시계 (헤더) =====
@@ -30106,11 +30110,51 @@ ${input}
     })();
   </script>
 
-  <script>
-    // 폰 홈 화면 설치(PWA)용 서비스 워커 — http(s) 로 열었을 때만 등록 (파일로 직접 열면 건너뜀)
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-    }
+  <script id="mod-update">
+    // ===== 새 버전 감지 — window.AppUpdate =====
+    // 새로 열 때는 서비스 워커가 항상 최신 화면을 받는다. 여기서는 켜 둔 앱이 새 버전을 알아채게 한다:
+    // 배포본의 version.json(build.py 가 APP_VERSION 으로 만듦)과 비교 → 알림 → 누르면 새 서비스 워커를 받고 다시 연다. 입력 중인 내용을 잃지 않도록 저절로 새로 고치지는 않는다.
+    (function () {
+      if (!/^https?:$/.test(location.protocol)) return;   // 파일로 직접 열면 건너뜀
+      const GAP = 10 * 60000, SNOOZE = 6 * 3600000, FLAG = 'pentanalyst_update_to', $ = id => document.getElementById(id);
+      let reg = null, last = Date.now(), found = '', quietTill = 0, busy = false;
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => { reg = r; }).catch(() => {}));
+      const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+      async function latest() {
+        const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null;
+        const v = String((await r.json()).version || ''); return /^\d+\.\d+\.\d+$/.test(v) ? v : null;
+      }
+      function show() {
+        let el = $('updBar');
+        if (!el) { el = document.createElement('div'); el.id = 'updBar'; el.setAttribute('role', 'status'); document.body.appendChild(el); el.addEventListener('click', e => { const b = e.target.closest('[data-upd]'); if (!b) return; if (b.dataset.upd === 'go') apply(); else { quietTill = Date.now() + SNOOZE; el.hidden = true; } }); }
+        el.hidden = false;
+        el.innerHTML = `<b><span>새 버전이 나왔어요</span> <span class="pf-num" translate="no">v${found}</span></b><p class="pf-sub">업데이트하면 화면을 다시 열어요. 저장된 기록은 그대로예요.</p><div class="bt"><button type="button" class="pf-btn go" data-upd="go">업데이트</button><button type="button" class="pf-btn" data-upd="later">나중에</button></div>`;
+      }
+      async function check(manual) {
+        if (busy || (!manual && (document.visibilityState !== 'visible' || Date.now() - last < GAP))) return;
+        last = Date.now(); let v = null; try { v = await latest(); } catch (e) { /* 오프라인 */ }
+        if (v && newer(v, APP_VERSION)) { found = v; if (manual || Date.now() > quietTill) show(); }
+        else if (manual) { if (v) showToast('최신 버전이에요', `v${APP_VERSION}`, 'success'); else showToast('확인하지 못했어요', '인터넷 연결을 확인하고 다시 눌러 주세요.', 'warning'); }
+      }
+      // 새 서비스 워커가 켜질 때까지(최대 10초) 기다린 뒤 다시 연다
+      function ready() {
+        if (!reg) return Promise.resolve();
+        const wait = reg.update().then(r => { const w = (r || reg).installing || (r || reg).waiting; return !w || w.state === 'activated' ? null : new Promise(ok => w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') ok(); })); });
+        return Promise.race([wait.catch(() => {}), new Promise(ok => setTimeout(ok, 10000))]);
+      }
+      async function apply() {
+        if (busy) return; busy = true; const b = document.querySelector('#updBar .go'); if (b) { b.disabled = true; b.textContent = '받는 중…'; }
+        await ready(); try { sessionStorage.setItem(FLAG, found); } catch (e) { /* 무시 */ } location.reload();
+      }
+      window.addEventListener('load', () => {
+        let to = null; try { to = sessionStorage.getItem(FLAG); sessionStorage.removeItem(FLAG); } catch (e) { /* 무시 */ }
+        if (to) { if (newer(to, APP_VERSION)) showToast('아직 배포 중이에요', '몇 분 뒤에 다시 업데이트해 주세요.', 'warning'); else showToast('업데이트했어요', `v${APP_VERSION}`, 'success'); }
+        const c = $('updCheck'); if (c) { c.classList.remove('hidden'); c.addEventListener('click', () => check(true)); }
+      });
+      ['visibilitychange', 'online'].forEach(n => (n === 'online' ? window : document).addEventListener(n, () => check(false)));
+      setInterval(() => check(false), 60000);
+      window.AppUpdate = { check: () => check(true) };
+    })();
   </script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 // PentAnalyst 서비스 워커 — 앱 껍데기(HTML·CSS·아이콘·글꼴)만 저장한다. 시세·검색 같은 API 응답은 절대 저장하지 않는다(항상 최신).
-// 5faeafcf06 는 build.py 가 내용 해시로 바꿔 넣는다 (배포할 때마다 캐시가 새로 만들어짐).
-const VERSION = '5faeafcf06';
+// 82d44eac0a 는 build.py 가 내용 해시로 바꿔 넣는다 (배포할 때마다 캐시가 새로 만들어짐).
+const VERSION = '82d44eac0a';
 const SHELL = 'pa-shell-' + VERSION;
 const RUNTIME = 'pa-runtime';
-const PRECACHE = ['./', 'app.css', 'fa/css/all.min.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const PRECACHE = ['./', 'app.css?v=5575ba9957', 'fa/css/all.min.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const RUNTIME_HOSTS = ['cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.pathname.includes('/api/')) return; // 프록시 API 는 건드리지 않는다
+  if (url.pathname.includes('/api/') || url.pathname.endsWith('/version.json')) return; // 프록시 API 와 새 버전 확인은 건드리지 않는다
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate') { // 화면(HTML): 인터넷이 되면 항상 최신, 안 되면 저장본
       e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(SHELL).then(c => c.put('./', copy)); return r; }).catch(() => caches.match('./')));

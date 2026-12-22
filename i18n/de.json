@@ -7338,5 +7338,17 @@
 "보유종목을 점검하는 중…": "Bestand wird geprüft…",
 "살펴볼 종목": "Aktien zum Prüfen",
 "이 밖에 {0}종목이 더 있어요.": "{0} weitere Aktien.",
-"지금 따로 살펴볼 종목이 없어요.": "Gerade gibt es nichts zu prüfen."
+"지금 따로 살펴볼 종목이 없어요.": "Gerade gibt es nichts zu prüfen.",
+"나중에": "Später",
+"몇 분 뒤에 다시 업데이트해 주세요.": "Bitte in ein paar Minuten erneut aktualisieren.",
+"받는 중…": "Wird geladen…",
+"새 버전이 나왔어요": "Neue Version verfügbar",
+"아직 배포 중이에요": "Wird noch bereitgestellt",
+"업데이트": "Aktualisieren",
+"업데이트 확인": "Nach Updates suchen",
+"업데이트하면 화면을 다시 열어요. 저장된 기록은 그대로예요.": "Beim Aktualisieren wird die Ansicht neu geladen. Gespeicherte Daten bleiben erhalten.",
+"업데이트했어요": "Aktualisiert",
+"인터넷 연결을 확인하고 다시 눌러 주세요.": "Internetverbindung prüfen und erneut versuchen.",
+"최신 버전이에요": "Du hast die neueste Version",
+"확인하지 못했어요": "Prüfung fehlgeschlagen"
 }

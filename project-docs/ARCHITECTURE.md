@@ -127,6 +127,7 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - `mod-portfolio`(`window.Portfolio`): 순수 함수 엔진(DOM·네트워크 금지, 임계값은 `CFG` 한 곳). 장부 거래와 일봉·환율로 날짜별 평가금액·누적 손익·시간가중수익률, 같은 날 같은 돈으로 지수를 샀을 때의 결과, 변동성·베타·위험 기여도·상관·실질 종목 수, 지금 구성의 과거 최악 구간, 비중 변경 비교, 배당, 분할 보정, 지도 배치를 계산한다. 검사: `node tools/test-portfolio.mjs`.
 - `mod-portfolio-ui`(`window.PF`): 데이터 수집과 화면. 보유종목 탭의 `#pfTop`(합계·추이·비교)과 `#pfMore`(위험·비중 바꿔 보기·배당 등), 오늘 탭 전체(`#view-today`, v1.90.0의 오늘 요약을 대체)를 그린다. 갱신되면 `pf-changed` 이벤트를 낸다.
 - `mod-quick`: 빠른 이동(Ctrl+K, `#qkDlg`), 종목 화면 탭 `StockTabs`·구역 탭 `SecTabs`·왼쪽 메뉴의 내 종목 목록, '내 보유' 줄(`#pfMine`).
+- `mod-update`(`window.AppUpdate`): 켜 둔 앱이 새 버전을 알아챈다. 10분 간격(보이는 동안)으로 배포본의 `version.json`(`build.py`가 `APP_VERSION`으로 생성)과 비교 → 알림 → 누르면 새 서비스 워커를 받고 다시 연다. `app.css`·번역 파일 주소에는 `build.py`가 내용 해시를 붙여 새 화면에 옛 파일이 섞이지 않게 한다.
 - 데이터: 기준 통화·비교 지수는 `pentanalyst_pf_prefs_v1`(동기화 대상). 일봉·종목 정보 캐시는 IndexedDB `pentanalyst`/`kv`의 `pf_hist_v1`·`pf_info_v1`(동기화 제외).
 - 한계: 배당·수수료·세금은 내 손익과 지수 양쪽 모두에서 뺀다. 위험 값은 과거 일봉 기준이며 예측이 아니다. 일봉이나 환율이 없는 종목은 계산에서 빼고 화면에 이름을 표시한다.
 - Worker `/api/chart`는 배당·분할 이벤트를 함께 요청한다(`events=div,split`). 재배포 전에는 '지금까지 받은 배당'이 안내 문구로 대신되고, 분할은 거래 가격과 그날 시세의 차이로 추정한다.

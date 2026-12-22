@@ -7338,5 +7338,17 @@
 "보유종목을 점검하는 중…": "Checking your holdings…",
 "살펴볼 종목": "Stocks to review",
 "이 밖에 {0}종목이 더 있어요.": "{0} more stocks.",
-"지금 따로 살펴볼 종목이 없어요.": "Nothing needs a look right now."
+"지금 따로 살펴볼 종목이 없어요.": "Nothing needs a look right now.",
+"나중에": "Later",
+"몇 분 뒤에 다시 업데이트해 주세요.": "Try updating again in a few minutes.",
+"받는 중…": "Downloading…",
+"새 버전이 나왔어요": "New version available",
+"아직 배포 중이에요": "Still rolling out",
+"업데이트": "Update",
+"업데이트 확인": "Check for updates",
+"업데이트하면 화면을 다시 열어요. 저장된 기록은 그대로예요.": "Updating reloads the screen. Your saved data stays as it is.",
+"업데이트했어요": "Updated",
+"인터넷 연결을 확인하고 다시 눌러 주세요.": "Check your internet connection and try again.",
+"최신 버전이에요": "You have the latest version",
+"확인하지 못했어요": "Could not check"
 }

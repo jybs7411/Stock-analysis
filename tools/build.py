@@ -35,7 +35,14 @@ for f in os.listdir(os.path.join(fa_src, 'webfonts')):
 # 3) index.html 변환
 html = src
 n0 = len(html)
-html = html.replace('<script src="https://cdn.tailwindcss.com"></script>', '<link rel="stylesheet" href="app.css">')
+# 주소에 내용 해시를 붙인다: 새 화면이 서비스 워커에 저장된 옛 CSS·번역을 쓰지 않게 (배포 직후 첫 화면이 섞이는 문제)
+digest = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest()[:10]
+css_v = digest(css_path)
+html = html.replace('<script src="https://cdn.tailwindcss.com"></script>', f'<link rel="stylesheet" href="app.css?v={css_v}">')
+i18n_tag = '''<script src="i18n/' + L + '.js">'''
+assert html.count(i18n_tag) == 1
+i18n_v = hashlib.sha1(''.join(digest(os.path.join(ROOT, 'i18n', l + '.js')) for l in ('en', 'de')).encode()).hexdigest()[:10]
+html = html.replace(i18n_tag, i18n_tag.replace('.js">', f'.js?v={i18n_v}">'))
 html, k = re.subn(r'\s*<script>\s*tailwind\.config = \{.*?\n  </script>', '', html, count=1, flags=re.S)
 assert k == 1, 'tailwind.config 블록을 찾지 못했습니다'
 fa_cdn = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
@@ -58,8 +65,11 @@ for lang in ('en', 'de'):
 h = hashlib.sha1()
 for p in [os.path.join(OUT, 'index.html'), css_path] + sorted(os.path.join(OUT, 'i18n', f) for f in os.listdir(os.path.join(OUT, 'i18n'))):
     h.update(open(p, 'rb').read())
-sw = open(os.path.join(ROOT, 'pwa', 'sw.js'), encoding='utf-8').read().replace('__BUILD__', h.hexdigest()[:10])
+sw = open(os.path.join(ROOT, 'pwa', 'sw.js'), encoding='utf-8').read().replace('__BUILD__', h.hexdigest()[:10]).replace('__CSS__', css_v)
 open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
+# 켜 둔 앱이 새 버전을 알아채는 데 쓴다 (index.html 의 mod-update)
+ver = re.search(r"const APP_VERSION = '(\d+\.\d+\.\d+)'", src).group(1)
+open(os.path.join(OUT, 'version.json'), 'w', encoding='utf-8').write('{"version":"%s"}\n' % ver)
 open(os.path.join(OUT, '.nojekyll'), 'w').write('')  # GitHub Pages 가 파일을 가공하지 않게
 
 size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs)
