@@ -11,6 +11,7 @@
 - 스케줄은 매 실행 뒤 `claude_status.json`(heartbeat)을 쓰고 앱이 읽어 멈춤을 경고한다(R-8). 분석 파일은 최신 10개만 남긴다.
 - v1.86.0: 일봉 기반 전망 엔진(`mod-forecast`, 워크포워드 검증 포함)과 예측 아레나(`mod-game`, 예측 채점·퀘스트·레벨)가 앱에 추가됨. 상세는 ARCHITECTURE 맨 아래.
 - v1.91.0: 포트폴리오 분석(`mod-portfolio`, 추이·지수 비교·위험)과 오늘 화면, 빠른 이동(Ctrl+K)이 추가됨. 상세는 ARCHITECTURE 맨 아래.
+- v1.92.0: 화면 전체를 새로 설계함(왼쪽 메뉴, 종목 '요약' 탭, 구역 탭). 상세는 ARCHITECTURE 의 '화면 구조 UI v3'.
 - 남은 일: ROADMAP 참고(R-4 잔여: 프로필·실적 서프라이즈·뉴스는 아직 Twelve Data).
 
 ## 문서 목록

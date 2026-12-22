@@ -57,6 +57,7 @@
 | 블록 | 역할 | 전역 접두 |
 |---|---|---|
 | `i18n-boot`, `i18n-engine` | 언어 선택·번역 엔진 | — |
+| `nav-boot` | 메뉴 모양(왼쪽·아이콘·아래)을 첫 그리기 전에 정함 `sideToggle` | — |
 | 무ID 메인 스크립트 (대략 1377~8589) | 메인 차트(CH)·지표(TA)·분석/AI·스크리너·공용 헬퍼(fetchSpark, fetchQuotes, callGemini, quickSearch, showToast) | — |
 | `mod-bdw-notes` | 불단왕 탭 셸·강의 정리·계산기·매매일지 | bdw |
 | `mod-bdw` | 불단왕 종목 분석 엔진·화면·차트 (임계값 상수는 파일 상단) | bdw / BDW_ |
@@ -72,7 +73,8 @@
 | `mod-game` | 예측 아레나 탭(`arena`): 예측 채점·퀘스트·레벨 `window.GAME` | nx- (CSS) |
 | `mod-portfolio` | 포트폴리오 엔진 `window.Portfolio` (추이·지수 비교·위험·배당·분할, 순수 함수) | — |
 | `mod-portfolio-ui` | 보유종목 탭 위·아래 분석(`#pfTop`·`#pfMore`)과 오늘 탭 화면 `window.PF` | pf- (CSS) |
-| `mod-quick` | 빠른 이동(Ctrl+K)·분석 구역 이동 줄·'내 보유' 줄 | qk- (CSS) |
+| `mod-quick` | 빠른 이동(Ctrl+K)·종목 화면 탭 `StockTabs`·구역 탭 `SecTabs`·왼쪽 메뉴의 내 종목 | qk- (CSS) |
+| `mod-overview` | 종목 화면 '요약' 탭(`#ovRoot`) `window.StockOverview` | ov- (CSS) |
 | `mod-watch` | 관심종목 탭(저장·알림·리스크) | watch / wl |
 
 모듈은 메인 스크립트의 공용 헬퍼만 호출하고 자기 DOM 루트(#fxRoot, #multiRoot, #watchRoot…) 안에서만 작동한다. 수정 대상 모듈만 열 것.

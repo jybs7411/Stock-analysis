@@ -4,7 +4,7 @@ const VERSION = '__BUILD__';
 const SHELL = 'pa-shell-' + VERSION;
 const RUNTIME = 'pa-runtime';
 const PRECACHE = ['./', 'app.css', 'fa/css/all.min.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
-const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const RUNTIME_HOSTS = ['cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

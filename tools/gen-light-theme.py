@@ -11,6 +11,8 @@ HTML = os.path.join(ROOT, 'index.html')
 BEGIN, END = '/* LIGHT-THEME:BEGIN (tools/gen-light-theme.py 가 생성 — 직접 고치지 말 것) */', '/* LIGHT-THEME:END */'
 
 pal = json.loads(subprocess.check_output(['node', '-e', "const c=require('tailwindcss/colors');const o={};for(const k of ['slate','red','orange','amber','yellow','lime','green','emerald','teal','cyan','sky','blue','indigo','violet','purple','fuchsia','pink','rose'])o[k]=c[k];console.log(JSON.stringify(o))"], cwd=os.path.join(ROOT, 'tools')))
+# 강조색(cyan 이름의 파란색 단계)은 index.html 의 tailwind.config 와 같은 값을 쓴다
+pal['cyan'] = {'50': '#eff4ff', '100': '#dbe6fe', '200': '#bfd3fe', '300': '#9dbcfc', '400': '#7da2f8', '500': '#5b84f1', '600': '#3b66e0', '700': '#2f53bf', '800': '#284699', '900': '#1e3470', '950': '#16233f'}
 HUES = [h for h in pal if h != 'slate']
 
 def rgb(hx):

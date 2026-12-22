@@ -110,20 +110,23 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - 리비전 스냅샷(`pentanalyst_rev_snap_v1`)은 IndexedDB `pentanalyst`/`kv` 에 저장(불가하면 localStorage). 동기화 대상 키는 IndexedDB 로 옮기지 않는다.
 - 차트: 퍼센트 스케일(화면 첫 봉 대비, 로그와 배타), 최신 봉 이동 버튼, 구간 고가·저가 표시, Ctrl+Z(그림), Alt+H/V(커서 위치 수평·수직선), Alt+T/F(추세선·피보나치 도구). 차트 영역 안의 버튼은 `chOnDown` 의 제외 목록에 넣어야 클릭된다.
 
-## 화면 구조 UI v2 (2026-12-08, 앱 v1.90.0)
+## 화면 구조 UI v3 (2026-12-22, 앱 v1.92.0)
 
-- **헤더 한 줄**(`#appBar`, 고정): 뒤로가기 · 로고 · 5개 섹션(`APP_HUBS`) · 종목 검색 · 미국장 시계 · `⋯`(`#hdrTools`: 동기화 · 외부 링크 · 레벨 · 설정). 폰은 섹션이 하단 5칸 탭바로 간다.
-- **섹션 → 탭**: 오늘(`today`·`watch`·`holdings`·`claude`) / 종목(`analysis`·`bdw`·`prevday`·`multi`) / 발굴(`screener`·`revision`) / 시장(`market`·`fx`·`calendar`) / 연습·도구(`sim`·`arena`·`bdwtools`).
-- **종목 바**(`#symBar`, `symBarSync`): 종목 섹션에서 보조 탭 아래에 고정. 현재 종목(`APP_SYM`)·가격·규칙 신호(`RuleEngine.forEntry`, 일봉이 있을 때만)·관심·종목 리스트·모의 주문. 옆 패널(`mod-dock`)은 기본 닫힘, 여기 버튼으로 연다.
-- **오늘 요약**(`view-today`, `todayRender`): 저장한 손절·매수·목표가에 닿은 종목, 보유 평가, 관심종목 등락. 다른 모듈 데이터를 읽기만 한다.
-- **스크리너**: 필터와 결과가 먼저. 조건 도우미·프리셋·종목 추가는 `scrDrawer` 로 펼친다.
-- **스타일 층**: `<style id="ui2">` 가 메인 스타일·NX 스킨 뒤에서 덮어쓴다. 색 토큰 `--ui-*`, 강조색 1개 + 상승/하락. 본문 글자 12px 이상(표·차트 위 표시는 11px).
+- **메뉴**(`APP_HUBS` 하나에서 생성): 홈(`today`) / 내 주식(`holdings`·`watch`) / 종목 분석(`analysis`·`bdw`·`prevday`·`multi`) / 종목 찾기(`screener`·`revision`) / 시장(`market`·`fx`·`calendar`) / 연습·도구(`sim`·`arena`·`bdwtools`) / Claude 분석(`claude`). 탭 id 는 바뀌지 않았다.
+- **메뉴 모양**은 `html[data-nav]` 가 정한다: 폭 1280px 이상은 왼쪽 메뉴(`#sideNav`, 접을 수 있음 `sideToggle()`), 640~1279px 는 아이콘 메뉴, 639px 이하는 아래 탭바. 왼쪽 메뉴 아래에는 보유·관심종목 목록(`#sideMine`)이 시세와 함께 항상 보인다.
+- **위 줄**(`#appBar`): 뒤로가기 · 화면 이름 · 종목 검색(비어 있으면 최근 본 종목) · 미국장 시계 · `⋯`.
+- **종목 화면**: `#symBar`(종목·가격·규칙 신호·관심·거래 기록·모의 주문) 아래 7개 탭 `window.StockTabs`(`mod-quick`): 요약·차트·재무·실적·뉴스·수급·적정가·전망·전문가 의견·매매 도구(불단왕·전일 복기·멀티 차트·수량 계산). 분석 화면 안의 구역은 `#view-analysis[data-pane]` 로 가린다. `.hidden` 은 '자료 없음' 뜻이라 탭 전환에 쓰지 않는다.
+- **요약 탭**(`mod-overview`, `#ovRoot`): 규칙 판정과 근거, 가격 흐름, 다섯 가지 점검, 좋은 점·조심할 점, 핵심 숫자, 일정, 애널리스트 목표가, 뉴스. 이미 받아 둔 자료를 읽기만 한다. 판정은 `ruleForSym(sym)` 하나를 종목 줄과 함께 쓴다.
+- **구역 탭**(`window.SecTabs`, `mod-quick`): 긴 화면(보유종목·시장·환율·실적 전망·불단왕·전일 복기·계산기)을 `SECS` 표의 선택자로 나눈다. 모듈이 다시 그려도 CSS 라 유지된다. 다른 구역의 입력칸으로 보낼 때는 먼저 `SecTabs.reveal(el)`(종목 화면은 `StockTabs.go`)을 부른다.
+- **홈**(`#view-today`, `mod-portfolio-ui`): 내 자산 → 살펴볼 종목(`attention`) → 지수 → 내 주식 지도·일정. '살펴볼 종목'은 저장한 가격·알림, 매도 점검(`HoldingsUI.checks`), 7일 안의 실적, 관심종목의 규칙 매수 조건을 모으기만 하고 새로 판단하지 않는다.
+- **스크리너**: 찾는 방법 고르기(`#scrQuick`, 프리셋) → 결과. 세부 조건·도우미·종목 추가는 `scrDrawer` 로 펼친다.
+- **스타일 층**: `<style id="ui2">` 가 토큰(`--ui-*`)과 공통 부품을 정한다. 강조색 1개(파랑) + 상승/하락, 경고·별표만 노랑. 새 화면은 `.pf-card`·`.pf-btn`·`.pf-seg` 를 쓴다. 색을 새로 쓰면 `tools/gen-light-theme.py` 를 다시 돌린다.
 
 ## 포트폴리오 분석 · 오늘 화면 · 빠른 이동 (2026-12-22, 앱 v1.91.0)
 
 - `mod-portfolio`(`window.Portfolio`): 순수 함수 엔진(DOM·네트워크 금지, 임계값은 `CFG` 한 곳). 장부 거래와 일봉·환율로 날짜별 평가금액·누적 손익·시간가중수익률, 같은 날 같은 돈으로 지수를 샀을 때의 결과, 변동성·베타·위험 기여도·상관·실질 종목 수, 지금 구성의 과거 최악 구간, 비중 변경 비교, 배당, 분할 보정, 지도 배치를 계산한다. 검사: `node tools/test-portfolio.mjs`.
 - `mod-portfolio-ui`(`window.PF`): 데이터 수집과 화면. 보유종목 탭의 `#pfTop`(합계·추이·비교)과 `#pfMore`(위험·비중 바꿔 보기·배당 등), 오늘 탭 전체(`#view-today`, v1.90.0의 오늘 요약을 대체)를 그린다. 갱신되면 `pf-changed` 이벤트를 낸다.
-- `mod-quick`: 빠른 이동(Ctrl+K, `#qkDlg`), 종목 분석의 구역 이동 줄(`#anNav`), '내 보유' 줄(`#pfMine`).
+- `mod-quick`: 빠른 이동(Ctrl+K, `#qkDlg`), 종목 화면 탭 `StockTabs`·구역 탭 `SecTabs`·왼쪽 메뉴의 내 종목 목록, '내 보유' 줄(`#pfMine`).
 - 데이터: 기준 통화·비교 지수는 `pentanalyst_pf_prefs_v1`(동기화 대상). 일봉·종목 정보 캐시는 IndexedDB `pentanalyst`/`kv`의 `pf_hist_v1`·`pf_info_v1`(동기화 제외).
 - 한계: 배당·수수료·세금은 내 손익과 지수 양쪽 모두에서 뺀다. 위험 값은 과거 일봉 기준이며 예측이 아니다. 일봉이나 환율이 없는 종목은 계산에서 빼고 화면에 이름을 표시한다.
 - Worker `/api/chart`는 배당·분할 이벤트를 함께 요청한다(`events=div,split`). 재배포 전에는 '지금까지 받은 배당'이 안내 문구로 대신되고, 분할은 거래 가격과 그날 시세의 차이로 추정한다.
