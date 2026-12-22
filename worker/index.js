@@ -1026,7 +1026,7 @@ export default {
             return res;
           };
           const upstream = await fetch(
-            `${YAHOO}/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}&includePrePost=${prepost}`,
+            `${YAHOO}/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}&includePrePost=${prepost}&events=div%2Csplit`,
             { headers: { 'User-Agent': UA } }
           ).catch(() => null);
           if (!upstream || !upstream.ok) {
