@@ -1727,6 +1727,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
             <button type="button" id="btnAuto" onclick="chToggleAuto()" title="가격 자동 스케일">자동</button>
             <button type="button" id="btnPrev" onclick="chTogglePrev()" title="분봉 차트에 전일 고가·저가·종가 수평선 표시" class="hidden">전일선</button>
             <button type="button" id="btnMagnet" onclick="chToggleMagnet()" title="그림을 그릴 때 캔들의 시·고·저·종가에 달라붙기"><i class="fa-solid fa-magnet mr-1 text-[10px]"></i>자석</button>
+            <button type="button" id="btnLines" onclick="LinesUI.toggle()" title="추세선·모양·진입·손절 가격을 자동으로 그리기">자동 작도</button>
             <span class="flex-1"></span>
             <button type="button" id="btnSnap" onclick="chSnapshot()" title="차트를 PNG 이미지로 저장" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white"><i class="fa-solid fa-camera"></i></button>
           </div>
@@ -1756,6 +1757,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
           <div class="flex items-center gap-3 font-mono-numbers"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-emerald-500 inline-block"></span>상승</span><span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-rose-500 inline-block"></span>하락</span></div>
         </div>
       </section>
+      <div id="chLines" class="pf"></div>
       <div id="chClaude" class="pf"></div>
 
       </div>
@@ -2432,7 +2434,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     let activeAppTab = 'analysis';
 
     // 앱 버전: 업데이트할 때마다 올린다 (화면 맨 아래에 표시).
-    const APP_VERSION = '1.97.0';
+    const APP_VERSION = '1.98.0';
     (function () { const el = document.getElementById('appVersion'); if (el) el.textContent = `PentAnalyst v${APP_VERSION}`; })();
 
     // ===== 미국장 개장/폐장 시계 (헤더) =====
@@ -3795,7 +3797,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
       const FILE = 'pentanalyst_sync.json';
       const META_KEY = 'pentanalyst_sync_meta_v1', BAK_KEY = 'pentanalyst_sync_backup_v1', LAST_KEY = 'pentanalyst_sync_last', FID_KEY = 'pentanalyst_sync_fid', DIRTY_KEY = 'pentanalyst_sync_dirty', MT_KEY = 'pentanalyst_sync_mt', LOG_KEY = 'pentanalyst_sync_log_v1', EV_KEY = 'pentanalyst_sync_ev_v1', EV_TTL = 60 * 86400000;
       // 동기화에서 뺄 키: 로그인·기기 고유값, 다시 받아오면 되는 캐시, 화면 배치
-      const EXCLUDE = /^pentanalyst_(gauth_user|gauth_tok|gdrive_client_id|gdrive_last_backup|cal_sync_last|sync_.*|watch_cache_v1|cal_yf_v1|hub_last_v1|gemini_cool|scr_snap|scr_earn|bridge_.*|rev_snap_v1|dock_v1|side_v1|chart_split|multi_side|theme|start_tab|recent_mode|mk_pane|mk_auto|scr_conc|multichart|watch_dbl|hide_gbanner|sim_replay_cur|sim_ui|sim_chk|sim_bad)$/;   // 기기마다 달라야 하는 화면 설정(테마·시작 탭·패널 배치 등)은 다른 기기를 덮어쓰지 않게 제외
+      const EXCLUDE = /^pentanalyst_(gauth_user|gauth_tok|gdrive_client_id|gdrive_last_backup|cal_sync_last|sync_.*|watch_cache_v1|cal_yf_v1|hub_last_v1|gemini_cool|scr_snap|scr_earn|bridge_.*|rev_snap_v1|dock_v1|side_v1|chart_split|ch_lines|multi_side|theme|start_tab|recent_mode|mk_pane|mk_auto|scr_conc|multichart|watch_dbl|hide_gbanner|sim_replay_cur|sim_ui|sim_chk|sim_bad)$/;   // 기기마다 달라야 하는 화면 설정(테마·시작 탭·패널 배치 등)은 다른 기기를 덮어쓰지 않게 제외
       const inScope = k => typeof k === 'string' && k.indexOf('pentanalyst_') === 0 && !EXCLUDE.test(k);
       const rawGet = Storage.prototype.getItem, rawSet = Storage.prototype.setItem;
       const ls = { get: k => { try { return rawGet.call(localStorage, k); } catch (e) { return null; } }, set: (k, v) => { try { rawSet.call(localStorage, k, v); return true; } catch (e) { return false; } } };
@@ -4646,7 +4648,8 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
         }
         history.push(bar);
       }
-      if (history.length === 0) return null;
+      if (history.length === 0) return null; history.off = gmtoffset; history.gran = meta.dataGranularity;
+      if (reg && Number.isFinite(reg.start) && Number.isFinite(reg.end)) history.session = { start: reg.start, end: reg.end, at: meta.regularMarketTime };   // 마지막 일봉이 끝난 봉인지 가릴 때 쓴다(LinesUI)
 
       const n = history.length;
       const currentPrice = meta.regularMarketPrice ?? history[n - 1].close;
@@ -6265,6 +6268,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         </div>
         <div class="relative mt-3"><div class="flex h-1.5 rounded-full overflow-hidden"><div class="bg-rose-500/70" style="width:30%"></div><div class="bg-slate-500/60" style="width:40%"></div><div class="bg-emerald-500/70" style="width:30%"></div></div><div class="absolute -top-1 w-1 h-3.5 bg-white rounded shadow" style="left:calc(${pos.toFixed(1)}% - 2px)"></div></div>
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-2.5">${grpLine}<span class="text-[10px] text-slate-600">(매수/중립/매도)</span></div>
+        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">지금 상태를 요약한 것이지 예측이 아니에요. 매수가 매도보다 8개 이상 많아진 뒤 한 달 동안 오른 비율은 55%로, 비슷한 종목과 0.7%p 차이였어요(미국 2019~2026년).</p>
       </div>`;
 
       grid.innerHTML = ['trend', 'mom', 'vol'].map(g => {
@@ -6390,10 +6394,10 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       const price = Number(data.price);
       const tr = trendLabel(data);
       const trendBadge = document.getElementById('chartTrendBadge');
-      trendBadge.textContent = tr.text;
+      trendBadge.textContent = tr.text ? `이동평균 ${tr.text}` : '';
       trendBadge.className = `text-xs px-2 py-0.5 rounded border ${tr.cls}`;
       const patternBadge = document.getElementById('chartPatternBadge');
-      patternBadge.textContent = tr.text ? `빅터의 분석: ${tr.text}` : '';
+      patternBadge.textContent = tr.text ? `이동평균: ${tr.text}` : '';
       patternBadge.className = `text-xs px-2.5 py-0.5 rounded-full border font-semibold ${tr.cls}`;
 
       const notice = document.getElementById('expertsNotice');
@@ -8446,6 +8450,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       CH.dsKey = `${CH.ticker}|${CH.interval}|${n}|${n ? `${CH.hist[n - 1].t}|${CH.hist[n - 1].close}|${CH.hist[n - 1].volume}` : 0}`;
       CH.ha = null;
       CH.sessions = TA.sessions(CH.hist);
+      if (CH === CH_ALL[0] && window.LinesUI) window.LinesUI.render();
     }
     const chData = () => {
       if (CH.type !== 'ha') return CH.hist;
@@ -8562,6 +8567,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       });
       if (!Number.isFinite(lo)) { lo = 0; hi = 1; }
       const near = (hi - lo) * .35, lo0 = lo, hi0 = hi; chLayer().lines.forEach(l => { if (l.v > lo0 - near && l.v < hi0 + near) { lo = Math.min(lo, l.v); hi = Math.max(hi, l.v); } });   // 가까운 손절선·목표선은 화면에 들어오게
+      if (window.LinesUI) window.LinesUI.range(CH).forEach(v => { if (v > lo0 - near && v < hi0 + near) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
       if (!CH.auto && CH.manual) { lo = CH.manual.lo; hi = CH.manual.hi; }
       else {
         if (hi === lo) { hi = lo * 1.01 + 0.01; lo = lo * 0.99 - 0.01; }
@@ -8828,6 +8834,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       }
       // 매매일지(불단왕 탭)에 적은 이 종목의 진입·청산 표시 (일봉 이상에서만)
       if (CH.showJournal) chDrawJournal(ctx, sc, i0, i1);
+      if (window.LinesUI) window.LinesUI.draw(ctx, sc, CH);   // 자동으로 그은 선(mod-lines-ui)
       chDrawLayer(ctx, sc, i0, i1);
       // 사용자 드로잉
       CH.drawings.forEach((d, k) => chDrawDrawing(ctx, sc, d, k === CH.sel));
@@ -9377,7 +9384,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       const ig = chEl('ivIntraGroup'); if (ig) ig.classList.toggle('bg-slate-800', chIsIntra());
       const sel = chEl('chartTypeSel'); if (sel) sel.value = CH.type;
       const tog = (id, on) => { const b = chEl(id); if (b) b.className = `px-2.5 py-1 rounded-lg border transition ${on ? 'bg-cyan-950 border-cyan-600 text-cyan-300 font-semibold' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}`; };
-      tog('btnLog', CH.log); tog('btnPct', CH.pct); tog('btnAuto', CH.auto); tog('btnMagnet', CH.magnet); tog('btnPrev', CH.showPrev); tog('btnExt', CH.ext);
+      tog('btnLog', CH.log); tog('btnPct', CH.pct); tog('btnAuto', CH.auto); tog('btnMagnet', CH.magnet); tog('btnLines', !!(window.LinesUI && window.LinesUI.on(CH))); { const b = chEl('btnLines'); if (b) b.style.display = CHS.host ? 'none' : ''; } tog('btnPrev', CH.showPrev); tog('btnExt', CH.ext);
       const pv = chEl('btnPrev'); if (pv) pv.classList.toggle('hidden', !chIsIntra());
       const xb = chEl('btnExt'); if (xb) xb.classList.toggle('hidden', !chIsIntra());
       Object.keys(CH_TOOLS).forEach(k => { const b = chEl(`tool-${k}`); if (b) b.className = `w-8 h-8 grid place-items-center rounded-lg border transition ${CH.tool === k ? 'bg-cyan-950 text-cyan-300 border-cyan-600' : 'text-slate-400 hover:text-white hover:bg-slate-800 border-transparent'}`; });
@@ -10010,6 +10017,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
           <button type="button" id="btnAuto" onclick="chToggleAuto()" title="가격 자동 스케일">자동</button>
           <button type="button" id="btnPrev" onclick="chTogglePrev()" class="hidden">전일선</button>
           <button type="button" id="btnMagnet" onclick="chToggleMagnet()" title="그림 자석"><i class="fa-solid fa-magnet text-[10px]"></i></button>
+          <button type="button" id="btnLines" onclick="LinesUI.toggle()" title="추세선·모양·진입·손절 가격을 자동으로 그리기">자동 작도</button>
           <span class="flex-1"></span>
           <button type="button" id="btnSnap" onclick="chSnapshot()" title="PNG 저장" class="${bt}"><i class="fa-solid fa-camera"></i></button>
         </div>
@@ -10156,7 +10164,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
     }
     function chPut(el, before) {
       const w = CHS.wrap; if (w.parentNode === el) return;
-      el.insertBefore(w, before || null); CH_ALL.forEach(inst => { inst.fitW = true; });
+      el.insertBefore(w, before || null); CH_ALL.forEach(inst => { inst.fitW = true; chWith(inst, chSyncToolbar); });
       if (CHS.foc) { CHS.foc.focus({ preventScroll: true }); CHS.foc = null; }
       chResizeAll(false);
     }
@@ -10184,7 +10192,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       if (CHM.full) chmToggleFull(false);
       const im = $id('indicatorModal'); if (im && !im.classList.contains('hidden')) chCloseIndicators();
       CHS.host = null; CHS.sym = ''; CHS.foc = null; chSetLayer(null);
-      chPut($id('dashChartCol'), $id('chClaude'));
+      chPut($id('dashChartCol'), $id('chLines'));
       const a = analysisInputs; if (a && a.upperTicker === APP_SYM.sym && a.upperTicker !== CH_ALL[0].ticker) chSetData(a.upperTicker, a.history, a.market && a.market.currency);
     }
     const CH_NOLAYER = { lines: [], marks: [] };
@@ -23981,6 +23989,209 @@ ${input}
     })();
   </script>
 
+  <script id="mod-lines">
+    // ===== 자동 작도 엔진 — window.AutoLines =====
+    // 끝난 봉만 받아 추세·추세선·수평 지지/저항·패턴을 찾고, 모양이 말하는 진입·손절·목표 가격을 계산한다. DOM·네트워크·저장소를 쓰지 않는다. 임계값은 CFG 한 곳.
+    // 백테스트(tools/backtest/lines_*.py·mjs)가 이 코드를 그대로 돌린다. 숫자를 바꾸면 검증이 무효가 된다(project-docs/ADVISOR_PROTOCOL_4.md).
+    // 앞날을 보지 않는다: 피벗은 오른쪽 wing 봉이 지나야 확정되고, 신호는 '어제까지로 그은 선'을 오늘 종가가 넘었는지로만 낸다.
+    // 폭의 단위 a = 최근 look 봉의 평균 ATR. 하락 모양은 가격 부호를 뒤집어 상승 모양과 같은 코드로 찾는다.
+    (function () {
+      const CFG = Object.freeze({
+        wing: 5, look: 126, atr: 14, warm: 60,
+        touch: .4, brk: .25, wick: 1.1,          // 닿음 / 종가 돌파 / 꼬리 허용 폭(a)
+        gap: 8, span: 20, near: 6, stale: 50, steep: .3,
+        minTouch: 3, pairTouch: 5, pairLen: 20, conv: .72, wide: 1.25, flat: .18,
+        zone: .8, chase: 1.5, pad: .25, cool: 10, keep: 40,
+        risk: .5, prior: .5, round: .5, pole: 20, full: 262   // 최소 손절 폭(a) / 앞 추세(높이의 배수) / 컵의 둥근 정도 / 깃대 상한(a) / 성적을 붙일 수 있는 최소 봉 수
+      });
+      const BULL = Object.freeze(['box', 'ascTri', 'descTri', 'symTri', 'riseWedge', 'fallWedge', 'upCh', 'downCh', 'double', 'hs', 'flag', 'cup', 'tlBounce', 'tlBreak', 'lvBounce', 'lvBreak']);
+      const fin = Number.isFinite;
+
+      function prep(b) {   // 봉 배열 또는 {o,h,l,c} 배열 묶음
+        const n = Array.isArray(b) ? b.length : b.c.length, F = () => new Float64Array(n), o = F(), h = F(), l = F(), c = F(), atr = F(), sum = new Float64Array(n + 1), P = CFG.atr;
+        for (let i = 0; i < n; i++) { if (Array.isArray(b)) { o[i] = b[i].open; h[i] = b[i].high; l[i] = b[i].low; c[i] = b[i].close; } else { o[i] = b.o[i]; h[i] = b.h[i]; l[i] = b.l[i]; c[i] = b.c[i]; } }
+        let q = 0;
+        for (let i = 0; i < n; i++) {
+          const tr = i ? Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])) : h[i] - l[i];
+          q = i < P ? (q * i + tr) / (i + 1) : (q * (P - 1) + tr) / P; atr[i] = q; sum[i + 1] = sum[i] + q;
+        }
+        const W = CFG.wing, piv = (x, s) => { const r = []; for (let i = W; i < n - W; i++) { let ok = true; for (let j = i - W; j <= i + W && ok; j++) if (s * x[j] > s * x[i] || (x[j] === x[i] && j < i)) ok = false; if (ok) r.push(i); } return r; };
+        const ph = piv(h, 1), pl = piv(l, -1), neg = x => x.map(v => -v);
+        const up = { s: 1, o, h, l, c, ph, pl }, dn = { s: -1, o: neg(o), h: neg(l), l: neg(h), c: neg(c), ph: pl, pl: ph };
+        return { n, atr, sum, up, dn };
+      }
+      const width = (S, i) => { const a = Math.max(0, i - CFG.look + 1); return (S.sum[i + 1] - S.sum[a]) / (i + 1 - a); };
+      const known = (p, i) => { const r = []; for (let k = p.length - 1; k >= 0; k--) { if (p[k] + CFG.wing > i) continue; if (p[k] < i - CFG.look) break; r.unshift(p[k]); } return r; };
+      const at = (L, k) => L.v + L.b * (k - L.p);
+      const hi = (x, a, b) => { let m = a; for (let k = a + 1; k <= b; k++) if (x[k] > x[m]) m = k; return m; };
+      const apart = t => { const o = []; for (const k of t) if (!o.length || k - o[o.length - 1] >= CFG.gap) o.push(k); return o; };   // 붙어 있는 닿음은 한 번으로 센다
+      const lo = (x, a, b) => { let m = a; for (let k = a + 1; k <= b; k++) if (x[k] < x[m]) m = k; return m; };
+
+      // 아래쪽 선(저점을 잇는 선) 후보 전부. V 를 뒤집으면 위쪽 선이 된다. 종가가 brk 넘게 뚫은 적이 있으면 버린다
+      function lower(V, pv, i, a) {
+        const out = [], { l, c } = V;
+        for (let x = 0; x < pv.length; x++) for (let y = x + 1; y < pv.length; y++) {
+          const p = pv[x], q = pv[y]; if (q - p < CFG.gap) continue;
+          const b = (l[q] - l[p]) / (q - p); if (Math.abs(b) > CFG.steep * a) continue;
+          const L = { p, v: l[p], b }, d = (c[i] - at(L, i)) / a; if (d < -CFG.brk || d > CFG.near) continue;
+          let ok = true, w = 0; for (let k = p; k <= i && ok; k++) { const v = l[p] + b * (k - p); if (c[k] < v - CFG.brk * a || l[k] < v - CFG.wick * a) ok = false; else if (l[k] < v - CFG.touch * a) w++; } if (!ok) continue;
+          const t = []; for (let z = x; z < pv.length; z++) if (Math.abs(l[pv[z]] - at(L, pv[z])) <= CFG.touch * a) t.push(pv[z]);
+          const e = t[t.length - 1]; if (e - p < CFG.span || i - e > CFG.stale) continue;
+          L.t = apart(t); L.e = e; L.w = w; L.score = L.t.length * 2 + (e - p) / CFG.look * 2 - Math.max(0, d) * .25 - (i - e) / CFG.look; out.push(L);
+        }
+        return out.sort((x, y) => y.score - x.score);
+      }
+      const flip = L => ({ ...L, v: -L.v, b: -L.b });
+
+      // 두 선 사이 모양: 너비가 줄면 삼각형·쐐기, 그대로면 박스·채널. 넓어지는 모양은 다루지 않는다
+      function pair(U, D, i, a) {
+        let best = null; U = U.filter(z => z.w < 3); D = D.filter(z => z.w < 3);
+        for (const u of U.slice(0, 24)) for (const d of D.slice(0, 24)) {
+          const s = Math.max(u.p, d.p), n = i - s; if (n < CFG.pairLen || Math.abs(u.p - d.p) > Math.max(20, n * .5)) continue;
+          const tu = u.t.filter(k => k >= s - 3).length, td = d.t.filter(k => k >= s - 3).length; if (tu < 2 || td < 2 || tu + td < CFG.pairTouch) continue;
+          const q = [...u.t.filter(k => k >= s - 3).map(k => [k, 1]), ...d.t.filter(k => k >= s - 3).map(k => [k, 0])].sort((x, y) => x[0] - y[0]); let sw = 0; for (let z = 1; z < q.length; z++) if (q[z][1] !== q[z - 1][1]) sw++; if (sw < 3) continue;   // 위아래를 번갈아 오간 것만
+          const w0 = at(u, s) - at(d, s), w1 = at(u, i) - at(d, i); if (w0 < 2 * a || w1 < .8 * a) continue;
+          const r = w1 / w0, mu = u.b * n / w0, md = d.b * n / w0, F = CFG.flat; let k = null;
+          if (r < CFG.conv) k = mu < -F && md > F ? 'symTri' : mu >= -F && mu <= F && md > 0 && md >= -mu ? 'ascTri' : md >= -F && md <= F && mu < 0 ? 'descTri' : mu > F && md > F ? 'riseWedge' : mu < -F && md < -F ? 'fallWedge' : null;
+          else if (r <= CFG.wide) { const m = (mu + md) / 2; k = Math.abs(m) <= F ? 'box' : m > 0 ? 'upCh' : 'downCh'; }
+          if (!k || (/Tri$/.test(k) && r < .25)) continue;   // 꼭짓점에 너무 가까운 삼각형은 뺀다
+          const sc = (tu + td) * 2 + n / CFG.look * 2; if (!best || sc > best.sc || (sc === best.sc && w0 < best.w)) best = { kind: k, u, d, s, w: w0, sc, t: tu + td };
+        }
+        return best;
+      }
+
+      // 아래 네 모양은 상승 방향으로만 적고 하락은 뒤집어 쓴다. 돌려주는 값: 넘어야 할 선 line, 주 손절 stop, 목표까지의 높이 h, 그릴 점 pts
+      function dbl(V, pl, i, a) {
+        const { h, l, c } = V, q = pl[pl.length - 1]; if (q === undefined || i - q > CFG.keep) return null;
+        for (let x = pl.length - 2; x >= 0 && x >= pl.length - 5; x--) {
+          const p = pl[x]; if (q - p < 10 || q - p > 80 || Math.abs(l[p] - l[q]) > a) continue;
+          const m = hi(h, p, q), f = Math.min(l[p], l[q]), H = h[m] - f; if (H < 3 * a || l[lo(l, p, i)] < f - CFG.brk * a) continue;
+          if (h[hi(h, Math.max(0, p - 60), p)] < h[m] + CFG.prior * H || l[lo(l, Math.max(0, p - 30), p)] < f - CFG.brk * a) continue;
+          let ok = true; for (let k = m + 1; k <= i && ok; k++) if (c[k] > h[m] + CFG.brk * a) ok = false; if (!ok) continue;
+          return { kind: 'double', line: { p: m, v: h[m], b: 0 }, stop: f - CFG.pad * a, h: H, pts: [[p, l[p]], [m, h[m]], [q, l[q]]], s: p };
+        }
+        return null;
+      }
+      function hs(V, pl, i, a) {
+        const { h, l, c } = V, R = pl[pl.length - 1]; if (R === undefined || i - R > CFG.keep) return null;
+        for (let y = pl.length - 2; y > 0 && y >= pl.length - 4; y--) for (let x = y - 1; x >= 0 && x >= y - 3; x--) {
+          const M = pl[y], L = pl[x], d1 = M - L, d2 = R - M; if (d1 < 8 || d2 < 8 || d1 > 60 || d2 > 60 || d1 / d2 > 2.5 || d2 / d1 > 2.5) continue;
+          if (l[M] > Math.min(l[L], l[R]) - a || lo(l, L, R) !== M) continue;
+          const m1 = hi(h, L, M - 1), m2 = hi(h, M + 1, R); if (m1 - L < 3 || R - m2 < 3) continue; const N = { p: m1, v: h[m1], b: (h[m2] - h[m1]) / (m2 - m1) }, H = at(N, M) - l[M];
+          if (H < 4 * a || Math.abs(l[L] - l[R]) > .35 * H || Math.abs(h[m1] - h[m2]) > .35 * H || at(N, R) - l[R] < a || at(N, L) - l[L] < a) continue;
+          if (h[hi(h, Math.max(0, L - 60), L)] < at(N, L) + CFG.prior * H || l[lo(l, Math.max(0, L - 30), M)] < l[M]) continue;
+          let ok = l[lo(l, R, i)] >= l[R] - CFG.brk * a; for (let k = m1; k <= i && ok; k++) if (c[k] > at(N, k) + CFG.brk * a) ok = false; if (!ok) continue;
+          return { kind: 'hs', line: N, stop: l[R] - CFG.pad * a, h: H, pts: [[L, l[L]], [m1, h[m1]], [M, l[M]], [m2, h[m2]], [R, l[R]]], s: L };
+        }
+        return null;
+      }
+      function flag(V, i, a) {
+        const { h, l } = V; if (i < 60) return null;
+        const t = hi(h, i - 25, i), n = i - t; if (n < 5) return null; const z = lo(l, Math.max(0, t - 15), t), pole = h[t] - l[z]; if (pole < 5 * a || pole > CFG.pole * a || h[hi(h, Math.max(0, t - 40), t)] > h[t]) return null;
+        const f = lo(l, t + 1, i); if (l[f] < h[t] - .5 * pole || h[t] - l[f] < .6 * a) return null;
+        let b = -Infinity; for (let k = t + 3; k <= i; k++) b = Math.max(b, (h[k] - h[t]) / (k - t)); if (!fin(b) || b > 0 || b < -.3 * a) return null;
+        return { kind: 'flag', line: { p: t, v: h[t], b }, stop: l[f] - CFG.pad * a, h: pole, pts: [[z, l[z]], [t, h[t]], [f, l[f]]], s: z };
+      }
+      function cup(V, ph, i, a) {
+        const { h, l, c } = V; if (V.s < 0 || i < 80) return null;
+        const r = hi(h, i - 25, i - 5); if (h[hi(h, r, i)] > h[r]) return null;
+        for (const p of ph) {
+          if (r - p < 35 || r - p > 120 || Math.abs(h[p] - h[r]) > 1.2 * a) continue; const top = Math.max(h[p], h[r]), m = lo(l, p, r), D = top - l[m], x = (m - p) / (r - p);
+          if (D < 4 * a || D / top < .1 || D / top > .4 || x < .25 || x > .75 || h[hi(h, p + 1, r)] > top + CFG.brk * a) continue;
+          let low = 0; for (let k = p; k <= r; k++) if (c[k] < top - D / 2) low++; if (low / (r - p) < CFG.round || h[p] - l[lo(l, Math.max(0, p - 120), p)] < D) continue;   // V 자는 정확히 .5 이다. 앞서 컵 깊이만큼은 올랐어야 한다
+          const f = lo(l, r + 1, i); if (l[f] < top - .4 * D || top - l[f] < .8 * a) continue;
+          return { kind: 'cup', line: { p, v: top, b: 0 }, stop: l[f] - CFG.pad * a, h: D, pts: [[p, h[p]], [m, l[m]], [r, h[r]], [f, l[f]]], s: p };
+        }
+        return null;
+      }
+      // 수평 지지·저항: 고점과 저점이 zone 폭 안에 3번 넘게 모인 가격대
+      function levels(S, H, L, i, a) {
+        const V = S.up, c = V.c[i], e = CFG.brk * a, x = [...H.map(k => [V.h[k], k]), ...L.map(k => [V.l[k], k])].sort((p, q) => p[0] - q[0]), out = []; let pe = -1;
+        for (let s = 0; s < x.length; s++) {
+          let z = s; while (z + 1 < x.length && x[z + 1][0] - x[s][0] <= CFG.zone * a) z++; if (z === pe) continue; pe = z; const g = x.slice(s, z + 1), t = apart(g.map(q => q[1]).sort((p, q) => p - q)), v = g.reduce((q, w) => q + w[0], 0) / g.length;
+          if (t.length < CFG.minTouch || Math.abs(v - c) > CFG.near * a) continue; let sd = 0, n = 0; for (let k = t[0]; k <= i; k++) { const q = V.c[k] > v + e ? 1 : V.c[k] < v - e ? -1 : 0; if (q && sd && q !== sd) n++; if (q) sd = q; } if (n >= t.length) continue;   // 닿은 만큼 뚫린 가격대는 선이 아니다
+          out.push({ v, t });
+        }
+        out.sort((p, q) => q.t.length - p.t.length || q.t[q.t.length - 1] - p.t[p.t.length - 1] || Math.abs(p.v - c) - Math.abs(q.v - c)); const r = []; for (const z of out) if (!r.some(w => Math.abs(w.v - z.v) < 1.5 * a)) r.push(z);
+        const near = f => r.filter(f).sort((p, q) => Math.abs(p.v - c) - Math.abs(q.v - c))[0] || null;   // 돌파는 선을 살짝 넘은 종가까지 아직 '안 넘은' 것으로 본다
+        return { res: near(z => z.v > c), sup: near(z => z.v < c), up: near(z => z.v > c - e), dn: near(z => z.v < c + e) };
+      }
+      function trend(S, H, L, i, a) {   // 다우 이론: 마지막 두 고점과 두 저점이 함께 높아지면 상승, 함께 낮아지면 하락
+        if (H.length < 2 || L.length < 2) return { dir: 0, why: 'few' };
+        const V = S.up, [h1, h2] = H.slice(-2), [l1, l2] = L.slice(-2), e = .25 * a, c = V.c[i], u = V.h[h2] > V.h[h1] + e, d = V.h[h2] < V.h[h1] - e, u2 = V.l[l2] > V.l[l1] + e, d2 = V.l[l2] < V.l[l1] - e;
+        const o = { h: [h1, h2], l: [l1, l2] };
+        if (u && u2) return c < V.l[l2] - e ? { dir: 0, why: 'lost', ...o } : { dir: 1, why: 'hh', ...o };
+        if (d && d2) return c > V.h[h2] + e ? { dir: 0, why: 'regain', ...o } : { dir: -1, why: 'll', ...o };
+        return { dir: 0, why: 'mixed', ...o };
+      }
+
+      // i 봉까지만 알고 있을 때 보이는 것 전부
+      function state(S, i) {
+        if (i < CFG.warm || i >= S.n) return null;
+        const a = width(S, i); if (!(a > 0)) return null;
+        const H = known(S.up.ph, i), L = known(S.up.pl, i), D = lower(S.up, L, i, a), U = lower(S.dn, H, i, a).map(flip), big = x => x.find(z => z.t.length >= CFG.minTouch) || null;
+        return { i, a, H, L, trend: trend(S, H, L, i, a), up: big(U), dn: big(D), up2: U[0] || null, dn2: D[0] || null, pair: pair(U, D, i, a), lv: levels(S, H, L, i, a),
+          bull: [dbl(S.up, L, i, a), hs(S.up, L, i, a), flag(S.up, i, a), cup(S.up, H, i, a)].filter(Boolean), bear: [dbl(S.dn, H, i, a), hs(S.dn, H, i, a), flag(S.dn, i, a)].filter(Boolean) };
+      }
+
+      // 상태 s 에서 다음 봉에 지켜볼 계획들. 가격은 s.i 다음 봉 기준. dir 1 은 위로, −1 은 아래로. 하락 쪽 stop 은 '이 생각이 틀리는 자리'
+      function setups(S, s) {
+        const out = [], { a, i } = s, j = i + 1;
+        const add = (V, kind, mode, L, stop, h, x) => {   // V 기준(뒤집힌 값)으로 만들고 끝에서 원래 가격으로 돌린다
+          const g = V.s, v = at(L, j), brk = mode === 'break', trig = brk ? v + CFG.brk * a : v, st = brk ? Math.min(stop, v - .75 * a) : v - a, alt = brk ? v - .75 * a : v - 2 * a, tgt = h ? trig + h : trig + 2 * (trig - st), T = g * tgt;
+          if (![trig, st, tgt].every(fin) || (brk && V.c[i] <= st) || !(g * trig > 0 && g * st > 0)) return;
+          out.push({ kind, dir: g, mode, line: g > 0 ? L : flip(L), v: g * v, trig: g * trig, stop: g * st, alt: g * alt, target: T > 0 ? T : null, max: g * Math.min(trig + CFG.chase * a, Math.max(trig + .5 * a, (tgt + st) / 2)), rr: (tgt - trig) / (trig - st), a, i, ...x });
+        };
+        const P = s.pair;
+        for (const V of [S.up, S.dn]) {
+          const g = V.s, lows = g > 0 ? s.L : s.H, top = g > 0 ? s.up : s.dn, bot = g > 0 ? s.dn : s.up, own = L => g > 0 ? L : flip(L), last = lows[lows.length - 1];
+          if (P) { const L = own(g > 0 ? P.u : P.d), v = at(L, j), z = lows.filter(k => k >= P.s), f = V.l[lo(V.l, z.length ? z[z.length - 1] : P.s, i)]; add(V, P.kind, 'break', L, Math.min(f, v - a) - CFG.pad * a, P.w, { pair: P, s: P.s, t: P.t }); }
+          for (const m of g > 0 ? s.bull : s.bear) add(V, m.kind, 'break', m.line, m.stop, m.h, { pts: m.pts.map(q => [q[0], g * q[1]]), s: m.s });
+          const far = L => { let n = false; for (let k = Math.max(0, i - 9); k <= i; k++) { const w = V.c[k] - at(L, k); if (w < (k > i - 5 ? 0 : -CFG.brk * a)) return false; if (w > a) n = true; } return n; };   // 최근 10봉을 선 위에서 지냈고 한 번은 떨어져 있었나
+          const same = L => P && (L === P.u || L === P.d);   // 모양의 테두리와 같은 선은 모양 계획 하나로만 낸다
+          if (bot && !same(bot)) { const L = own(bot); if (L.b > 0 && far(L)) add(V, 'tlBounce', 'bounce', L, 0, 4 * a, { s: bot.p, t: bot.t.length }); }
+          if (top && !same(top)) { const L = own(top); if (L.b < 0) add(V, 'tlBreak', 'break', L, V.l[lo(V.l, Math.max(0, i - 9), i)] - CFG.pad * a, 0, { s: top.p, t: top.t.length }); }
+          const sup = g > 0 ? s.lv.sup : s.lv.res, res = g > 0 ? s.lv.up : s.lv.dn, lv = z => ({ p: z.t[0], v: g * z.v, b: 0 });
+          const fresh = z => { for (let k = Math.max(0, i - 9); k <= i; k++) if (V.c[k] - g * z.v > CFG.brk * a) return false; return true; };
+          if (sup && far(lv(sup))) add(V, 'lvBounce', 'bounce', lv(sup), 0, 4 * a, { s: sup.t[0], t: sup.t.length });
+          if (res && fresh(res)) add(V, 'lvBreak', 'break', lv(res), Math.max(last === undefined ? -Infinity : V.l[last], g * res.v - 3 * a) - CFG.pad * a, 0, { s: res.t[0], t: res.t.length });
+        }
+        return out;
+      }
+      // j 봉 종가로 계획이 발동했나
+      function fired(S, u, j) {
+        const V = u.dir > 0 ? S.up : S.dn, g = u.dir, c = V.c[j], v = g * u.v;
+        if (u.mode === 'break') return c > g * u.trig && V.c[j - 1] <= g * at(u.line, j - 1) + CFG.brk * u.a;   // 기운 선은 그날그날의 선 값과 견준다
+        return V.l[j] <= v + CFG.touch * u.a && V.l[j] > g * u.stop && c > v && c > V.o[j] && c <= g * u.max;
+      }
+      const key = u => u.kind + (u.dir > 0 ? '+' : '-');
+      // from~to 봉에서 발동한 신호. 같은 모양이 앞의 cool 봉 안에 비슷한 가격에서 이미 켜졌으면 뺀다. 처음부터 돌리든 끝부분만 돌리든 결과가 같다
+      function scan(S, from, to) {
+        const past = {}, out = [], dir = j => trend(S, known(S.up.ph, j), known(S.up.pl, j), j, width(S, j)).dir; let td = null;
+        for (let j = Math.max(CFG.warm + 1, from - CFG.cool); j <= to; j++) {
+          const s = state(S, j - 1); if (!s) continue;
+          for (const u of setups(S, s)) if (fired(S, u, j)) { const k = key(u), p = (past[k] || []).filter(z => j - z[0] <= CFG.cool), old = p.some(z => Math.abs(z[1] - u.v) < 1.5 * u.a); p.push([j, u.v]); past[k] = p; if (j >= from && !old) out.push({ ...u, j }); }
+          const t = dir(j), y = td === null ? s.trend.dir : td; td = t;
+          if (t && t !== y && j >= from) { let k = j - 1; while (k > CFG.warm && !dir(k)) k--; if (dir(k) !== t) out.push({ kind: 'trend', dir: t, j, a: s.a }); }   // 잠깐 쉬었다 같은 방향으로 돌아온 것은 바뀐 게 아니다
+        }
+        return out;
+      }
+      // 발동한 뒤 지금까지: 손절·목표에 닿았나 (다음 날 시가에 산 것으로 본다)
+      function follow(S, e, to) {
+        const V = e.dir > 0 ? S.up : S.dn, g = e.dir, k = e.j + 1; if (k > to) return { st: 'new' };
+        const p = V.o[k]; const T = e.target === null ? Infinity : g * e.target; if (p < g * e.stop + CFG.risk * e.a || p >= T || p > g * e.max) return { st: 'skip', entry: g * p };
+        for (let j = k; j <= to; j++) { if (V.l[j] <= g * e.stop) return { st: 'stop', at: j, entry: g * p }; if (V.h[j] >= T) return { st: 'hit', at: j, entry: g * p }; }
+        return { st: 'live', entry: g * p, days: to - e.j };
+      }
+      function read(bars, back = 10) {   // 화면용: 지금 상태 + 기다리는 계획 + 최근 발동한 신호
+        const b = (bars || []).filter(x => x && [x.open, x.high, x.low, x.close].every(v => fin(v) && v > 0)); if (b.length < 130 || b.length < (bars || []).length * .98) return null;
+        const S = prep(b), i = S.n - 1, s = state(S, i); if (!s) return null;
+        return { bars: b, s, full: b.length >= CFG.full, wait: setups(S, s), recent: scan(S, i - back, i).filter(e => e.kind !== 'trend').map(e => ({ ...e, now: follow(S, e, i) })) };
+      }
+      window.AutoLines = Object.freeze({ CFG, BULL, prep, state, setups, scan, follow, read, at, key });
+    })();
+  </script>
+
   <script id="mod-forecast">
     // ===== 전망 엔진 — window.Forecast =====
     // 일봉만으로 '앞으로 h거래일 수익률의 분포'를 추정하고, 같은 방법을 과거 각 시점에 다시 적용해(그 시점 이후 데이터는 쓰지 않음) 얼마나 맞았는지 함께 돌려주는 순수 함수 모음.
@@ -25939,7 +26150,7 @@ ${input}
         const avg = (A, i, p) => (A[i + 1] - A[i + 1 - p]) / p;
         const ext = (a, p, s) => { const o = new Float64Array(n), q = []; let z = 0; for (let i = 0; i < n; i++) { while (q.length > z && s * a[q[q.length - 1]] <= s * a[i]) q.pop(); q.push(i); if (q[z] <= i - p) z++; o[i] = a[q[z]]; } return o; };
         const rsi2 = new Float64Array(n).fill(50); { let g = 0, d = 0; for (let i = 1; i < n; i++) { const x = c[i] - c[i - 1]; g = (g + Math.max(x, 0)) / 2; d = (d + Math.max(-x, 0)) / 2; if (i > 10) rsi2[i] = d === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / d); } }
-        return { n, c, sma: (i, p) => avg(P, i, p), vol: (i, p) => Math.sqrt(avg(R2, i, p) * 252), atr: (i, p) => avg(T, i, p), hh: ext(h, 252, 1), ll: ext(l, 252, -1), hc55: ext(c, 55, 1), lc20: ext(c, 20, -1), rsi2 };
+        return { n, c, h, l, sma: (i, p) => avg(P, i, p), vol: (i, p) => Math.sqrt(avg(R2, i, p) * 252), atr: (i, p) => avg(T, i, p), hh: ext(h, 252, 1), ll: ext(l, 252, -1), hc55: ext(c, 55, 1), lc20: ext(c, 20, -1), rsi2 };
       }
       // i: 종목의 봉, si: 같은 날 SPY 의 봉
       function features(D, S, i, si) {
@@ -25987,15 +26198,55 @@ ${input}
         const D = roll(h), S = roll(s), f = features(D, S, i, si); if (!f) return { ok: false, reason: 'flat' };
         const up = {}, risk = {}; Object.keys(CFG.up).forEach(k => { up[k] = upProb(f, k); }); Object.keys(CFG.risk).forEach(k => { risk[k] = riskProb(f, k); });
         const style = CFG.styles[opts.style] ? opts.style : 'balance', c = call(up[252]);
-        return { ok: true, cv: CFG.version, asOf: h[i].date, price: D.c[i], f, up, risk, call: c, risk3m: riskTier(risk.dn10_63), lens: lenses(D, f, i, opts.vix, opts.fund), market: { trend: f.spyD200 > 0 ? 'up' : 'down', dd: f.spyDd, vol: f.spyVol, vix: num(opts.vix) ? opts.vix : null, fear: f.spyDd <= -.2 && num(opts.vix) && opts.vix >= 30 }, weight: weight(f, style, opts.budget), plan: { style, line: sellLine(D.c[i], 0, null, style, null).line } };
+        return { ok: true, cv: CFG.version, asOf: h[i].date, price: D.c[i], f, up, risk, call: c, risk3m: riskTier(risk.dn10_63), range: range3m(D, S, i, si), lens: lenses(D, f, i, opts.vix, opts.fund), market: { trend: f.spyD200 > 0 ? 'up' : 'down', dd: f.spyDd, vol: f.spyVol, vix: num(opts.vix) ? opts.vix : null, fear: f.spyDd <= -.2 && num(opts.vix) && opts.vix >= 30 }, weight: weight(f, style, opts.budget), plan: { style, line: sellLine(D.c[i], 0, null, style, null).line } };
       }
-      window.Advisor = Object.freeze({ CFG, BT, LENS, roll, features, upProb, riskProb, lenses, call, riskTier, sellLine, holding, weight, evaluate });
+      // ── 2차(기술적 분석만, 봉인 자료로 확인: project-docs/ADVISOR_PROTOCOL_2.md) ──
+      // 3개월 뒤 가격 범위(미국 주식만 통과). 입력 순서: 종목 5·21·63·252일 변동성, 고저폭, ATR, 지수 21·63·252일 변동성, 한 달 수익, 52주 고점 거리, 지수 낙폭(모두 로그). 2000~2018 미국 자료로 맞춤, 고치지 않는다
+      const RANGE = Object.freeze({ w: [-0.100256, 0.035228, -0.127227, 0.189857, 0.329241, 0.296264, 0.168639, 0.031899, 0.004287, -0.222309, -0.224961, -0.118192, -0.27167], lo: [-3.167471, -2.515087, -2.2956, -2.121615, -2.388328, -4.696977, -3.082203, -2.876294, -2.67189, -0.375878, -1.417289, -0.60418], hi: [0.362208, 0.302881, 0.27468, 0.166018, 0.134148, -2.110335, -0.280084, -0.352251, -0.788151, 0.285997, -0.00062, 0.0], band: [-0.835688, 1.074701] });
+      // 한국·일본·유럽 대형주의 하락 위험 등급별 '3개월 안 −10%' 비율(2019~2026, 처음 보는 자료). share: 그 등급이 차지한 비율, lo·hi: 해마다 최저·최고(표본 100개 이하인 해는 뺌)
+      const WORLD = Object.freeze({
+        KR: Object.freeze({ n: 198, all: 53.6, high: { p: 59.0, share: 61, lo: 40, hi: 77 }, mid: { p: 46.4, share: 36, lo: 27, hi: 55 }, low: { p: 28.4, share: 3, lo: 8, hi: 54 } }),
+        JP: Object.freeze({ n: 225, all: 41.0, high: { p: 48.9, share: 28, lo: 39, hi: 60 }, mid: { p: 39.2, share: 64, lo: 25, hi: 49 }, low: { p: 28.2, share: 8, lo: 12, hi: 86 } }),
+        EU: Object.freeze({ n: 231, all: 39.6, high: { p: 48.2, share: 23, lo: 38, hi: 58 }, mid: { p: 39.6, share: 62, lo: 31, hi: 53 }, low: { p: 26.8, share: 15, lo: 19, hi: 89 } })
+      });
+      function range3m(D, S, i, si) {
+        if (i < CFG.minBars || si < 252) return null; const ln = Math.log, v = p => ln(Math.max(D.vol(i, p), .01)), mv = p => ln(S.vol(si, p)); let pk = 0, mx = 0; for (let j = i - 20; j <= i; j++) pk += ln(D.h[j] / D.l[j]) ** 2; for (let j = si - 251; j <= si; j++) mx = Math.max(mx, S.c[j]);
+        const x = [v(5), v(21), v(63), v(252), ln(Math.max(Math.sqrt(pk / 21 / (4 * Math.LN2) * 252), .01)), ln(Math.max(D.atr(i, 14) / D.c[i], 1e-4)), mv(21), mv(63), mv(252), ln(D.c[i] / D.c[i - 21]), ln(D.c[i] / D.hh[i]), ln(S.c[si] / mx)]; if (!x.every(num)) return null;
+        const s = Math.exp(x.reduce((a, q, k) => a + RANGE.w[k + 1] * clip(q, [RANGE.lo[k], RANGE.hi[k]]), RANGE.w[0])) / 2; return { sigma: s, lo: D.c[i] * Math.exp(s * RANGE.band[0]), hi: D.c[i] * Math.exp(s * RANGE.band[1]) };
+      }
+      // 해외 시세 정리(백테스트와 같은 순서): 거래 없는 봉을 빼고, 한 칸만 틀린 시가·고가·저가를 고친다. 분할 누락으로 보이는 급변이나 멈춘 시세가 많으면 null
+      function clean(bars) {
+        const b = bars.filter(x => !(x.volume === 0 && x.high === x.low)), f = (a, c) => Math.max(a / c, c / a), o = b.map((x, k) => { const c = x.close, p = k ? b[k - 1].close : c, op = f(x.open, c) > 1.6 && f(x.open, p) > 1.6 ? c : x.open; let h = num(x.high) ? x.high : Math.max(op, c), l = num(x.low) ? x.low : Math.min(op, c); if (h > 1.6 * Math.max(op, c, p)) h = Math.max(op, c); if (l < Math.min(op, c, p) / 1.6) l = Math.min(op, c); return { ...x, open: op, high: Math.max(h, op, c), low: Math.min(l, op, c) }; });
+        for (let k = Math.max(1, o.length - 260); k < o.length; k++) { const q = o[k].close / o[k - 1].close; if (q > 1.6 || q < .4) return null; } const t = o.slice(-63); return t.filter(x => x.high === x.low).length > t.length * .2 ? null : o;
+      }
+      // ── 3차(차트 기법과 지표 매도, project-docs/ADVISOR_PROTOCOL_3.md) ──
+      // 과열 매도 신호 '과열 합의'(이익·손실을 가리지 않고 판다. '이익일 때만'은 시험에서 떨어졌다): 지표 6개 중 4개 이상이 새로 과열이 된 날의 다음 시가에 판다. 식과 숫자는 교과서·차트 탭(TA)과 같고 맞춘 값이 없다. 고치면 다시 검증해야 한다
+      const HEAT = Object.freeze({ need: 4, rsi: 70, stoch: 80, cci: 100, wr: -20, mfi: 80, pb: .95 });
+      // 2019~2026 시장별 기록. win: 신호에 판 거래가 이익인 비율, rwin: 같은 기간만큼 아무 때나 팔았을 때, up·dn: 평균 이익·손실, gain: 아무 때나 판 것보다 나은 1년 수익(%p), fell: 판 뒤 한 달에 더 내려간 비율, hold: 안 팔고 1년
+      const EXIT = Object.freeze({US: {win: 75, rwin: 56, up: 5.7, dn: -9.1, days: 29, gain: 0.3, fell: 44, hold: 13.9, holdWin: 63}, KR: {win: 69, rwin: 50, up: 8.5, dn: -10.9, days: 37, gain: 0.3, fell: 53, hold: 25.8, holdWin: 55}, JP: {win: 74, rwin: 55, up: 5.9, dn: -8.5, days: 30, gain: 0.3, fell: 48, hold: 18.2, holdWin: 64}, EU: {win: 74, rwin: 55, up: 5.1, dn: -8.3, days: 29, gain: 0.3, fell: 45, hold: 10.7, holdWin: 61}});
+      // 미국 2019~2026: [파는 선만, 파는 선+과열] 각각 [1년 평균, 가장 나쁜 5%, 보유일]
+      const EXIT_MIX = Object.freeze({ hold: [13.9, -44, 252], guard: [[13.5, -14, 108], [14.0, -11, 21]], balance: [[13.8, -22, 169], [14.1, -16, 25]], long: [[13.6, -33, 231], [14.1, -19, 28]] });
+      // 차트 기법 40가지의 기록(미국 2019~2026, 신호 뒤 21거래일): [이름, 매수 뒤 오른 비율, 비슷한 종목과의 차이, 매도 뒤 내린 비율, 차이]
+      const SIGREC = Object.freeze([['골든크로스 50/200', 55, 0.2, 39, -1.5], ['20/50 교차', 57, 0.7, 45, 1.1], ['20일선', 56, -0.4, 45, 0.4], ['50일선', 57, -0.2, 45, 0.6], ['200일선', 56, 0.4, 46, 0.6], ['정배열', 55, 0.3, 42, 0.4], ['MACD 교차', 56, -0.3, 46, -0.0], ['MACD 0선', 57, 0.0, 46, 0.8], ['ADX·DI', 57, 0.8, 45, -0.1], ['슈퍼트렌드', 57, 0.1, 47, 0.5], ['파라볼릭 SAR', 56, -0.3, 45, 0.2], ['일목 구름', 56, 0.0, 45, 1.0], ['전환선/기준선', 56, -0.6, 46, 0.5], ['ROC 0선', 56, -0.4, 45, 0.5], ['RSI 30/70 진입', 58, 0.6, 47, -0.2], ['RSI 30/70 되돌림', 60, 0.5, 46, -0.8], ['RSI 50선', 56, -0.4, 45, 0.5], ['스토캐스틱', 57, -0.1, 45, -0.5], ['CCI', 56, 0.2, 44, 0.1], ['윌리엄스 %R', 56, 0.0, 44, 0.1], ['MFI', 57, -0.3, 44, -1.4], ['볼린저 %B', 56, -0.0, 44, -0.2], ['CMF', 56, -0.2, 43, 0.2], ['OBV', 56, -0.6, 45, 0.4], ['거래량 급증', 56, -0.4, 43, -0.2], ['스퀴즈 돌파', 56, 0.1, 45, 1.0], ['20일 돌파', 55, 0.4, 43, -0.2], ['55일 돌파', 54, 0.2, 41, -0.8], ['52주 신고가', 54, 0.2, 39, -1.1], ['RSI 다이버전스', 61, 0.9, 47, 1.1], ['쌍바닥/쌍봉', 56, 0.2, 45, 0.7], ['장악형', 57, 0.1, 44, -0.6], ['망치형/유성형', 56, 0.3, 45, 0.1], ['피보나치 61.8', 55, -0.4, 45, 0.6], ['눌림목', 54, -0.1, 41, 0.7], ['추세+RSI', 55, -1.1, 57, 3.6], ['추세+RSI2', 55, 0.5, 44, 1.0], ['과열 합의', 57, 0.0, 45, -0.4], ['추세 합의', 55, -0.1, 42, -0.2], ['지표표 순점수', 55, 0.7, 43, 0.3]]);
+      function heat(bars) {
+        const b = (bars || []).filter(x => x && num(x.close) && x.close > 0), n = b.length; if (n < 60 || b.slice(-60).some(x => !num(x.high) || !num(x.low))) return null;
+        const c = b.map(x => x.close), h = b.map((x, i) => num(x.high) ? x.high : c[i]), l = b.map((x, i) => num(x.low) ? x.low : c[i]), v = b.map(x => num(x.volume) ? x.volume : 0), tp = c.map((x, i) => (h[i] + l[i] + x) / 3), avg = (a, i, p) => { let q = 0; for (let j = i - p + 1; j <= i; j++) q += a[j]; return q / p; }, raw = new Array(n).fill(NaN), out = []; let g = 0, d = 0, was = false; const ev = [];
+        for (let i = 1; i < n; i++) {
+          const x = c[i] - c[i - 1]; if (i <= 14) { g += Math.max(x, 0) / 14; d += Math.max(-x, 0) / 14; } else { g = (g * 13 + Math.max(x, 0)) / 14; d = (d * 13 + Math.max(-x, 0)) / 14; }
+          if (i < 13) continue; let H = -Infinity, L = Infinity; for (let j = i - 13; j <= i; j++) { H = Math.max(H, h[j]); L = Math.min(L, l[j]); } raw[i] = H > L ? 100 * (c[i] - L) / (H - L) : raw[i - 1]; if (i < 20) continue;
+          const m = avg(tp, i, 20), mc = avg(c, i, 20); let md = 0, sd = 0, P = 0, N = 0; for (let j = i - 19; j <= i; j++) { md += Math.abs(tp[j] - m) / 20; sd += (c[j] - mc) ** 2 / 20; } for (let j = i - 13; j <= i; j++) { const f = tp[j] * v[j]; if (tp[j] > tp[j - 1]) P += f; else if (tp[j] < tp[j - 1]) N += f; } sd = Math.sqrt(sd);
+          const z = { rsi: d === 0 ? 100 : 100 - 100 / (1 + g / d), stoch: avg(raw, i, 3), cci: md > 0 ? (tp[i] - m) / (.015 * md) : 0, wr: H > L ? -100 * (H - c[i]) / (H - L) : NaN, mfi: P + N > 0 ? 100 * P / (P + N) : NaN, pb: sd > 0 ? (c[i] - mc + 2 * sd) / (4 * sd) : NaN }, on = Object.keys(z).filter(k => z[k] > HEAT[k]), hot = on.length >= HEAT.need;
+          if (hot && !was) ev.push(b[i].date); was = hot; if (i === n - 1) out.push(z, on, hot);
+        }
+        return { v: out[0], on: out[1], n: out[1].length, hot: out[2], fresh: out[2] && ev[ev.length - 1] === b[n - 1].date, last: ev[ev.length - 1] || null, days: ev };
+      }
+      window.Advisor = Object.freeze({ CFG, BT, RANGE, WORLD, HEAT, EXIT, EXIT_MIX, SIGREC, heat, range3m, clean, LENS, roll, features, upProb, riskProb, lenses, call, riskTier, sellLine, holding, weight, evaluate });
     })();
   </script>
   <script id="mod-advisor-ui">
     // ===== 검증된 조언 카드 — window.AdvisorUI =====
     // 종목 요약 탭 맨 위(#ovAdvice). 엔진(window.Advisor)에 '끝난 일봉'만 넣고, 화면에는 봉인 구간에서 실제로 그랬던 비율(Advisor.BT)을 적는다. 예상 확률 숫자는 적지 않는다.
-    // 미국 주식(EQUITY·USD)만 판단한다. S&P 500 밖이면 '검증 밖'이라고 표시한다. 시세는 직접 받는다: 공용 parseYahooChart 는 종목 종류·분할·장 마감 여부를 버린다.
+    // 미국 주식(EQUITY·USD)은 전부, 한국·일본·유럽 대형주는 하락 위험 등급만 판단한다(통과한 것만). S&P 500 밖이면 '검증 밖'이라고 표시한다. 시세는 직접 받는다: 공용 parseYahooChart 는 종목 종류·분할·장 마감 여부를 버린다.
     (function () {
       const $ = id => document.getElementById(id), num = v => typeof v === 'number' && Number.isFinite(v), esc = escapeHtml, A = window.Advisor, B = A.BT, KEY = 'pentanalyst_adv_style_v1';
       const SP500 = new Set('A AAPL ABBV ABNB ABT ACGL ACN ADBE ADI ADM ADP ADSK AEE AEP AFL AIG AIZ AJG AKAM ALB ALGN ALL ALLE AMAT AMCR AMD AME AMGN AMP AMT AMZN ANET AON AOS APA APD APH APO APP APTV ARE ARES ATO AVGO AVY AWK AXON AXP AZO BA BAC BALL BAX BBY BDX BE BEN BF-B BG BIIB BKNG BKR BLK BMY BNY BR BRK-B BRO BSX BX BXP C CAH CARR CASY CAT CB CBOE CBRE CCI CCL CDNS CDW CEG CF CFG CHD CHRW CHTR CI CIEN CINF CL CLX CMCSA CME CMG CMI CMS CNC CNP COF COHR COIN COO COP COR COST CPAY CPRT CPT CRH CRL CRM CRWD CSCO CSGP CSX CTAS CTSH CVNA CVS CVX D DAL DASH DD DDOG DE DECK DELL DG DGX DHI DHR DIS DLR DLTR DOC DOV DOW DPZ DRI DTE DUK DVA DVN DXCM EBAY ECHO ECL ED EFX EG EIX EL ELV EME EMR EOG EQIX EQT ERIE ES ESS ETN ETR EVRG EW EXC EXE EXPD EXPE EXR F FANG FAST FCX FDS FDX FDXF FE FERG FFIV FICO FIS FISV FITB FIX FLEX FOX FOXA FRT FSLR FTNT FTV GD GDDY GE GEHC GEN GEV GILD GIS GL GLW GM GNRC GOOG GOOGL GPC GPN GRMN GS GWW HAL HAS HBAN HCA HD HIG HII HLT HON HONA HOOD HPE HPQ HRL HSIC HST HSY HUBB HUM HWM IBKR IBM ICE IDXX IEX IFF ILMN INCY INTC INTU INVH IP IQV IR IRM ISRG IT ITW IVZ J JBHT JBL JCI JKHY JNJ JPM KDP KEY KEYS KHC KIM KKR KLAC KMB KMI KO KR L LDOS LEN LH LHX LII LIN LITE LLY LMT LNT LOW LRCX LULU LUV LVS LYB LYV MA MAA MAR MAS MCD MCHP MCK MCO MDLZ MDT MET META MGM MKC MLM MMM MNST MO MOS MPC MPWR MRK MRNA MRSH MRVL MS MSCI MSFT MSI MTB MTD MU NCLH NDAQ NDSN NEE NEM NFLX NI NKE NOC NOW NRG NSC NTAP NTRS NUE NVDA NVR NWS NWSA NXPI O ODFL OKE OKTA OMC ON ORCL ORLY OTIS OXY P PANW PAYX PCAR PCG PEG PEP PFE PFG PG PGR PH PHM PKG PLD PLTR PM PNC PNR PNW PODD PPG PPL PRU PSA PSX PTC PWR PYPL Q QCOM RCL RDDT REG REGN RF RJF RKT RL RMD ROK ROL ROP ROST RSG RTX RVTY SBAC SBUX SCHW SHW SJM SKYD SLB SMCI SN SNA SNDK SNPS SO SOLV SPG SPGI SRE STE STLD STT STX STZ SW SWK SWKS SYF SYK SYY T TDG TDY TEL TER TFC TGT TJX TKO TMO TMUS TPL TPR TRGP TRMB TROW TRV TSCO TSLA TSN TT TTWO TWLO TXN TXT TYL UAL UBER UDR UHS ULTA UNH UNP UPS URI USB V VEEV VICI VLO VLTO VMC VMRK VRSK VRSN VRT VRTX VST VTR VTRS VYLR VZ WAB WAT WDAY WDC WEC WELL WFC WM WMB WMT WRB WSM WST WTW WY WYNN XEL XOM XYL XYZ YUM ZBH ZBRA ZTS'.split(' '));
@@ -26008,7 +26259,7 @@ ${input}
       function parse(j) {
         const r = j && j.chart && j.chart.result && j.chart.result[0]; if (!r || !r.timestamp) return null; const m = r.meta || {}, q = (r.indicators && r.indicators.quote && r.indicators.quote[0]) || {}, off = m.gmtoffset || 0, day = t => new Date((t + off) * 1000).toISOString().slice(0, 10), reg = m.currentTradingPeriod && m.currentTradingPeriod.regular, bars = [];
         r.timestamp.forEach((t, i) => { const c = q.close && q.close[i]; if (!num(c) || !(c > 0)) return; if (reg && t >= reg.start && Date.now() / 1000 < reg.end) return;
-          const raw = [q.open, q.high, q.low].map(a => a && a[i]), has = raw.slice(1).every(num), o = num(raw[0]) && raw[0] > 0 ? raw[0] : c, l = num(raw[2]) && raw[2] > 0 ? raw[2] : c, b = { date: day(t), open: o, close: c, high: has ? Math.max(raw[1], o, c) : null, low: has ? Math.min(l, o, c) : null };
+          const raw = [q.open, q.high, q.low].map(a => a && a[i]), has = raw.slice(1).every(num), o = num(raw[0]) && raw[0] > 0 ? raw[0] : c, l = num(raw[2]) && raw[2] > 0 ? raw[2] : c, b = { date: day(t), open: o, close: c, high: has ? Math.max(raw[1], o, c) : null, low: has ? Math.min(l, o, c) : null, volume: q.volume && num(q.volume[i]) ? q.volume[i] : 0 };
           if (bars.length && bars[bars.length - 1].date === b.date) bars[bars.length - 1] = b; else bars.push(b); });
         const ev = r.events || {}; return { bars, type: m.instrumentType || '', cur: m.currency || '', live: m.regularMarketPrice, splits: Object.values(ev.splits || {}).map(x => ({ d: day(x.date), r: x.numerator / x.denominator })).filter(x => num(x.r) && x.r > 0 && x.r !== 1), divs: Object.values(ev.dividends || {}).map(x => ({ d: day(x.date), a: x.amount })) };
       }
@@ -26022,6 +26273,9 @@ ${input}
         return { avg: h.avg, date: h.firstDate, bad: x.splits.some(s => s.d > (h.firstDate || '')) };
       }
 
+      // 해외: 접미사 → [시장, 지수]. 봉인 자료로 통과한 시장만 넣는다(코스닥·암스테르담은 검증하지 않음)
+      const MKT = { KS: ['KR', '^KS11'], T: ['JP', '^N225'], DE: ['EU', '^GDAXI'], PA: ['EU', '^FCHI'], L: ['EU', '^FTSE'], SW: ['EU', '^SSMI'], MC: ['EU', '^IBEX'] }, MN = { KR: '한국', JP: '일본', EU: '유럽' };
+      const mkt = sym => { const m = /\.([A-Z]{1,3})$/.exec(sym); return m ? MKT[m[1]] || null : null; };
       const upTier = p => p >= .6 ? 'high' : p <= .4 ? 'low' : 'mid', pc = v => Math.round(v) + '%', VX = ['VIX 16 미만', 'VIX 16~25', 'VIX 25 이상'], vi = v => !num(v) ? -1 : v < 16 ? 0 : v < 25 ? 1 : 2;
       function say(r, u) {
         if (r.risk3m === 'high') return u === 'high' ? ['크게 움직일 종목이에요', '석 달 안에 10% 넘게 오르는 일도, 빠지는 일도 잦았어요. 사더라도 평소보다 적게 사는 구간이에요.'] : ['크게 빠질 위험이 큰 편이에요', '석 달 안에 10% 넘게 빠지는 일이 평균보다 잦았어요. 사더라도 적게 사고 파는 선을 먼저 정하세요.'];
@@ -26030,6 +26284,29 @@ ${input}
       }
       const row = (name, t, all, i, extra) => `<div class="adv-r"><span class="n">${name}</span><b class="pf-num">${pc(t.p)}</b><span class="bar" role="img" aria-label="${pc(t.p)}, 평균 ${pc(all)}"><i style="width:${t.p}%"></i><u style="left:${all}%"></u></span><span class="s"><span>평균 ${pc(all)}</span>${extra || ''}<span>해마다 ${t.lo}~${t.hi}%</span>${i >= 0 && num(t.v[i]) ? `<span>${VX[i]}일 때 ${pc(t.v[i])}</span>` : ''}</span></div>`;
 
+      const HN = { rsi: ['RSI', 0], stoch: ['스토캐스틱', 0], cci: ['CCI', 0], wr: ['윌리엄스 %R', 0], mfi: ['MFI', 0], pb: ['볼린저 %B', 2] }, sg = (v, d = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`;
+      // 과열 매도 신호: 지표 6개 중 4개 과열. 파는 선(손절)과 따로 보여 준다
+      function heatHtml(h, k, pos, us) {
+        if (!h) return ''; const E = A.EXIT[k], N = A.HEAT.need, mine = pos && pos.date && !pos.bad ? h.days.find(d => d >= pos.date) : null, t = h.fresh ? ['과열 신호가 켜졌어요', '시험한 방법대로라면 다음 거래일 시작에 파는 자리예요.'] : h.hot ? ['과열이 이어지고 있어요', `${h.last}에 켜졌어요.`] : ['아직 과열이 아니에요', `${N}개부터 신호예요.${h.last ? ` 마지막 신호는 ${h.last}이에요.` : ''}`];
+        const X = A.EXIT_MIX, tr = (n, r) => `<tr><th scope="row">${n}</th><td>${sg(r[0])}%</td><td>${sg(r[1], 0)}%</td><td>${r[2]}일</td></tr>`;
+        return `<div class="adv-h"><h3>과열 매도 신호</h3><span class="pf-sub">과열 지표 6개 중 ${h.n}개</span></div><p class="adv-st" data-s="${h.fresh ? 'sell' : 'hold'}"><b>${t[0]}</b> <span>${t[1]}</span>${pos && pos.date && !pos.bad ? ` <span>${mine ? `산 뒤 처음 켜진 날은 ${mine}이에요.` : '산 뒤로는 아직 켜지지 않았어요.'}</span>` : ''}</p>
+          <ul class="adv-c">${Object.keys(HN).map(q => `<li${h.on.includes(q) ? ' data-on' : ''}><span>${HN[q][0]}</span> <b class="pf-num">${num(h.v[q]) ? h.v[q].toFixed(HN[q][1]) : '—'}</b> <small>${h.on.includes(q) ? '과열' : `기준 ${A.HEAT[q]}`}</small></li>`).join('')}</ul>
+          <p class="pf-note" style="margin-top:0">산 값보다 싸더라도 신호에 판다는 규칙으로 시험했어요. 아무 때나 판 것보다 1년 수익이 평균 ${E.gain}%p 나은 정도라 효과는 작아요. 이익일 때만 파는 방법은 시험을 통과하지 못했어요.</p>
+          <details class="adv-d"><summary>이 신호를 얼마나 믿어도 되나요?</summary><ul class="adv-n"><li><b>맞은 것</b> 미국·한국·일본·유럽과 1980~1999년 미국에서 모두 아무 때나 판 것보다 조금 나았어요. 매도 규칙 134가지 중 여러 시장에서 확인된 것은 과열 지표로 파는 방법뿐이에요.</li><li><b>확실하지 않은 것</b> 네 시장을 합쳐야 차이가 확인돼요. 미국 2019~2026년만 보면 우연과 구별되지 않아요. 이득의 절반 넘게가 2020년과 2022년에 산 경우에서 나왔고, 2024~2025년에는 거의 없었어요.</li><li><b>승률에 속지 마세요</b> 이 신호에 판 거래는 ${E.win}%가 이익이었어요. 하지만 오른 직후에 파니까 당연히 높게 나와요. 무작위로 만든 가격에서도 71%였어요. 이익은 평균 ${sg(E.up)}%, 손실은 평균 ${sg(E.dn)}%로 손실이 더 컸어요.</li><li><b>틀릴 때</b> 꼭대기를 맞히지는 못해요. 판 뒤 한 달이 지났을 때 더 내려가 있던 경우는 ${E.fell}%였어요.</li><li><b>오래 들 종목이라면</b> 팔지 않고 1년 들고 있었을 때는 평균 ${sg(E.hold)}%였어요. 신호까지 걸린 기간은 평균 ${E.days}거래일이라, 판 돈을 다시 투자하지 않으면 들고 있는 편이 나았어요.</li>${us ? '<li><b>손절</b> 지표로 손절하는 방법도 신호마다 시험했지만, 단순한 비율 손절보다 큰 손실을 뚜렷이 더 줄인 것은 없었어요. 그래서 손절은 파는 선을 그대로 써요.</li>' : ''}</ul>
+          ${us ? `<div class="adv-t"><table><thead><tr><th scope="col">방법</th><th scope="col">1년 평균</th><th scope="col">가장 나쁜 5%</th><th scope="col">보유</th></tr></thead><tbody>${tr('팔지 않고 1년', X.hold)}${tr(`파는 선만 (${STYLE[style][0]})`, X[style][0])}${tr(`파는 선 + 과열 매도 (${STYLE[style][0]})`, X[style][1])}</tbody></table></div><p>판 돈은 S&amp;P 500 종목들에 고르게 넣은 값이에요. 가장 나쁜 5%가 줄어든 것은 대부분 그 종목을 짧게 들고 있었기 때문이에요. 위험을 줄이는 효과만 보면 처음부터 적게 사는 쪽이 나았어요.</p>` : ''}</details>`;
+      }
+      const recHtml = () => `<details class="adv-d"><summary>차트 기법 40가지는 맞았나요?</summary><p>신호가 켜진 뒤 한 달을 같은 날 비슷하게 출렁이는 종목과 견주었어요(미국 2019~2026년). 작은 숫자가 그 차이예요. 대부분 1%p 안팎이고, 다른 시장까지 통과한 매수·매도 신호는 하나도 없었어요. 매도 신호가 떠도 대부분 절반 넘게 올랐어요.</p><div class="adv-t"><table><thead><tr><th scope="col">기법</th><th scope="col">매수 → 오름</th><th scope="col">매도 → 내림</th></tr></thead><tbody>${A.SIGREC.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}%<small>${sg(r[2])}</small></td><td>${r[3]}%<small>${sg(r[4])}</small></td></tr>`).join('')}</tbody></table></div><p>'추세+RSI' 매도(200일선 아래에서 RSI 70 초과)는 다섯 자료에서 모두 맞는 쪽이었지만, 처음 고를 때 기준을 넘지 못해 아직 신호로 쓰지 않아요.</p></details>`;
+      function rangeHtml(r) {
+        const g = r.range; if (!g) return ''; const d = v => `${v >= r.price ? '+' : '−'}${Math.abs((v / r.price - 1) * 100).toFixed(0)}%`;
+        return `<div class="adv-h"><h3>3개월 뒤 가격 범위</h3><span class="pf-sub">3번 중 2번은 이 안이었어요</span></div><div class="pf-tiles"><div class="pf-tile"><span class="pf-sub">아래</span><b class="pf-num">${fmtPx(g.lo)}</b><span class="pf-sub">지금보다 ${d(g.lo)}</span></div><div class="pf-tile"><span class="pf-sub">위</span><b class="pf-num">${fmtPx(g.hi)}</b><span class="pf-sub">지금보다 ${d(g.hi)}</span></div></div><p class="pf-note" style="margin-top:0">차트만으로 계산했어요. 실제로 범위 안에 든 비율은 1980~1999년 66%(해마다 55~79%), 2019~2026년 67%였어요. 나머지는 위나 아래로 벗어났고, 어느 쪽일지는 알 수 없어요.</p>`;
+      }
+      function worldHtml(L) {
+        const r = L.r, k = L.m[0], W = A.WORLD[k], t = W[r.risk3m], T = { high: ['크게 빠질 위험이 큰 편이에요', '석 달 안에 10% 넘게 빠지는 일이 평균보다 잦았어요. 사더라도 평소보다 적게 사는 구간이에요.'], mid: ['위험은 보통이에요', '크게 빠질 위험이 평균에 가까워요.'], low: ['차분한 종목이에요', '크게 빠지는 일이 평균보다 적었어요. 오를지는 알려 주지 못해요.'] }[r.risk3m];
+        return shell(`${MN[k]} 대형주 ${W.n}종목 검증 · 2019~2026년`, `<p class="ov-say"><b>${T[0]}</b><span>${T[1]}</span></p><p class="pf-sub">이런 종목이 과거에 실제로 그랬던 비율 <span>(세로선은 전체 평균)</span></p>
+          ${row('3개월 안에 10% 넘게 빠짐', { ...t, v: [] }, W.all, -1, `<span>${MN[k]} 종목의 ${t.share}%가 이 등급</span>`)}
+          ${heatHtml(L.heat, k, L.pos, false)}${recHtml()}<details class="adv-d"><summary>언제 맞고 언제 틀렸나요?</summary><ul class="adv-n"><li><b>잘 맞는 것</b> 어느 종목이 더 크게 빠질지. 미국 자료로 만든 규칙을 ${MN[k]} 종목에 처음 써 봤는데도 등급 순서가 맞았어요.</li><li><b>틀릴 때</b> 시장이 한꺼번에 무너질 때. '차분한 종목'도 가장 나빴던 해에는 ${W.low.hi}%가 10% 넘게 빠졌어요.</li><li><b>못 맞히는 것</b> 오를지 내릴지. 차트 지표만으로 1년 뒤 방향을 맞히는 방법도 시험했지만 어느 시장에서도 통과하지 못했어요.</li></ul></details>
+          <p class="pf-note"><span>${r.asOf} 종가까지로 계산했어요.</span> <span>지금 남아 있는 대형주로만 검증해서 실제 위험은 더 클 수 있어요. 중소형주에는 맞지 않을 수 있어요.</span> <span>파는 선과 비중은 미국 종목으로만 확인해서 보여 드리지 않아요.</span> <span>과거 비율이지 약속이 아니에요. 투자 결정은 직접 하세요.</span></p>`);
+      }
       function planHtml(r, x, pos) {
         const S = A.CFG.styles[style], seg = `<span class="pf-seg" role="group" aria-label="파는 방식">${Object.keys(STYLE).map(k => `<button type="button" data-adv-style="${k}" aria-pressed="${k === style}">${STYLE[k][0]}</button>`).join('')}</span>`, tile = (t, v, s) => `<div class="pf-tile"><span class="pf-sub">${t}</span><b class="pf-num">${v}</b><span class="pf-sub">${s}</span></div>`, D = A.roll(x.bars), atr = D.atr(D.n - 1, 14), h = pos && !pos.bad ? A.holding(x.bars, pos.avg, pos.date, style) : null; let head = '', tiles = '', note = pos && pos.many && h && !h.cut ? `나눠 산 종목이라 마지막으로 산 ${pos.date}부터 점검했어요. ` : '';
         if (h && !h.cut) {
@@ -26044,7 +26321,7 @@ ${input}
         const E = B.exit, tr = (k, n) => `<tr${k === style ? ' aria-current="true"' : ''}><th scope="row">${n}</th><td>${E[k][0].toFixed(0)}%</td><td>${E[k][1].toFixed(0)}%</td><td>${E[k][2]}일</td></tr>`;
         return `<div class="adv-h"><h3>${pos ? '언제 팔까' : '산다면'}</h3>${seg}</div>${head}<div class="pf-tiles">${tiles}</div>
           <p class="pf-note" style="margin-top:0"><span>${note}</span><span>비중 한도는 손절선에서 팔려도 전체 투자금의 약 1%만 잃는 크기예요. 선을 건너뛰어 떨어지면 1.5배쯤 잃을 수 있어요.</span></p>
-          <details class="adv-d"><summary>익절 가격은 왜 없나요?</summary><p>+20%나 +50%에 파는 규칙도 시험했지만 평균 수익이 늘지 않았어요. 그래서 목표가 대신, 오르면 따라 올라가는 선을 써요. 파는 선도 평균 수익을 늘려 주지는 않아요. 하는 일은 아주 나쁜 결과를 줄이는 것이고, 그 효과는 처음부터 적게 사는 것과 비슷했어요.</p>
+          <details class="adv-d"><summary>익절 가격은 왜 없나요?</summary><p>+20%나 +50%, 직전 고점, 피보나치 선에 파는 규칙도 시험했지만 평균 수익이 늘지 않았어요. 그래서 목표가 대신, 오르면 따라 올라가는 선과 아래의 과열 매도 신호를 써요. 파는 선도 평균 수익을 늘려 주지는 않아요. 하는 일은 아주 나쁜 결과를 줄이는 것이고, 그 효과는 처음부터 적게 사는 것과 비슷했어요.</p>
           <div class="adv-t"><table><thead><tr><th scope="col">파는 방식</th><th scope="col">1년 평균</th><th scope="col">가장 나쁜 5%</th><th scope="col">보유</th></tr></thead><tbody>${tr('guard', '지키기')}${tr('balance', '균형')}${tr('long', '길게')}${tr('hold', '팔지 않음')}${tr('less', '60%만 사고 나머지는 SPY')}</tbody></table></div><p>1년 평균은 판 돈을 S&amp;P 500 종목들에 고르게 다시 넣은 값, 가장 나쁜 5%는 SPY에 넣은 값이에요. 보유종목 화면의 매도 점검은 이보다 촘촘한 선을 써요. 더 자주 팔게 되지만 평균 수익은 비슷했어요.</p></details>`;
       }
       function lensHtml(r) {
@@ -26055,7 +26332,7 @@ ${input}
         const t = (n, o, k) => `<tr><th scope="row">${n}</th>${[0, 1, 2].map(j => `<td${j === i ? ' aria-current="true"' : ''}>${num(o[k].v[j]) ? pc(o[k].v[j]) : '—'}<small>/ ${pc(o.v[j])}</small></td>`).join('')}</tr>`;
         return `<details class="adv-d"><summary>언제 맞고 언제 틀렸나요?</summary><p>2000~2018년 자료로 만들고, 손대지 않은 2019~2026년 자료로 한 번만 시험했어요. 앞 숫자는 그 등급의 종목, 뒤 숫자는 전체 종목이에요.</p>
           <div class="adv-t"><table><thead><tr><th scope="col">실제로 그랬던 비율</th>${VX.map(v => `<th scope="col">${v}</th>`).join('')}</tr></thead><tbody>${t('하락 위험 높음 → 10% 빠짐', B.dn, 'high')}${t('하락 위험 낮음 → 10% 빠짐', B.dn, 'low')}${t('상승 폭 큼 → 10% 오름', B.up, 'high')}${t('상승 폭 작음 → 10% 오름', B.up, 'low')}${t('차분한 종목 → 1년 뒤 오름', B.y1, 'calm')}${t('출렁이는 종목 → 1년 뒤 오름', B.y1, 'wild')}</tbody></table></div>
-          <ul class="adv-n"><li><b>잘 맞는 것</b> 석 달 안에 크게 움직일지. 10% 넘게 오를지 확신한 경우의 69%가 맞았어요. 같은 종목에 무조건 '오른다'고 했다면 55%였어요. 다만 어느 방향으로 끝날지는 알려 주지 못해요.</li><li><b>약한 것</b> 하락 위험. 시장이 이미 불안할 때(VIX 25 이상)는 종목 사이 차이가 거의 없었어요. 2020년처럼 갑자기 무너지면 '낮음'도 10% 넘게 빠졌어요.</li><li><b>못 맞히는 것</b> 시장을 이길 종목. 같은 기간 1년 뒤 오른 비율은 SPY가 84%로 어느 등급보다 높았어요.</li></ul></details>`;
+          <ul class="adv-n"><li><b>잘 맞는 것</b> 어느 종목이 더 크게 움직일지. 석 달 안에 10% 넘게 오를지 확신한 경우는 2019~2026년에 69%, 1980~1999년에 63%가 맞았어요(한쪽으로만 답했다면 55%, 56%). 10% 넘게 빠질지는 63%, 69%였지만 한쪽으로만 답한 것(61%, 66%)과 큰 차이가 없었어요. 어느 방향으로 끝날지는 알려 주지 못해요.</li><li><b>약한 것</b> 하락 위험. 시장이 이미 불안할 때(VIX 25 이상)는 종목 사이 차이가 거의 없었어요. 2020년처럼 갑자기 무너지면 '낮음'도 10% 넘게 빠졌어요.</li><li><b>못 맞히는 것</b> 시장을 이길 종목. 같은 기간 1년 뒤 오른 비율은 SPY가 84%로 어느 등급보다 높았어요.</li><li><b>차트 지표만 쓰면</b> 이동평균·RSI·MACD·거래량 등 42가지로 방향을 맞히는 방법 36개를 따로 시험했어요. 1개월·3개월은 효과가 없었고, 가장 나았던 1년 방법도 한국·일본·유럽·1980~90년대 미국 어디에서도 통과하지 못해 쓰지 않아요.</li></ul></details>`;
       }
 
       const css = document.createElement('style'); css.textContent = `
@@ -26064,37 +26341,166 @@ ${input}
         .adv-h { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin: 1rem 0 .625rem; padding-top: 1rem; border-top: 1px solid var(--ui-line); } .adv-h h3 { font-size: .9375rem; font-weight: 700; } .adv .ov-say { margin-bottom: .75rem; } .adv-st { margin-bottom: .625rem; line-height: 1.6; } .adv-st[data-s="sell"] b { color: var(--pf-down); }
         .adv-d { border-top: 1px solid var(--ui-line); margin-top: .75rem; padding-top: .25rem; } .adv-d + .adv-d { margin-top: 0; } .adv-d summary { cursor: pointer; min-height: 2.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-weight: 600; } .adv-d summary::after { content: '+'; margin-left: auto; color: var(--ui-sub); } .adv-d[open] summary::after { content: '−'; } .adv-d p { font-size: .8125rem; line-height: 1.65; color: var(--ui-sub); margin-bottom: .5rem; }
         .adv-t { overflow-x: auto; margin-bottom: .5rem; } .adv-t table { width: 100%; font-size: .8125rem; font-variant-numeric: tabular-nums; } .adv-t th, .adv-t td { padding: .5rem .5rem .5rem 0; text-align: right; border-top: 1px solid var(--ui-line); } .adv-t th:first-child { text-align: left; font-weight: 500; } .adv-t thead th { border-top: 0; color: var(--ui-sub); font-weight: 500; white-space: nowrap; } .adv-t td small { color: var(--ui-sub); margin-left: .25rem; } .adv-t td[aria-current], .adv-t tr[aria-current] > * { font-weight: 700; color: var(--ui-text); }
+        .adv-c { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .375rem; margin-bottom: .75rem; } .adv-c li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 .375rem; padding: .5rem .625rem; border-radius: .625rem; border: 1px solid var(--ui-line); font-size: .8125rem; } .adv-c small { grid-column: 1 / -1; color: var(--ui-sub); font-size: .75rem; } .adv-c li[data-on] { border-color: var(--pf-down); } .adv-c li[data-on] small { color: var(--pf-down); font-weight: 600; }
         .adv-l li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding: .5rem 0; border-top: 1px solid var(--ui-line); } .adv-l small { color: var(--ui-sub); font-size: .75rem; } .adv-l .r { grid-column: 1 / -1; } .adv-l .w { font-weight: 600; color: var(--ui-sub); } .adv-l .w.up { color: var(--pf-up); } .adv-l .w.dn { color: var(--pf-down); } .adv-n li { font-size: .8125rem; line-height: 1.65; padding: .375rem 0; color: var(--ui-sub); } .adv-n b { color: var(--ui-text); margin-right: .375rem; }
         @media (max-width: 639px) { .adv-r { grid-template-columns: minmax(0, 1fr) auto; } .adv-r .bar, .adv-r .s { grid-column: 1 / -1; } } @media (pointer: coarse) { .adv .pf-seg button { min-height: 2.75rem; } }`; document.head.appendChild(css);
       const shell = (sub, body) => `<section class="pf-card adv"><div class="pf-h"><h2>검증된 조언</h2><span class="pf-sub">${sub}</span></div>${body}</section>`, plain = t => shell('', `<p class="pf-note" style="margin:0">${t}</p>`);
       const WHY = { short: '상장한 지 1년이 안 됐거나 시세가 모자라서 판단하지 않아요.', range: '고가·저가가 빠진 시세라 위험을 계산할 수 없어요.', spy: '비교할 시장(SPY) 시세를 받지 못했어요.', flat: '가격 움직임이 거의 없어 판단하지 않아요.' };
       let last = null, turn = 0;
       function draw(keep) {
-        const el = $('ovAdvice'), L = last; if (!el || !L) return; if (L.msg) { el.innerHTML = plain(L.msg); return; } const open = keep ? [...el.querySelectorAll('details')].map(d => d.open) : [], r = L.r, i = vi(L.vix), u = upTier(r.risk.up10_63), s = say(r, u); r.w = A.weight(r.f, style);
+        const el = $('ovAdvice'), L = last; if (!el || !L) return; if (L.msg) { el.innerHTML = plain(L.msg); return; } if (L.m) { el.innerHTML = worldHtml(L); return; } const open = keep ? [...el.querySelectorAll('details')].map(d => d.open) : [], r = L.r, i = vi(L.vix), u = upTier(r.risk.up10_63), s = say(r, u); r.w = A.weight(r.f, style);
         const cash = L.x.divs.find(d => d.d > L.x.bars[Math.max(0, L.x.bars.length - 64)].date && d.a > r.price * .1);
         el.innerHTML = shell(L.in ? 'S&amp;P 500 종목 검증 · 2019~2026년' : '<b style="color:var(--ui-warn)">S&amp;P 500 밖 · 참고만</b>', `<p class="ov-say"><b>${s[0]}</b><span>${s[1]}</span></p>
           ${L.in ? '' : '<p class="pf-note" style="margin:0 0 .5rem">아래 비율은 S&amp;P 500 대형주에서 잰 값이에요. 이 종목에는 맞지 않을 수 있어요.</p>'}${cash ? '<p class="pf-note" style="margin:0 0 .5rem">최근 석 달 사이 큰 배당이나 분사가 있어서 위험이 실제보다 높게 보일 수 있어요.</p>' : ''}
           <p class="pf-sub">이런 종목이 과거에 실제로 그랬던 비율 <span>(세로선은 전체 평균)</span></p>
           ${row('3개월 안에 10% 넘게 빠짐', B.dn[r.risk3m], B.dn.all, i)}${row('3개월 안에 10% 넘게 오름', B.up[u], B.up.all, i)}${row('1년 뒤 산 값보다 오름', B.y1[r.call], B.y1.all, i, `<span>SPY는 ${pc(B.y1.spy)}</span>`)}
           ${r.call === 'calm' ? '<p class="pf-note" style="margin-top:0">1년 뒤 비율의 차이는 통계로 확정되지 않았어요.</p>' : r.call === 'wild' ? '<p class="pf-note" style="margin-top:0">출렁이는 종목은 오른 비율이 낮은 대신, 오를 때 크게 올라 평균 수익은 낮지 않았어요.</p>' : ''}
-          ${planHtml(r, L.x, L.pos)}${lensHtml(r)}${proofHtml(r, i)}
+          ${rangeHtml(r)}${planHtml(r, L.x, L.pos)}${heatHtml(L.heat, 'US', L.pos, true)}${recHtml()}${lensHtml(r)}${proofHtml(r, i)}
           <p class="pf-note"><span>${r.asOf} 종가까지로 계산했어요.</span> <span>상장폐지된 일부 회사는 자료를 구하지 못해 실제 위험은 조금 더 클 수 있어요.</span> <span>과거 비율이지 약속이 아니에요. 투자 결정은 직접 하세요.</span></p>`);
         el.querySelectorAll('details').forEach((d, n) => { if (open[n]) d.open = true; });
       }
       async function stock() {
         const el = $('ovAdvice'), d = currentAnalysisData; if (!el || !d) return; const sym = String(d.ticker || '').toUpperCase(), me = ++turn; if (last && last.sym === sym && Date.now() - last.t < TTL) { if (last.x) last.pos = position(sym, last.x); draw(); return; }
-        if (/^\^|=|-USD$/.test(sym) || /\.[A-Z]{1,3}$/.test(sym)) { last = { sym, t: Date.now(), msg: '미국 주식으로만 검증했어요. 지수·환율·해외 종목에는 조언하지 않아요.' }; draw(); return; }
+        const M = mkt(sym), NO = '미국 주식과 한국(코스피)·일본·유럽 대형주로만 검증했어요. ETF·지수·환율·그 밖의 시장에는 조언하지 않아요.';
+        if (/^\^|=|-USD$/.test(sym) || (!M && /\.[A-Z]{1,3}$/.test(sym))) { last = { sym, t: Date.now(), msg: NO }; draw(); return; }
+        if (M) {
+          el.innerHTML = plain('과거 자료와 견주어 보는 중이에요.'); const [x, s] = await Promise.all([load(sym, '2y'), load(M[1], '2y')]); if (me !== turn) return; const b = x && A.clean(x.bars), r = b && s ? A.evaluate(b, s.bars, {}) : null;
+          last = !x || !s ? { sym, t: Date.now() - TTL + 20000, msg: '시세를 받지 못했어요. 잠시 뒤 다시 열어 주세요.' } : x.type !== 'EQUITY' ? { sym, t: Date.now(), msg: NO } : !b ? { sym, t: Date.now(), msg: '최근 1년 안에 분할이 덜 반영됐거나 거래가 멈춘 시세가 있어 판단하지 않아요.' } : r.ok ? { sym, t: Date.now(), r, m: M, heat: A.heat(b), x, pos: position(sym, x) } : { sym, t: Date.now(), msg: r.reason === 'spy' ? '비교할 시장 지수 시세를 받지 못했어요.' : WHY[r.reason] || WHY.short }; draw(); return;
+        }
         el.innerHTML = plain('과거 자료와 견주어 보는 중이에요.'); const h = held(sym), age = h && h.firstDate ? (Date.now() - Date.parse(h.firstDate)) / 31557600000 : 0, range = age > 4.8 ? '10y' : age > 1.8 ? '5y' : '2y';
         const [x, s, v] = await Promise.all([load(sym, range), load('SPY', '2y'), load('^VIX', '2y')]); if (me !== turn) return;
         const f = (analysisInputs && analysisInputs.upperTicker === sym && analysisInputs.fundamentals) || {}, same = !f.financialCurrency || !f.currency || f.financialCurrency === f.currency, vix = v ? v.bars[v.bars.length - 1].close : null;
         if (!x || !s) last = { sym, t: Date.now() - TTL + 20000, msg: '시세를 받지 못했어요. 잠시 뒤 다시 열어 주세요.' };
         else if (!x.type || !x.cur) last = { sym, t: Date.now() - TTL + 20000, msg: '종목 종류를 확인하지 못해 판단하지 않아요. 잠시 뒤 다시 열어 주세요.' };
-        else if (x.type !== 'EQUITY' || x.cur !== 'USD') last = { sym, t: Date.now(), msg: '미국 주식으로만 검증했어요. ETF·지수·환율·해외 종목에는 조언하지 않아요.' };
-        else { const r = A.evaluate(x.bars, s.bars, { vix, style, fund: { pe: same ? f.pe : null, pb: same ? f.pBook : null, roePct: f.roe, dePct: f.debtToEquity, roaPct: f.roa } }); last = r.ok ? { sym, t: Date.now(), r, x, vix, in: SP500.has(sym), pos: position(sym, x) } : { sym, t: Date.now(), msg: WHY[r.reason] || WHY.short }; }
+        else if (x.type !== 'EQUITY' || x.cur !== 'USD') last = { sym, t: Date.now(), msg: NO };
+        else { const r = A.evaluate(x.bars, s.bars, { vix, style, fund: { pe: same ? f.pe : null, pb: same ? f.pBook : null, roePct: f.roe, dePct: f.debtToEquity, roaPct: f.roa } }); last = r.ok ? { sym, t: Date.now(), r, x, vix, in: SP500.has(sym), pos: position(sym, x), heat: A.heat(x.bars) } : { sym, t: Date.now(), msg: WHY[r.reason] || WHY.short }; }
         draw();
       }
       document.addEventListener('click', e => { const b = e.target.closest('[data-adv-style]'); if (!b) return; style = b.dataset.advStyle; try { localStorage.setItem(KEY, style); } catch (err) { /* 저장 못 해도 화면은 바뀐다 */ } draw(true); const n = document.querySelector(`[data-adv-style="${style}"]`); if (n) n.focus({ preventScroll: true }); });
       window.AdvisorUI = { stock, parse };
+    })();
+  </script>
+
+  <script id="mod-lines-ui">
+    // ===== 자동 작도 화면 — window.LinesUI =====
+    // 엔진(window.AutoLines)에 '끝난 봉'만 넣어 차트에 추세선·모양·진입/손절/목표를 그리고, 차트 아래 카드(#chLines)에 풀어 적는다. 사용자가 그린 그림(CH.drawings)은 건드리지 않는다.
+    // 성적(REC)은 일봉에만 붙인다. 계획은 '조건이 맞으면'으로만 적고 매수 판정이나 점수에는 넣지 않는다(project-docs/ADVISOR_PROTOCOL_4.md).
+    (function () {
+      const E = window.AutoLines, KEY = 'pentanalyst_ch_lines', esc = escapeHtml, num = Number.isFinite, REC = {tlBreak:[[4867,34.0,34.4,0.12,0.14,0],[7310,45.3,44.6]],tlBounce:[[4524,36.2,36.5,0.07,0.1,0],[3543,40.7,40.9]],lvBreak:[[6684,28.3,29.0,0.1,0.11,0],[6792,45.0,44.8]],lvBounce:[[4467,36.8,37.1,0.07,0.09,0],[4910,43.5,43.2]],flag:[[3303,21.2,21.8,0.03,0.05,0],[2722,41.7,42.9]],double:[[745,47.2,47.2,0.03,0.04,0],[1561,46.8,45.0]],hs:[[382,29.1,27.7,0.07,0.1,1],[650,40.2,43.9]],cup:[[134,20.9,19.2,-0.13,-0.1,1]],box:[[160,46.2,43.8,0.08,0.02,1],[185,36.2,42.0]],ascTri:[[215,35.3,28.7,0.22,0.08,1],[337,43.0,44.3]],descTri:[[299,34.1,31.0,0.13,0.11,1],[228,43.0,43.7]],symTri:[[177,31.1,27.2,0.18,0.1,1],[179,46.9,43.7]],riseWedge:[[304,35.5,29.2,0.07,0.03,1],[981,47.3,46.9]],fallWedge:[[558,30.1,29.0,0.06,0.09,1],[215,46.5,39.2]],upCh:[[311,45.0,46.0,0.0,0.02,0],[1185,44.3,44.8]],downCh:[[579,44.2,42.1,0.06,0.07,1],[296,38.9,38.7]],line:[30108,49.1,49.4]};
+      const NM = { box: '박스권', ascTri: '상승 삼각형', descTri: '하락 삼각형', symTri: '대칭 삼각형', riseWedge: '상승 쐐기', fallWedge: '하락 쐐기', upCh: '상승 채널', downCh: '하락 채널', double: ['쌍바닥', '쌍봉'], hs: ['역헤드앤숄더', '헤드앤숄더'], flag: ['상승 깃발', '하락 깃발'], cup: '컵앤핸들', tlBounce: ['추세선 지지', '추세선 저항'], tlBreak: ['하락 추세선 돌파', '상승 추세선 이탈'], lvBounce: ['수평 지지', '수평 저항'], lvBreak: ['저항 돌파', '지지 이탈'] };
+      const SAY = { box: '거의 평평한 두 선 사이를 오가고 있어요.', ascTri: '위 선은 평평한데 저점이 높아지고 있어요.', descTri: '아래 선은 평평한데 고점이 낮아지고 있어요.', symTri: '고점은 낮아지고 저점은 높아져서 폭이 좁아지고 있어요.', riseWedge: '두 선이 함께 오르면서 폭이 좁아지고 있어요.', fallWedge: '두 선이 함께 내리면서 폭이 좁아지고 있어요.', upCh: '나란히 오르는 두 선 사이를 오가고 있어요.', downCh: '나란히 내리는 두 선 사이를 오가고 있어요.',
+        double: ['비슷한 가격에서 두 번 바닥을 만들었어요.', '비슷한 가격에서 두 번 꼭대기를 만들었어요.'], hs: ['저점 세 개 중 가운데가 가장 낮아요.', '고점 세 개 중 가운데가 가장 높아요.'], flag: ['빠르게 오른 뒤 좁게 쉬고 있어요.', '빠르게 내린 뒤 좁게 쉬고 있어요.'], cup: '둥글게 내려갔다 올라온 뒤 살짝 쉬고 있어요.', tlBounce: ['오르는 추세선 가까이 있어요.', '내리는 추세선 가까이 있어요.'], tlBreak: ['내리는 추세선이 위를 막고 있어요.', '오르는 추세선이 아래를 받치고 있어요.'], lvBounce: ['여러 번 멈췄던 가격이 아래에 있어요.', '여러 번 막혔던 가격이 위에 있어요.'], lvBreak: ['여러 번 막혔던 가격이 위에 있어요.', '여러 번 멈췄던 가격이 아래에 있어요.'] };
+      const two = (o, k, d) => Array.isArray(o[k]) ? o[k][d > 0 ? 0 : 1] : o[k], PAIR = new Set(['box', 'ascTri', 'descTri', 'symTri', 'riseWedge', 'fallWedge', 'upCh', 'downCh']), LINE = /^(tl|lv)/;
+      let main = true; try { main = localStorage.getItem(KEY) !== '0'; } catch (e) { /* 저장소를 못 쓰면 켠 채로 */ }
+      const on = C => C === CH_ALL[0] ? main : !!C.linesOn;   // 나눠 보는 작은 차트는 꺼진 채로 시작한다
+      const memo = new WeakMap(), pick = {};
+
+      // 끝난 봉까지만 센다 → { n: 앞에서부터 끝난 봉 수, open: 진행 중인 봉이 있는지 }. Yahoo는 주·월·분봉 뒤에 마지막 체결 시각의 행을 하나 더 붙이므로, 같은 주·달·시간 칸의 뒤쪽 행은 묶어서 본다
+      // '월봉'을 달라고 해도 Yahoo는 오래된 종목에 3개월봉, 새 종목에 주봉을 주기도 해서 받은 간격(history.gran)으로 가린다
+      const GR = { '1d': 'D', '1wk': 'W', '1mo': 'M', '3mo': 'Q' }, gran = C => CH_IV[C.interval].intraday ? C.interval : GR[C.hist.gran] || C.interval;
+      function done(C) {
+        const h = C.hist, n = h.length, z = h[n - 1], iv = CH_IV[C.interval], now = (h.gotAt || Date.now()) / 1000, o = h.session, off = h.off || 0; if (!z) return { n: 0, open: false };
+        const G = gran(C), day = t => Math.floor((t + off + 3600) / 86400), fold = k => { let i = n - 1; while (i > 0 && k(h[i - 1].t) === k(z.t)) i--; return i; };   // +1시간: 서머타임이 바뀌어도 자정 봉이 전날로 넘어가지 않게
+        const out = (i, open) => ({ n: open ? i : i + 1, open });
+        if (iv.intraday) { const w = iv.min * 60, y = h[n - 2]; const i = y && (z.t - y.t < w || (!z.volume && z.high === z.low)) ? n - 2 : n - 1; return out(i, now < h[i].t + w); }
+        if (G === 'W') { const wk = t => Math.floor((day(t) + 3) / 7), i = fold(wk), d = (day(now) + 3) % 7, all = !o || o.end - o.start > 72000; return out(i, wk(now) <= wk(z.t) && !(!all && (d > 4 || (d === 4 && now >= o.end && day(o.end) === day(now))))); }
+        if (G === 'M' || G === 'Q') { const mo = t => { const d = new Date(day(t) * 864e5); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, w = G === 'Q' ? 3 : 1; let i = n - 1; while (i > 0 && mo(z.t) - mo(h[i - 1].t) < w) i--; return out(i, mo(now) < mo(h[i].t) + w); }
+        // 일봉: 장이 끝났어도 받은 가격이 끝나기 전 값이면(지연 시세·저장본) 아직 끝나지 않은 봉으로 본다. 장 시간을 모르면 오늘 봉은 뺀다
+        const at = o && num(o.at) ? o.at : now; return out(n - 1, o ? z.t >= o.start && (now < o.end || at < o.end - 900 || (at < o.end && now < o.end + 1800)) : day(z.t) >= day(now));
+      }
+      function groups(r) {   // 같은 모양의 위·아래 계획을 하나로 묶고, 볼 만한 차례로 세운다
+        const c = r.bars[r.s.i].close, a = r.s.a, out = [], i = r.s.i;
+        r.recent.forEach(e => { if (i - e.j <= 7) out.push({ id: `f${E.key(e)}${e.j}`, kind: e.kind, dir: e.dir, fired: e, pair: e.pair, w: (['new', 'live'].includes(e.now.st) ? 100 : 20) - (i - e.j) * 4 + (LINE.test(e.kind) ? 0 : 15) + (e.dir > 0 ? 3 : 0) }); });
+        const by = {}; r.wait.forEach(u => { const d = Math.abs(u.trig - c) / a; if (d > 4 || (u.mode === 'break' && u.dir * (u.trig - c) < 0)) return; const k = PAIR.has(u.kind) ? 'p' : E.key(u), g = by[k] || (by[k] = { id: `w${k}`, kind: u.kind, dir: u.dir, pair: u.pair, up: null, dn: null, d }); g[u.dir > 0 ? 'up' : 'dn'] = u; g.d = Math.min(g.d, d); });
+        Object.values(by).forEach(g => { g.w = 60 - g.d * 9 + (LINE.test(g.kind) ? 0 : 15) + (g.up ? 3 : 0); out.push(g); });
+        return out.sort((x, y) => y.w - x.w).slice(0, 6);
+      }
+      function model(C) {
+        const n = done(C).n, key = `${C.dsKey}|${n}`, m = memo.get(C); if (m && m.key === key) return m;
+        const o = { key, ix: [], r: null, g: [] }, ok = x => x && [x.open, x.high, x.low, x.close].every(v => num(v) && v > 0) && !x.ext; for (let i = 0; i < n; i++) if (ok(C.hist[i])) o.ix.push(i);
+        try { o.r = E.read(o.ix.map(i => C.hist[i])); o.g = o.r ? groups(o.r) : []; } catch (e) { console.warn('자동 작도', e); }
+        memo.set(C, o); return o;
+      }
+      const cur = (C, m) => m.g.find(g => g.id === pick[C.ticker + C.interval]) || m.g[0] || null;
+      const plan = g => g ? g.fired || g.up || g.dn : null;
+      const live = C => on(C) && C.hist.length && !CHS.host;   // 모의투자 화면에는 그 계좌의 손절·목표선만 둔다
+
+      // ---------- 차트 ----------
+      function range(C) { if (!live(C) || window.LinesUI.mute) return []; const p = plan(cur(C, model(C))); return p && p.dir > 0 && !(p.now && ['stop', 'hit', 'skip'].includes(p.now.st)) ? [p.stop, p.trig, p.target] : []; }
+      function draw(ctx, sc, C) {
+        if (!live(C) || window.LinesUI.mute) return; const m = model(C); if (!m.r) return; const s = m.r.s, g = cur(C, m), n = m.ix.length, X = k => chX(k < n ? m.ix[Math.max(0, Math.round(k))] : m.ix[n - 1] + k - n + 1), pw = chPlotW(), Y = v => sc.yOf(v), end = n + 5;
+        const seg = (L, a, col, w, dash) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); for (let k = a; k <= end; k += Math.max(1, Math.floor((end - a) / 40))) { const x = X(k), y = Y(E.at(L, k)); k === a ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.lineTo(X(end), Y(E.at(L, end))); ctx.stroke(); ctx.setLineDash([]); };
+        const dot = (L, col) => { ctx.fillStyle = col; (L.t || []).forEach(k => { ctx.beginPath(); ctx.arc(X(k), Y(E.at(L, k)), 3, 0, 7); ctx.fill(); }); };
+        ctx.save(); ctx.lineJoin = 'round'; const UP = '#e2e8f0', DN = '#e2e8f0', P = g && (g.pair || (plan(g) || {}).pair);
+        if (P) {
+          ctx.fillStyle = 'rgba(148,163,184,.1)'; ctx.beginPath(); ctx.moveTo(X(P.s), Y(E.at(P.u, P.s))); ctx.lineTo(X(end), Y(E.at(P.u, end))); ctx.lineTo(X(end), Y(E.at(P.d, end))); ctx.lineTo(X(P.s), Y(E.at(P.d, P.s))); ctx.closePath(); ctx.fill();
+          seg(P.u, P.u.p, DN, 1.8); seg(P.d, P.d.p, UP, 1.8); dot(P.u, DN); dot(P.d, UP);
+        } else {
+          const p = plan(g); if (p && p.pts) { ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 1.5; ctx.beginPath(); p.pts.forEach((q, k) => k ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.stroke(); ctx.fillStyle = '#e879f9'; p.pts.forEach(q => { ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 3, 0, 7); ctx.fill(); }); }
+          if (p) seg(p.line, p.line.p, p.dir > 0 === (p.mode === 'break') ? DN : UP, 1.8);
+          if (!(p && p.pts)) { if (s.up) { seg(s.up, s.up.p, DN, 1.4); dot(s.up, DN); } if (s.dn) { seg(s.dn, s.dn.p, UP, 1.4); dot(s.dn, UP); } }
+        }
+        const used = [], tag = (v, t, col, strong) => { const y = Math.round(Y(v)) + .5; if (!(y >= sc.pane.y0 && y <= sc.pane.y1)) return; const x0 = Math.max(0, Math.min(X(n - 1) - 40, pw - 170)); ctx.strokeStyle = col; ctx.lineWidth = strong ? 1.6 : 1; ctx.setLineDash(strong ? [6, 3] : [2, 4]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(pw, y); ctx.stroke(); ctx.setLineDash([]);
+          let ty = y - 9; while (used.some(u => Math.abs(u - ty) < 15)) ty += 15; used.push(ty); ctx.font = '600 11px "Pretendard Variable", "Segoe UI", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; const w = ctx.measureText(t).width; ctx.fillStyle = cvBg(); ctx.globalAlpha = .82; ctx.fillRect(pw - w - 11, ty - 7, w + 8, 14); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(t, pw - 7, ty); };
+        const p = plan(g), F = v => chFmtPrice(v, .01), over = p && p.now && (p.dir > 0 ? ['stop', 'hit', 'skip'] : ['stop']).includes(p.now.st);
+        if (p && p.dir > 0 && !over) { tag(p.target, `목표 ${F(p.target)}`, '#34d399', true); tag(p.trig, `${p.mode === 'bounce' ? '지지선' : p.now ? '돌파선' : '진입 조건'} ${F(p.trig)}`, '#38bdf8', true); tag(p.stop, `손절 ${F(p.stop)}`, '#fb7185', true); }
+        else if (p && p.dir < 0 && !over) tag(p.trig, `${p.mode === 'bounce' ? '저항선' : p.now ? '무너진 선' : '무너지는 선'} ${F(p.trig)}`, '#fb7185', true);
+        if (!p) { if (s.lv.res) tag(s.lv.res.v, `저항 ${F(s.lv.res.v)}`, '#94a3b8'); if (s.lv.sup) tag(s.lv.sup.v, `지지 ${F(s.lv.sup.v)}`, '#94a3b8'); }
+        ctx.restore();
+        if (g && g.fired) chDrawMarkers(ctx, sc, [{ i: m.ix[g.fired.j], dir: g.dir > 0 ? 'up' : 'down', text: `${two(NM, g.kind, g.dir)}`, color: g.dir > 0 ? '#34d399' : '#fb7185', strong: true }], 0, C.hist.length);
+      }
+
+      // ---------- 카드 ----------
+      const pct = (v, b) => `${v >= b ? '+' : '−'}${Math.abs((v / b - 1) * 100).toFixed(1)}%`, tile = (t, v, s) => `<div class="pf-tile"><span class="pf-sub">${t}</span><b class="pf-num">${v}</b><span class="pf-sub">${s}</span></div>`;
+      function trendSay(t) { return t.dir > 0 ? ['오르는 추세예요', '최근 두 고점과 두 저점이 모두 높아졌어요.'] : t.dir < 0 ? ['내리는 추세예요', '최근 두 고점과 두 저점이 모두 낮아졌어요.'] : t.why === 'lost' ? ['오르던 추세가 깨졌어요', '마지막 저점 아래로 내려왔어요.'] : t.why === 'regain' ? ['내리던 추세가 멈췄어요', '마지막 고점 위로 올라왔어요.'] : ['뚜렷한 추세가 없어요', '고점과 저점이 엇갈리고 있어요.']; }
+      function status(g, i, unit) {
+        const e = g.fired; if (!e) return '기다리는 중'; const d = i - e.j, w = d ? `${d}${unit} 전에` : '마지막 봉에서';
+        const up = e.dir > 0, b = e.mode === 'bounce', end = up ? { stop: b ? '튀었다가 손절선에 닿음' : '넘었다가 손절선에 닿음', hit: '목표에 닿음', skip: low(e) ? '너무 낮게 시작' : '너무 뛰어서 시작' } : { stop: b ? '밀렸다가 다시 오름' : '깨졌다가 다시 오름' };   // 내리는 신호는 매매 계획이 아니라서 손절·목표로 말하지 않는다
+        return end[e.now.st] || `${w} ${up ? (b ? '튀어 오름' : '위로 넘음') : b ? '밀림' : '아래로 깨짐'}`;
+      }
+      const low = e => e.now.entry < e.trig;   // 사지 않은 까닭이 너무 뛴 것인지, 손절선에 너무 가깝게 시작한 것인지
+      function planHtml(C, m, g, daily) {
+        const p = plan(g), F = v => fmtPx(v); let h = ''; const e = g.fired, buy = e ? (e.dir > 0 ? e : null) : g.up, sell = e ? (e.dir < 0 ? e : null) : g.dn, last = m.r.bars[m.r.s.i].close, z = C.hist[C.hist.length - 1], part = done(C).open, base0 = buy && (e ? e.now.entry || last : buy.trig), far = buy && e && !e.now.entry && last > buy.max, base = far ? buy.max : base0, L = e ? E.at(e.line, m.r.s.i) : 0;
+        if (buy) {
+          const over = e && ['stop', 'hit', 'skip'].includes(e.now.st), next = daily ? '다음 날' : '다음 봉', rr = p => ((buy.target - p) / (p - buy.stop)).toFixed(1), wide = 1 - buy.stop / base, cond = buy.mode === 'break' ? '종가가 이 위로 끝나면' : '여기 닿고 다시 오르며 끝나면';
+          if (over) h += `<p class="pf-note" style="margin-top:0">${e.now.st === 'stop' ? '이 계획은 손절로 끝났어요. 같은 선으로 다시 들어가지 않아요.' : e.now.st === 'hit' ? '이 계획은 목표에 닿아 끝났어요. 지금 따라 사는 자리가 아니에요.' : low(e) ? '손절선에 너무 가깝게 시작해서 이 계획으로는 사지 않아요.' : '이미 너무 올라 시작해서 이 계획으로는 사지 않아요.'}</p>`;
+          else h += `<div class="pf-tiles">${tile('진입', far ? `${F(base)} 이하` : F(base), far ? `${next} 시작이 이 아래일 때만` : e ? (e.now.entry ? `신호 ${next} 시작 가격` : `마지막 종가. ${next} 시작에 사는 계획`) : `${cond} ${next} 시작에`)}${tile('손절', F(buy.stop), `진입에서 ${pct(buy.stop, base)}`)}${tile('목표', F(buy.target), `진입에서 ${pct(buy.target, base)}`)}</div>
+            <p class="pf-note">${far ? `마지막 종가 ${F(last)}가 이미 살 수 있는 값보다 높아요. ` : e && e.now.entry ? (last > buy.max ? '이미 많이 올라서 지금 따라 사는 자리는 아니에요. ' : '') : `${F(buy.stop + E.CFG.risk * buy.a)}보다 싸거나 ${F(buy.max)}보다 비싸게 시작하면 사지 않아요. `}${e && last < L ? `지금은 ${buy.mode === 'break' ? '다시 ' : ''}선 아래로 내려와 있어요. ` : ''}잃을 폭을 1로 보면 벌 폭은 ${rr(base)}${far || (e && e.now.entry) ? '' : `, 가장 비싸게 사면 ${rr(buy.max)}`} 정도예요.${wide > .15 ? ` 손절까지 ${(wide * 100).toFixed(0)}%라 폭이 커요. 사더라도 적게 사야 해요.` : ''}${!e && part && buy.mode === 'break' && z.close > buy.trig ? ' <b>지금은 넘어 있지만 이 봉이 끝나야 인정돼요.</b>' : ''}</p>
+            <p class="pf-note">손절은 이 모양이 틀렸다고 보는 가격이에요. 이미 들고 있는 종목은 요약 탭의 파는 선을 따르세요.</p>`;
+        }
+        if (sell) { const b = sell.mode === 'bounce', off = e && e.now.st === 'stop', back = e && !off && last > L;
+          h += `<p class="adv-st" data-s="${off ? 'hold' : 'sell'}"><b>${off ? '이 신호는 어긋났어요' : e ? (b ? '저항에서 밀렸어요' : '아래로 깨졌어요') : b ? `${F(sell.trig)} 근처까지 올랐다가 밀리면` : `${F(sell.trig)} 아래로 끝나면`}</b> <span>${off ? `${b ? '밀렸다가' : '깨졌다가'} 다시 올라왔어요.` : e ? '새로 사지 않는 자리예요.' : '새로 사지 않아요.'}${back ? ` 지금은 ${b ? '' : '다시 '}선 위로 올라와 있어요.` : ''} 들고 있다면 요약 탭의 파는 선을 확인하세요.</span></p>`; }
+        return h + (daily ? record(g.kind, buy ? 1 : -1, m.r.full, C.ticker) : '<p class="pf-note">과거 성적은 일봉으로만 확인했어요. 이 봉에서는 선만 참고하세요.</p>');
+      }
+      // 성적은 미국 S&P 500 종목 2019~2026년. '비슷한 종목' = 같은 날, 변동성과 최근 5일 움직임이 비슷한 종목을 같은 손절·목표 폭으로 산 것
+      const cnt = n => n.toLocaleString('ko-KR');
+      function record(k, dir, full, sym) {
+        if (!full) return '<p class="pf-note">상장한 지 얼마 안 됐거나 받은 봉이 1년이 안 돼서, 과거 성적을 그대로 적용하기 어려워요.</p>'; const [b, s] = REC[k]; if (dir < 0 && !s) return '';
+        const t = dir > 0 ? [`목표에 먼저 닿음`, b[1], b[2], b[0]] : ['한 달 뒤 내려 있음', s[1], s[2], s[0]];
+        return `<div class="adv-r"><span class="n">${t[0]}</span><b class="pf-num">${Math.round(t[1])}%</b><span class="bar" role="img" aria-label="${Math.round(t[1])}%, 비슷한 종목 ${Math.round(t[2])}%"><i style="width:${t[1]}%"></i><u style="left:${t[2]}%"></u></span><span class="s"><span>같은 날 비슷하게 움직이던 종목은 ${Math.round(t[2])}%</span><span>미국 대형주 2019~2026년 ${cnt(t[3])}번${/^[A-Z]{1,5}(-[A-Z])?$/.test(sym) ? '' : '. 이 시장의 기록은 아니에요.'}</span></span></div>
+          <p class="pf-note" style="margin-top:0">${(dir > 0 ? b[5] : s[0] < 500) ? '드문 모양이라 더 나은지 아닌지 가를 수 없었어요.' : dir > 0 ? '이 모양을 보고 사서 더 벌지는 못했어요. 살지 말지는 다른 근거로 정하고, 이 선은 가격을 정할 때 쓰세요.' : '비슷하게 움직이던 종목과 뚜렷한 차이는 없었어요.'}</p>`;
+      }
+      function table() {
+        const L = REC.line; return `<details class="adv-d"><summary>자동으로 그은 선은 얼마나 맞았나요?</summary><ul class="adv-n"><li><b>선 자체</b> 세 번 이상 닿은 선에 다시 닿은 뒤 튄 비율은 ${L[1]}%였어요. 일부러 위아래로 옮긴 가짜 선은 ${L[2]}%였어요(${cnt(L[0])}번).</li><li><b>모양</b> 모양마다 방향과 매매 계획을 나눠 49가지를 시험했는데, 여러 시장과 시기에서 모두 확인된 것은 하나도 없었어요. 하락 추세선 돌파는 2018년까지는 조금 나았지만 그 뒤로는 아니었어요.</li><li><b>손절 자리</b> 돌파한 뒤 손절을 모양 아래에 두는 것과 선 바로 아래에 두는 것 가운데, 여러 시장에서 확인될 만큼 나은 쪽은 없었어요.</li></ul>
+          <div class="adv-t"><table><thead><tr><th scope="col">모양 (살 때)</th><th scope="col">횟수</th><th scope="col">목표에 먼저</th><th scope="col">비슷한 종목</th><th scope="col">평균 손익</th><th scope="col">비슷한 종목</th></tr></thead><tbody>${Object.keys(REC).filter(k => k !== 'line').map(k => { const b = REC[k][0]; return `<tr><th scope="row">${two(NM, k, 1)}${b[5] ? ' *' : ''}</th><td>${cnt(b[0])}</td><td>${Math.round(b[1])}%</td><td>${Math.round(b[2])}%</td><td>${b[3].toFixed(2)}</td><td>${b[4].toFixed(2)}</td></tr>`; }).join('')}</tbody></table></div>
+          <p>평균 손익은 잃을 폭을 1로 본 값이에요. *는 드물어서 가를 수 없는 모양이에요. 미국 대형주 2019~2026년, 수수료 0.05%씩, 손절·목표·63일 중 먼저 오는 것에 판 결과예요.</p></details>`;
+      }
+      function render() {
+        const on = main, el = document.getElementById('chLines'); if (!el) return; const C = CH_ALL[0]; if (!C.hist.length) { el.innerHTML = ''; return; }
+        const btn = `<button type="button" class="pf-btn" data-al="toggle" aria-pressed="${on}">${on ? '차트에서 숨기기' : '차트에 그리기'}</button>`, iv = CH_IV[C.interval], unit = C.interval === 'D' ? '거래일' : '봉';
+        const head = s => `<div class="adv-h" style="margin-top:0;padding-top:0;border-top:0"><h3>자동으로 그은 선</h3><span class="pf-sub">${s}</span>${btn}</div>`;
+        if (!on) { el.innerHTML = `<section class="pf-card adv al">${head('꺼 두었어요')}</section>`; return; }
+        const m = model(C); if (!m.r) { el.innerHTML = `<section class="pf-card adv al">${head(esc(C.ticker))}<p class="pf-note" style="margin-top:0">봉이 모자라거나 고가·저가가 빠져 있어서 선을 긋지 못했어요.</p></section>`; return; }
+        const t = trendSay(m.r.s.trend), g = cur(C, m), z = m.r.bars[m.r.s.i], G = gran(C), day = z.t ? new Date((z.t + (C.hist.off || 0) + 3600) * 1000).toISOString().slice(0, 10) : z.date;
+        el.innerHTML = `<section class="pf-card adv al">${head(`${esc(C.ticker)} ${{ D: '일봉', W: '주봉', M: '월봉', Q: '3개월봉' }[G] || iv.name} · ${G === 'W' ? `${day.slice(5)} 주` : G === 'M' || G === 'Q' ? day.slice(0, 7) : z.date + (z.hm ? ' ' + z.hm : '')}까지${done(C).open ? ' (끝나지 않은 봉은 뺐어요)' : ''}`)}<p class="ov-say"><b>${t[0]}</b><span>${t[1]}</span></p>
+          ${m.g.length > 1 ? `<div class="al-tabs" role="group" aria-label="찾은 모양">${m.g.map(x => `<button type="button" data-al="${esc(x.id)}" aria-pressed="${x === g}">${two(NM, x.kind, x.dir)}<small>${status(x, m.r.s.i, unit)}</small></button>`).join('')}</div>` : ''}
+          ${g ? `<div class="al-b"><h4>${two(NM, g.kind, g.dir)} <span class="pf-sub">${status(g, m.r.s.i, unit)}</span></h4>${g.fired && !['double', 'hs'].includes(g.kind) ? '' : `<p class="pf-note" style="margin:0 0 .75rem">${two(SAY, g.kind, g.dir)}</p>`}${planHtml(C, m, g, C.interval === 'D')}</div>` : '<p class="pf-note">지금은 뚜렷한 모양이 없어요. 이럴 때는 억지로 자리를 찾지 않는 편이 나아요.</p>'}
+          ${table()}</section>`;
+      }
+      function toggle() { const C = CH; if (CHS.host) return; if (C === CH_ALL[0]) { main = !main; try { localStorage.setItem(KEY, main ? '1' : '0'); } catch (e) { /* 이번에만 적용 */ } render(); } else C.linesOn = !C.linesOn; chSyncToolbar(); if (C.hist.length) chDraw(); }
+      document.addEventListener('click', ev => { const b = ev.target.closest('#chLines [data-al]'); if (!b) return; const k = b.dataset.al; if (k === 'toggle') { chWith(CH_ALL[0], toggle); const t = document.querySelector('#chLines [data-al="toggle"]'); if (t) t.focus({ preventScroll: true }); return; } const C = CH_ALL[0]; pick[C.ticker + C.interval] = k; render(); chWith(C, chDraw); const f = document.querySelector(`#chLines [data-al="${CSS.escape(k)}"]`); if (f) f.focus({ preventScroll: true }); });
+      window.LinesUI = { draw, range, render, toggle, on, model, done, mute: false };
+      const css = document.createElement('style'); css.textContent = `.al .adv-h h3 { margin-right: auto; } .al-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; } .al-tabs button { display: grid; text-align: left; padding: .5rem .75rem; border: 1px solid var(--ui-line); border-radius: .625rem; font-size: .8125rem; font-weight: 600; color: var(--ui-sub); min-height: 2.75rem; } .al-tabs button[aria-pressed="true"] { border-color: var(--ui-accent); color: var(--ui-text); } .al-tabs small { font-size: .75rem; font-weight: 400; color: var(--ui-sub); } .al-b h4 { font-size: .9375rem; font-weight: 700; margin: .75rem 0 .25rem; } .al-b .adv-r { margin-top: .75rem; }`; document.head.appendChild(css);
     })();
   </script>
   <script id="mod-overview">
@@ -31297,7 +31703,8 @@ ${input}
       function chartPng(sym) {
         if (CH.ticker !== sym || !CH.W || !arr(CH.hist).length || !$('dashChartCol') || !$('dashChartCol').offsetParent) return null;
         const jr = CH.showJournal;   // 매매일지 표시(내 진입가·손절선)는 보내지 않는다: 잠깐 끄고 찍은 뒤 되돌린다
-        try { if (jr) { CH.showJournal = false; chDrawBase(); chDrawOverlay(); } const c = chSnapCanvas(), k = Math.min(1, 1500 / c.width), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return { type: 'image/png', data: o.toDataURL('image/png').split(',')[1] }; } catch (e) { return null; } finally { if (jr) { CH.showJournal = jr; chDrawBase(); chDrawOverlay(); } }
+        const LU = window.LinesUI, off = jr || (LU && LU.on(CH)), back = () => { CH.showJournal = jr; if (LU) LU.mute = false; };   // 자동으로 그은 선도 뺀다: Claude 가 앱의 선을 따라 읽지 않고 스스로 판독하게
+        try { if (off) { CH.showJournal = false; if (LU) LU.mute = true; chDrawBase(); chDrawOverlay(); } const c = chSnapCanvas(), k = Math.min(1, 1500 / c.width), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return { type: 'image/png', data: o.toDataURL('image/png').split(',')[1] }; } catch (e) { return null; } finally { back(); if (off) { chDrawBase(); chDrawOverlay(); } }
       }
 
       const STYLE = '쉬운 말로 짧은 문장을 쓰고(한국어면 해요체), 전문용어는 처음에 한 번 풀어 써. 한국어 답에 한자를 섞지 마. 자료의 숫자는 그대로 인용해.';

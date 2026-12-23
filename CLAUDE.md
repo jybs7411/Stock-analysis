@@ -52,8 +52,12 @@
 - 예측 아레나(`mod-game`)의 경험치는 매매 횟수·수익이 아니라 점검·기록·보정에만 준다. 잠근 예측은 수정·삭제 기능을 만들지 않는다.
 
 ## 조언 엔진 (`mod-advisor`) 변경 시
-- 순수 함수 모음이다(DOM·네트워크 금지). `CFG`의 계수·문턱값을 바꾸면 봉인 구간 검증이 무효가 되므로 새 자료로 다시 검증하기 전에는 바꾸지 않는다(`project-docs/ADVISOR_PROTOCOL.md`). `node --test tools/test-advisor.mjs`가 통과해야 한다.
+- 순수 함수 모음이다(DOM·네트워크 금지). `CFG`의 계수·문턱값을 바꾸면 봉인 구간 검증이 무효가 되므로 새 자료로 다시 검증하기 전에는 바꾸지 않는다(`project-docs/ADVISOR_PROTOCOL.md`, 2차는 `ADVISOR_PROTOCOL_2.md`). `RANGE`·`WORLD`와 과열 매도 신호 `HEAT`·`EXIT`(3차, `ADVISOR_PROTOCOL_3.md`)도 같다. `node --test tools/test-advisor.mjs`가 통과해야 한다.
 - 화면에는 `BT`의 과거 비율만 적고 기준선(전체 평균)을 항상 함께 보여 준다. 끝난 일봉만 넣는다(`fetchSpark` 금지).
+
+## 자동 작도 (`mod-lines` + `mod-lines-ui`) 변경 시
+- 엔진은 순수 함수 모음이다(DOM·네트워크 금지). 백테스트가 이 코드를 그대로 돌려 성적(`REC`)을 매겼으므로, 한 글자라도 바꾸면 `project-docs/ADVISOR_PROTOCOL_4.md`를 새로 해야 한다(`node --test tools/test-lines.mjs`가 해시로 지킨다).
+- 모양 옆에는 항상 '비슷한 종목' 기준과 함께 성적을 적는다. '매수' 판정을 붙이거나 점수에 넣지 않는다. 일봉이 아니면 성적을 붙이지 않는다.
 
 ## 포트폴리오 엔진 (`mod-portfolio`) 변경 시
 - 순수 함수 모음이다(DOM·네트워크 금지). 임계값은 `CFG` 한 곳. 바꾸면 `node tools/test-portfolio.mjs`가 통과해야 한다. 화면은 과거 값만 말하고 수익 예측·최적 비중을 만들지 않는다.
@@ -93,6 +97,8 @@
 | `mod-quick` | 빠른 이동(Ctrl+K)·종목 화면 탭 `StockTabs`·구역 탭 `SecTabs`·왼쪽 메뉴의 내 종목 | qk- (CSS) |
 | `mod-advisor` | 조언 엔진 `window.Advisor` (위험 등급·비중·파는 선·투자법 의견, 순수 함수) | — |
 | `mod-advisor-ui` | 요약 탭의 '검증된 조언' 카드(`#ovAdvice`) `window.AdvisorUI` | adv- (CSS) |
+| `mod-lines` | 자동 작도 엔진 `window.AutoLines` (추세선·모양·진입/손절/목표, 순수 함수) | — |
+| `mod-lines-ui` | 차트의 자동 작도 표시와 카드(`#chLines`) `window.LinesUI` | al- (CSS) |
 | `mod-overview` | 종목 화면 '요약' 탭(`#ovRoot`) `window.StockOverview` | ov- (CSS) |
 | `mod-claude` | PC의 Claude 연결·작업·화면(Claude 탭, 요약·차트의 Claude 카드, 종목 찾기 서랍) `window.ClaudeLink`·`window.ClaudeDesk` | cl- (CSS) |
 | `mod-update` | 새 버전 감지·업데이트 알림(`version.json` 비교) `window.AppUpdate` | upd (id) |

@@ -22,3 +22,20 @@ test('추가 매수한 보유: 마지막으로 산 날부터 봐야 닿지 않�
   const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8'), pick = id => new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`).exec(html)[1];
   assert.match(pick('mod-advisor-ui'), /date: b\[b\.length - 1\]/);
 });
+const walk = (n, v, seed) => { let p = 100, x = seed; const r = () => (x = (x * 16807) % 2147483647) / 2147483647 - .5; return Array.from({ length: n }, (_, i) => { const o = p; p *= Math.exp(v * r()); return { date: new Date(Date.UTC(2024, 0, 1) + i * 864e5).toISOString().slice(0, 10), open: o, high: Math.max(o, p) * (1 + v / 8), low: Math.min(o, p) * (1 - v / 8), close: p, volume: 1000 }; }); };
+test('3개월 범위: 고정값과 같고, 출렁일수록 넓고, 앞날의 봉을 바꿔도 그대로다', () => {
+  const S = walk(400, .02, 11), g = b => A.evaluate(b, S, {}).range, a = g(walk(400, .03, 7)), b = g(walk(400, .09, 7)); assert.ok(b.sigma > a.sigma * 1.5 && a.lo < a.hi);
+  assert.ok(Math.abs(a.sigma - 0.08572902959843245) < 1e-9, String(a.sigma)); const w = walk(400, .03, 7), D = A.roll(w), T = A.roll(w.slice(0, 350)), R = A.roll(S); assert.equal(A.range3m(D, R, 349, 349).sigma, A.range3m(T, R, 349, 349).sigma); assert.equal(A.range3m(D, R, 200, 349), null);
+});
+test('해외 시세 정리: 틀린 저가를 고치고, 멈춘 봉을 빼고, 분할 누락이면 판단하지 않는다', () => {
+  const w = walk(300, .02, 5), n = w.length, c = w.map(x => ({ ...x })); c[250].low = c[250].close / 100; assert.ok(A.clean(c)[250].low > c[250].close / 1.6);
+  const h = w.map(x => ({ ...x })); Object.assign(h[200], { high: h[200].close, low: h[200].close, volume: 0 }); assert.equal(A.clean(h).length, n - 1); assert.equal(A.clean(w.map((x, i) => i < 280 ? x : { ...x, open: x.open / 5, high: x.high / 5, low: x.low / 5, close: x.close / 5 })), null);
+});
+test('과열 매도 신호: 급등하면 켜지고, 새로 켜진 날만 세고, 앞날의 봉을 잘라도 그대로이며, 고가·저가가 없으면 계산하지 않는다', () => {
+  const w = walk(400, .03, 9), a = A.heat(w), b = A.heat(w.slice(0, 330)), cut = w[329].date; assert.deepEqual([...a.days.filter(d => d <= cut)], [...b.days]); assert.ok(a.days.length > 3 && a.n === a.on.length && a.hot === (a.n >= A.HEAT.need));
+  let p = w[399].close; const up = [...w, ...Array.from({ length: 8 }, (_, i) => { const o = p; p *= 1.03; return { date: `2026-01-0${i + 1}`, open: o, high: p, low: o, close: p, volume: 5000 }; })], h = A.heat(up); assert.ok(h.hot && h.n >= 5 && h.last >= '2026-01-01' && !h.fresh); assert.equal(h.days.filter(d => d >= '2026-01-01').length, 1);
+  assert.equal(A.heat(w.map(x => ({ ...x, high: null }))), null); assert.equal(A.heat(w.slice(0, 40)), null);
+});
+test('과열 매도 신호의 기록: 시장마다 값이 있고, 이긴 비율은 아무 때나 판 것보다 높고, 손실이 이익보다 크다는 사실을 숨기지 않는다', () => {
+  for (const k of ['US', 'KR', 'JP', 'EU']) { const e = A.EXIT[k]; assert.ok(e.win > e.rwin && e.gain > 0 && -e.dn > e.up, k); } assert.equal(A.SIGREC.length, 40);
+});

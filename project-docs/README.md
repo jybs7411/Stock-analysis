@@ -14,6 +14,9 @@
 - v1.91.0: 포트폴리오 분석(`mod-portfolio`, 추이·지수 비교·위험)과 오늘 화면, 빠른 이동(Ctrl+K)이 추가됨. 상세는 ARCHITECTURE 맨 아래.
 - v1.92.0: 화면 전체를 새로 설계함(왼쪽 메뉴, 종목 '요약' 탭, 구역 탭). 상세는 ARCHITECTURE 의 '화면 구조 UI v3'.
 - v1.97.0: 검증된 조언(`mod-advisor`)을 추가함. 26년 백테스트의 규약과 결과는 [ADVISOR_PROTOCOL.md](ADVISOR_PROTOCOL.md).
+- v1.98.0: 차트 자료만 쓴 2차 검증([ADVISOR_PROTOCOL_2.md](ADVISOR_PROTOCOL_2.md)). 한국·일본·유럽 대형주의 위험 등급과 미국 종목의 3개월 가격 범위를 추가함.
+- v1.98.0: 차트 기법 40가지와 지표 매도 규칙 134개 검증([ADVISOR_PROTOCOL_3.md](ADVISOR_PROTOCOL_3.md)). 통과한 과열 매도 신호(과열 지표 6개 중 4개)와 기법별 성적표를 추가함.
+- v1.98.0: 자동 작도(`mod-lines`)를 차트에 추가함. 추세선·모양·진입·손절·목표를 그리고 모양별 과거 성적을 붙임. 여러 시장에서 확인된 모양은 없었음([ADVISOR_PROTOCOL_4.md](ADVISOR_PROTOCOL_4.md)).
 - v1.95.0: 모의투자를 새로 만듦(`mod-sim-engine`·`mod-sim`: 여러 계좌, 자동 매도선, 복기, 성과, 과거 연습). 상세는 ARCHITECTURE 의 '모의투자'.
 - 남은 일: ROADMAP 참고(R-4 잔여: 프로필·실적 서프라이즈·뉴스는 아직 Twelve Data).
 
