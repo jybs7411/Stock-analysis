@@ -59,6 +59,10 @@
 - 엔진은 순수 함수 모음이다(DOM·네트워크 금지). 백테스트가 이 코드를 그대로 돌려 성적(`REC`)을 매겼으므로, 한 글자라도 바꾸면 `project-docs/ADVISOR_PROTOCOL_4.md`를 새로 해야 한다(`node --test tools/test-lines.mjs`가 해시로 지킨다).
 - 모양 옆에는 항상 '비슷한 종목' 기준과 함께 성적을 적는다. '매수' 판정을 붙이거나 점수에 넣지 않는다. 일봉이 아니면 성적을 붙이지 않는다.
 
+## 네 지표 (`mod-four`) 변경 시
+- 순수 함수 모음이다(DOM·네트워크 금지). 식과 `CFG`는 백테스트와 같아야 하고 `REC`의 성적이 여기에 묶여 있다(`project-docs/ADVISOR_PROTOCOL_5.md`). `node --test tools/test-four.mjs`가 통과해야 한다. 끝난 일봉만 넣는다(`LinesUI.closed`).
+- 차트 판정과 Claude 차트 자료에 다른 지표를 더하지 않는다. 화면에는 '매수'라고 쓰지 않고 비슷한 종목 기준을 함께 적는다.
+
 ## 포트폴리오 엔진 (`mod-portfolio`) 변경 시
 - 순수 함수 모음이다(DOM·네트워크 금지). 임계값은 `CFG` 한 곳. 바꾸면 `node tools/test-portfolio.mjs`가 통과해야 한다. 화면은 과거 값만 말하고 수익 예측·최적 비중을 만들지 않는다.
 
@@ -97,6 +101,7 @@
 | `mod-quick` | 빠른 이동(Ctrl+K)·종목 화면 탭 `StockTabs`·구역 탭 `SecTabs`·왼쪽 메뉴의 내 종목 | qk- (CSS) |
 | `mod-advisor` | 조언 엔진 `window.Advisor` (위험 등급·비중·파는 선·투자법 의견, 순수 함수) | — |
 | `mod-advisor-ui` | 요약 탭의 '검증된 조언' 카드(`#ovAdvice`) `window.AdvisorUI` | adv- (CSS) |
+| `mod-four` | 네 지표 `window.FourCheck` (이동평균·RSI·MACD·거래량 상태, 하락 추세 속 과열, 순수 함수) | — |
 | `mod-lines` | 자동 작도 엔진 `window.AutoLines` (추세선·모양·진입/손절/목표, 순수 함수) | — |
 | `mod-lines-ui` | 차트의 자동 작도 표시와 카드(`#chLines`) `window.LinesUI` | al- (CSS) |
 | `mod-overview` | 종목 화면 '요약' 탭(`#ovRoot`) `window.StockOverview` | ov- (CSS) |

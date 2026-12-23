@@ -147,7 +147,7 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 
 **앱 `mod-claude`** — `window.ClaudeLink`(연결·`ask`), `window.ClaudeDesk`(화면)
 - 작업은 `BUILD[종류]`(자료를 묶어 프롬프트를 만듦)와 `DONE[종류]`(답을 검사해 저장) 한 쌍이다: `opinion` 규칙 신호 의견, `macrofit` 거시 영향(거시 자료가 없으면 `macro`를 먼저 받음), `news` 뉴스·실적 조사, `chart` 차트 판독, `macro` 거시 브리핑, `scan` 관심종목 살펴보기, `screen` 종목 찾기, `pull` 눌림목 해설.
-- 차트 판독 자료: 화면 이미지(`chSnapCanvas`, 매매일지 표시는 끄고 찍음), 일봉 지표, 6개 전략 판정, 레벨 지도(0.3 ATR 안에서 겹치는 가격을 묶음), 스윙, 최근 40봉.
+- 차트 판독 자료: 화면 이미지(`chSnapCanvas`, 매매일지 표시는 끄고 찍음), 네 지표(`facts`: 이동평균 50·200, RSI, MACD, 거래량. ATR·52주·수익률은 가격 크기용), 레벨 지도(0.3 ATR 안에서 겹치는 가격을 묶음), 스윙, 최근 40봉.
 - `macro`·`scan`·`screen`은 JSON으로 받는다. `scan`의 판정·가격대는 답이 아니라 앱 규칙 값을 넣고, `screen`의 티커는 `fetchQuotes`로 확인해 시세가 없으면 뺀다.
 - Claude 없이 계산하는 것: 눌림목 후보, 지난 5거래일 되돌아보기(5일 전 일봉까지만으로 규칙을 다시 계산).
 - 저장: 결과 `pentanalyst_ai_v1`(GSYNC `MERGERS`에서 항목별 최신), 조건 `pentanalyst_ai_cond`. 토큰·작업 번호·자동 실행 설정은 `pentanalyst_bridge_*`(동기화 제외). 새로 고쳐도 진행 중인 작업을 이어받는다.
@@ -184,3 +184,4 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - 3차(v1.98.0): `Advisor.heat`(과열 매도 신호, 해외 포함), `EXIT`·`EXIT_MIX`(시장별 기록), `SIGREC`(차트 기법 40가지 성적). 화면은 `heatHtml`·`recHtml`. 검증은 `tools/backtest/chart_lib.py`(지표·신호) → `chart_test.py`(채점, `RANDOM:n`은 무작위 시장) → `chart_verdict.py`·`chart_confirm.py`(판정) → `chart_ship.py`(화면 숫자), 규약과 결과는 `ADVISOR_PROTOCOL_3.md`.
 - 4차(v1.98.0) 자동 작도: `mod-lines`(`window.AutoLines`, 순수 함수)가 끝난 봉에서 추세·추세선·수평선·모양 12가지를 찾고(추세선·수평선의 지지와 돌파 4가지를 더해 신호 16가지) 진입·손절·목표를 계산한다. `read(bars)` → `{s: 상태, wait: 기다리는 계획, recent: 최근 10봉에 발동한 신호}`. 백테스트가 `index.html`에서 이 블록을 꺼내 그대로 돌리므로 바꾸면 성적이 무효가 된다.
 - `mod-lines-ui`(`window.LinesUI`): `chDrawBase`가 `draw`를, `chMainScale`이 `range`를, `chRebuildDataset`이 `render`(카드 `#chLines`)를 부른다. 사용자 그림(`CH.drawings`)과 섞지 않는다. 끝나지 않은 봉은 `done(C)`가 뺀다: `parseYahooChart`가 남긴 `history.session`(장 시작·끝·마지막 체결 시각)·`history.off`와 `gotAt`으로 가리고, Yahoo가 주·월·분봉 뒤에 하나 더 붙이는 실시간 행도 같은 기간으로 묶어 뺀다(`tools/test-lines.mjs`가 지킨다). 켜짐은 기기마다(`pentanalyst_ch_lines`, 동기화 제외), 나눠 보는 작은 차트는 따로 켠다. 모의투자 화면과 Claude에 보내는 차트 이미지에는 그리지 않는다. 성적 `REC`는 `tools/backtest/round4/result_us_dev.json`에서 뽑은 값이다.
+- 5차(v1.99.0) 네 지표: `mod-four`(`window.FourCheck`, 순수 함수)가 끝난 일봉에서 `read`(값) · `state`(지금 상태) · `fit`(자동 작도 신호와 맞는지) · `hot`('하락 추세 속 과열')을 낸다. 차트 탭의 머리 판정(`fourSummaryHtml`), 자동 작도 카드의 '지표 확인', 요약 탭의 경고(`coldHtml`), Claude 자료(`facts`)가 함께 쓴다. 끝난 봉은 `LinesUI.closed(일봉 배열)`로 거른다. 거래량은 오늘을 뺀 앞 20일 평균에 대한 %다.

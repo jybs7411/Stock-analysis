@@ -2434,7 +2434,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     let activeAppTab = 'analysis';
 
     // 앱 버전: 업데이트할 때마다 올린다 (화면 맨 아래에 표시).
-    const APP_VERSION = '1.98.0';
+    const APP_VERSION = '1.99.0';
     (function () { const el = document.getElementById('appVersion'); if (el) el.textContent = `PentAnalyst v${APP_VERSION}`; })();
 
     // ===== 미국장 개장/폐장 시계 (헤더) =====
@@ -5266,7 +5266,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         add('52-week range', `${curSym()}${market.low52} - ${curSym()}${market.high52}`);
       }
       add('RSI(14)', tech.rsi);
-      add('vs SMA20/50/200', [tech.sma20Diff, tech.sma50Diff, tech.sma200Diff].filter(Boolean).join(' / '));
+      add('vs SMA50/200', [tech.sma50Diff, tech.sma200Diff].filter(Boolean).join(' / '));
       if (f) {
         add('P/E | Forward P/E | PEG', [f.pe, f.forwardPe, f.peg].map(v => v ?? '-').join(' | '));
         add('P/S | P/B | ROE%', [f.pSales, f.pBook, f.roe].map(v => v ?? '-').join(' | '));
@@ -6179,7 +6179,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       const st = TA.supertrend(h, 10, 3), stDir = last(st.dir), stLine = last(st.line);
       if (stDir !== null) add('trend', '슈퍼트렌드 (10,3)', stDir > 0 ? '상승' : '하락', stDir, `${stDir > 0 ? '지지선' : '저항선'} ${fmtPx(stLine)} (현재가 대비 ${pctDiff(p, stLine) || '-'})`);
       const ps = TA.psar(h), psDir = last(ps.dir);
-      if (psDir !== null && psDir !== undefined) add('trend', '파라볼릭 SAR', psDir > 0 ? '상승' : '하락', psDir, `SAR ${fmtPx(last(ps.sar))} ${psDir > 0 ? '아래 (매수 우위)' : '위 (매도 우위)'}`);
+      if (psDir !== null && psDir !== undefined) add('trend', '파라볼릭 SAR', psDir > 0 ? '상승' : '하락', psDir, `SAR ${fmtPx(last(ps.sar))} ${psDir > 0 ? '아래 (오르는 쪽)' : '위 (내리는 쪽)'}`);
       const ich = TA.ichimoku(h), ia = ich.spanA[n - 1], ib = ich.spanB[n - 1];
       if (ia !== null && ib !== null) {
         const top = Math.max(ia, ib), bot = Math.min(ia, ib);
@@ -6229,14 +6229,26 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
     }
 
     function techRowHtml(r, SIG) {
-      const m = r.sig === null ? { t: '참고', cls: 'bg-slate-800 text-slate-300 border-slate-700' } : SIG[r.sig];
-      const noteCls = r.sig === 1 ? 'text-emerald-400' : r.sig === -1 ? 'text-rose-400' : 'text-slate-500';
+      const osc = /^(RSI|스토캐스틱|CCI|윌리엄스|MFI|볼린저 %B)/.test(r.name) && r.sig, m = r.sig === null ? { t: '참고', cls: 'bg-slate-800 text-slate-300 border-slate-700' } : osc ? { t: r.sig < 0 ? '과열' : '과매도', cls: 'bg-amber-950/50 text-amber-300 border-amber-800' } : SIG[r.sig];
+      const noteCls = osc ? 'text-amber-300' : r.sig === 1 ? 'text-emerald-400' : r.sig === -1 ? 'text-rose-400' : 'text-slate-500';
       return `<div class="flex items-center gap-2 py-1.5 border-b border-slate-800/60 last:border-0" title="${escapeHtml(r.name + ' — ' + r.note)}">
         <span class="w-32 shrink-0 truncate text-xs text-slate-300 font-sans">${escapeHtml(r.name)}</span>
         <span class="w-[6.5rem] shrink-0 text-right font-mono-numbers font-bold text-white whitespace-nowrap ${String(r.val).length > 9 ? 'text-xs' : 'text-sm'}">${escapeHtml(String(r.val))}</span>
         <span class="min-w-[2.75rem] shrink-0 text-center text-[10px] px-1 py-0.5 rounded border font-sans font-semibold ${m.cls}">${m.t}</span>
         <span class="min-w-0 flex-1 truncate text-[11px] ${noteCls} font-sans">${escapeHtml(r.note)}</span>
       </div>`;
+    }
+
+    // 머리 판정은 지표 네 개로만 한다(18개를 함께 세면 비슷한 것끼리 겹치고 서로 지운다: project-docs/ADVISOR_PROTOCOL_5.md). 끝난 봉만 본다
+    function fourSummaryHtml(d) {
+      const F = window.FourCheck, h = window.LinesUI ? window.LinesUI.closed(d.history) : d.history, x = F ? F.read(h) : null, box = b => `<div class="h-full rounded-xl bg-slate-900/70 border border-slate-800 p-3.5"><div class="text-[11px] text-slate-400">네 가지 지표로 본 지금</div>${b}</div>`;
+      if (!x) return box('<p class="text-xs text-slate-400 mt-2">일봉이 200개가 안 돼서 판정하지 않아요. 아래 표만 참고하세요.</p>');
+      const s = F.state(x), T = { up2: ['오르는 쪽이 뚜렷해요', 'text-emerald-300'], up1: ['오르는 쪽이 더 많아요', 'text-emerald-400'], mix: ['지표가 엇갈려요', 'text-sky-300'], dn1: ['내리는 쪽이 더 많아요', 'text-rose-400'], dn2: ['내리는 쪽이 뚜렷해요', 'text-rose-300'] }[s.lv], us = !/[.^=]|-USD$/.test(d.ticker || ''), hot = F.hot(h), hs = !!hot && hot.fresh, r = hs ? F.REC.hot.US : F.REC.now[s.lv], dn = hs || s.lv[0] === 'd';
+      const W = { 1: ['오르는 쪽', 'text-emerald-400'], '-1': ['내리는 쪽', 'text-rose-400'], 0: ['중립', 'text-slate-400'] }, row = (n, v, k, w) => `<li class="flex items-baseline gap-2 py-1.5 border-b border-slate-800/60 last:border-0 text-xs"><span class="w-16 shrink-0 text-slate-300">${n}</span><span class="min-w-0 flex-1 text-slate-400">${v}</span><b class="shrink-0 ${W[k][1]}">${w || W[k][0]}</b></li>`;
+      return box(`<div class="text-lg font-extrabold leading-tight ${T[1]}">${T[0]}</div>
+        <ul class="mt-2">${row('이동평균', x.c > x.s200 ? (x.c > x.s50 ? '50일선과 200일선 위' : '50일선 아래, 200일선 위') : x.c > x.s50 ? '50일선 위, 200일선 아래' : '50일선과 200일선 아래', s.v.ma)}${row('RSI', x.rsi.toFixed(0), s.v.rsi, x.rsi >= F.CFG.hot ? '과열' : x.rsi <= F.CFG.cold ? '과매도' : '')}${row('MACD', x.hist > 0 ? '시그널 위' : '시그널 아래', s.v.macd)}${row('거래량', x.vr === null || !x.vr ? '자료 없음' : `평균의 ${x.vr.toFixed(0)}%`, s.v.vol)}</ul>
+        ${hot && hot.fresh ? `<p class="text-xs text-rose-300 mt-2 leading-relaxed"><b>하락 추세 속 과열</b> ${escapeHtml(hot.date)}에 200일선 아래에서 RSI가 70을 넘었어요. 새로 사지 않는 자리예요. 개별 주식에서 확인한 신호라 ETF와 지수에는 맞지 않을 수 있어요.</p>` : ''}
+        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">지금 상태를 요약한 것이지 예측이 아니에요. ${hot && hot.fresh ? '이 과열 신호가 켜진' : '이런 상태였던'} 종목이 한 달 뒤 ${dn ? '내려' : '올라'} 있던 비율은 ${Math.round(r[1])}%, 같은 날 비슷한 종목은 ${Math.round(r[2])}%였어요(미국 대형주 2019~2026년).${us ? '' : ' 이 시장의 기록은 아니에요.'}</p>`);
     }
 
     function renderTechPanel(d) {
@@ -6249,35 +6261,15 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         renderTechTargets(d);
         return;
       }
-      const SIG = { 1: { t: '매수', cls: 'bg-emerald-950 text-emerald-300 border-emerald-800' }, '-1': { t: '매도', cls: 'bg-rose-950 text-rose-300 border-rose-800' }, 0: { t: '중립', cls: 'bg-sky-950 text-sky-300 border-sky-800' } };
-      const counted = rows.filter(r => r.sig !== null);
-      const buy = counted.filter(r => r.sig === 1).length, sell = counted.filter(r => r.sig === -1).length, neu = counted.length - buy - sell;
-      const score = counted.length ? (buy - sell) / counted.length : 0;
-      const verdict = score >= 0.45 ? ['강한 매수 우위', 'text-emerald-300'] : score >= 0.15 ? ['매수 우위', 'text-emerald-400'] : score <= -0.45 ? ['강한 매도 우위', 'text-rose-300'] : score <= -0.15 ? ['매도 우위', 'text-rose-400'] : ['중립 · 방향성 약함', 'text-sky-300'];
-      const pos = Math.min(100, Math.max(0, (score + 1) / 2 * 100));
+      const SIG = { 1: { t: '오름', cls: 'bg-emerald-950 text-emerald-300 border-emerald-800' }, '-1': { t: '내림', cls: 'bg-rose-950 text-rose-300 border-rose-800' }, 0: { t: '중립', cls: 'bg-sky-950 text-sky-300 border-sky-800' } };
       const grpName = { trend: '추세', mom: '모멘텀', vol: '거래량·변동성' };
-      const grpLine = ['trend', 'mom', 'vol'].map(g => {
-        const rs = rows.filter(r => r.grp === g && r.sig !== null);
-        const b = rs.filter(r => r.sig === 1).length, s2 = rs.filter(r => r.sig === -1).length;
-        return `<span class="text-[11px] text-slate-400">${grpName[g]} <span class="text-emerald-400 font-bold font-mono-numbers">${b}</span><span class="text-slate-600">/</span><span class="font-mono-numbers">${rs.length - b - s2}</span><span class="text-slate-600">/</span><span class="text-rose-400 font-bold font-mono-numbers">${s2}</span></span>`;
-      }).join('<span class="text-slate-700">·</span>');
-      sum.innerHTML = `<div class="h-full rounded-xl bg-slate-900/70 border border-slate-800 p-3.5">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0"><div class="text-[11px] text-slate-400">기술적 종합 신호 · 지표 ${counted.length}개</div><div class="text-lg font-extrabold leading-tight ${verdict[1]}">${verdict[0]}</div></div>
-          <div class="flex items-center gap-1 text-[11px] font-mono-numbers shrink-0"><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">매수 ${buy}</span><span class="px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">중립 ${neu}</span><span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800">매도 ${sell}</span></div>
-        </div>
-        <div class="relative mt-3"><div class="flex h-1.5 rounded-full overflow-hidden"><div class="bg-rose-500/70" style="width:30%"></div><div class="bg-slate-500/60" style="width:40%"></div><div class="bg-emerald-500/70" style="width:30%"></div></div><div class="absolute -top-1 w-1 h-3.5 bg-white rounded shadow" style="left:calc(${pos.toFixed(1)}% - 2px)"></div></div>
-        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-2.5">${grpLine}<span class="text-[10px] text-slate-600">(매수/중립/매도)</span></div>
-        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">지금 상태를 요약한 것이지 예측이 아니에요. 매수가 매도보다 8개 이상 많아진 뒤 한 달 동안 오른 비율은 55%로, 비슷한 종목과 0.7%p 차이였어요(미국 2019~2026년).</p>
-      </div>`;
+      sum.innerHTML = fourSummaryHtml(d);
 
       grid.innerHTML = ['trend', 'mom', 'vol'].map(g => {
         const rs = rows.filter(r => r.grp === g);
         if (!rs.length) return '';
         const gi = { trend: 'fa-arrow-trend-up', mom: 'fa-gauge-high', vol: 'fa-chart-simple' }[g];
-        const gb = rs.filter(r => r.sig === 1).length, gs = rs.filter(r => r.sig === -1).length;
-        const chips = `<span class="text-emerald-400 font-mono-numbers">▲${gb}</span><span class="text-rose-400 font-mono-numbers">▼${gs}</span>`;
-        return metricGroupHtml(gi, grpName[g], chips, rs.map(r => techRowHtml(r, SIG)).join(''));
+        return metricGroupHtml(gi, grpName[g], g === 'trend' ? '참고용. 위 판정에는 넣지 않아요' : '', rs.map(r => techRowHtml(r, SIG)).join(''));
       }).join('');
 
       // 최근 신호 칩: 캔들 패턴 · MACD 교차 · 52주 신고/신저가
@@ -10438,7 +10430,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       sendBtn.disabled = true;
       const prompt = `${persona.prompt}
 종목: ${d.name} (${d.ticker}), 현재가 ${d.price ? fmtPx(d.price) : '(데이터 없음)'} ${d.change}.
-지표(빈 값은 데이터 없음): P/E ${fmtNum(d.pe)}, PEG ${fmtNum(d.peg)}, ROE ${fmtNum(d.roe, null, '%')}, Short Float ${fmtNum(d.shortFloat, null, '%')}, RSI ${fmtNum(d.rsi)}, SMA20 ${d.sma20Diff}, SMA50 ${d.sma50Diff}, SMA200 ${d.sma200Diff}, 애널리스트 목표가 ${d.targetAvg !== null ? fmtPx(d.targetAvg) : ''}.
+지표(빈 값은 데이터 없음): P/E ${fmtNum(d.pe)}, PEG ${fmtNum(d.peg)}, ROE ${fmtNum(d.roe, null, '%')}, Short Float ${fmtNum(d.shortFloat, null, '%')}, RSI ${fmtNum(d.rsi)}, SMA50 ${d.sma50Diff}, SMA200 ${d.sma200Diff}, 애널리스트 목표가 ${d.targetAvg !== null ? fmtPx(d.targetAvg) : ''}.
 아래 검증 데이터 외의 수치는 지어내지 말고, 모르면 모른다고 답하세요.\n검증 데이터:\n${buildVerifiedDataText(analysisInputs)} 한국어로 간결하게(최대 8문장) 답하고, 투자 권유가 아님을 마지막에 한 줄로 밝히세요.
 질문: ${question}`;
       const r = await askAi(prompt, { grounding: true });
@@ -10524,7 +10516,7 @@ ${log ? `지금까지의 대화:\n${log}\n` : ''}${userText ? `방금 투자자(
 - 수치·사실은 아래 검증 데이터에 있는 것만 인용한다. 없는 수치·뉴스·목표가·실적을 지어내지 말고, 모르면 모른다고 말한다.
 - 마지막 [sum] 줄은 합의된 점과 끝내 갈린 쟁점을 2문장으로 정리하고, 투자 권유가 아님을 밝힌다.
 출력 형식: 한 줄에 발언 하나. \`[발언자id]\` 또는 \`[발언자id>대상id]\` 로 시작 (예: [victor>clara] 클라라님 말씀대로… ). 마지막 줄은 [sum] 로 시작. 설명·마크다운·번호 금지.
-지표(빈 값은 데이터 없음): P/E ${fmtNum(d.pe)}, PEG ${fmtNum(d.peg)}, ROE ${fmtNum(d.roe, null, '%')}, Short Float ${fmtNum(d.shortFloat, null, '%')}, RSI ${fmtNum(d.rsi)}, SMA20 ${d.sma20Diff}, SMA50 ${d.sma50Diff}, SMA200 ${d.sma200Diff}, 애널리스트 목표가 ${d.targetAvg !== null ? fmtPx(d.targetAvg) : ''}.
+지표(빈 값은 데이터 없음): P/E ${fmtNum(d.pe)}, PEG ${fmtNum(d.peg)}, ROE ${fmtNum(d.roe, null, '%')}, Short Float ${fmtNum(d.shortFloat, null, '%')}, RSI ${fmtNum(d.rsi)}, SMA50 ${d.sma50Diff}, SMA200 ${d.sma200Diff}, 애널리스트 목표가 ${d.targetAvg !== null ? fmtPx(d.targetAvg) : ''}.
 검증 데이터:
 ${buildVerifiedDataText(analysisInputs)}`;
     }
@@ -26243,6 +26235,40 @@ ${input}
       window.Advisor = Object.freeze({ CFG, BT, RANGE, WORLD, HEAT, EXIT, EXIT_MIX, SIGREC, heat, range3m, clean, LENS, roll, features, upProb, riskProb, lenses, call, riskTier, sellLine, holding, weight, evaluate });
     })();
   </script>
+  <script id="mod-four">
+    // ===== 네 지표 — window.FourCheck =====
+    // 가장 많이 쓰면서 재는 것이 서로 다른 지표 네 개(이동평균 50·200, RSI 14, MACD 12·26·9, 거래량)만 본다. 순수 함수 모음(DOM·네트워크 금지).
+    // 식은 백테스트(tools/backtest/few_panel.py·few_score.py)와 같고 맞춘 값이 없다. CFG 를 바꾸면 REC 가 무효가 된다(project-docs/ADVISOR_PROTOCOL_5.md). 끝난 일봉만 넣는다
+    (function () {
+      const num = Number.isFinite, CFG = Object.freeze({ fast: 50, slow: 200, rsi: 14, hot: 70, cold: 30, vol: 20, surge: 150, base: 100, days: 5 });
+      // 미국 대형주 2019~2026. fit: 네 지표가 모두 맞은 신호 [횟수, 목표에 먼저 닿은 %, 같은 날 비슷한 종목 %]. now: 지금 상태별 한 달 뒤 [횟수, 그쪽으로 간 %, 비슷한 종목 %](up·mix 는 오른 비율, dn 은 내린 비율)
+      // hot: '하락 추세 속 과열' 한 달 뒤 [횟수, 내려 있던 %, 비슷한 종목 %]
+      const REC = Object.freeze({ fit: { break: [938, 33.6, 34.0], bounce: [634, 41.8, 41.5] }, now: { up2: [159105, 55.4, 55.5], up1: [167829, 55.1, 55.0], mix: [349488, 55.9, 55.9], dn1: [152901, 43.8, 43.7], dn2: [98345, 43.0, 42.7] }, hot: { US: [1191, 57.2, 53.1], KR: [528, 62.1, 55.5], JP: [566, 58.5, 52.7], EU: [652, 54.6, 49.7] } });
+      const ema = (v, p) => { const o = new Array(v.length).fill(null); let s = 0, k = 0, q = null; const a = 2 / (p + 1); for (let i = 0; i < v.length; i++) { if (v[i] === null) continue; if (q === null) { s += v[i]; if (++k === p) o[i] = q = s / p; } else o[i] = q = v[i] * a + q * (1 - a); } return o; };
+      function series(bars) {
+        const b = (bars || []).filter(x => x && num(x.close) && x.close > 0), n = b.length, c = b.map(x => x.close), no = () => new Array(n).fill(null), P = new Float64Array(n + 1), V = new Float64Array(n + 1), rsi = no(); for (let i = 0; i < n; i++) { P[i + 1] = P[i] + c[i]; V[i + 1] = V[i] + (num(b[i].volume) ? b[i].volume : 0); }
+        const sma = p => c.map((_, i) => i + 1 >= p ? (P[i + 1] - P[i + 1 - p]) / p : null); let g = 0, d = 0;
+        for (let i = 1; i < n; i++) { const x = c[i] - c[i - 1], u = Math.max(x, 0), w = Math.max(-x, 0), p = CFG.rsi; if (i <= p) { g += u / p; d += w / p; } else { g = (g * (p - 1) + u) / p; d = (d * (p - 1) + w) / p; } if (i >= p) rsi[i] = d === 0 ? 100 : 100 - 100 / (1 + g / d); }
+        const e = ema(c, 12), f = ema(c, 26), m = c.map((_, i) => e[i] === null || f[i] === null ? null : e[i] - f[i]), s = ema(m, 9);
+        return { n, date: b.map(x => x.date), c, s50: sma(CFG.fast), s200: sma(CFG.slow), rsi, hist: m.map((v, i) => v === null || s[i] === null ? null : v - s[i]), vr: c.map((_, i) => { const a = i >= CFG.vol ? V[i] - V[i - CFG.vol] : 0; return a > 0 ? 100 * (V[i + 1] - V[i]) / (a / CFG.vol) : null; }) };   // 거래량은 오늘을 뺀 앞 20일 평균과 견준다
+      }
+      // i 번째 봉(기본: 마지막)의 값. 200일선이나 MACD 를 낼 수 없으면 null
+      function read(bars, i) { const S = series(bars); if (!num(i)) i = S.n - 1; if (i < 1 || i >= S.n || S.s200[i] === null || S.hist[i - 1] === null) return null; return { date: S.date[i], c: S.c[i], prev: S.c[i - 1], s50: S.s50[i], s200: S.s200[i], rsi: S.rsi[i], hist: S.hist[i], hist1: S.hist[i - 1], vr: S.vr[i] }; }
+      // 지금 상태: 지표마다 1 오르는 쪽 · −1 내리는 쪽 · 0 중립. 예측이 아니라 요약이다
+      function state(x) {
+        const v = { ma: x.c > x.s50 && x.s50 > x.s200 ? 1 : x.c < x.s50 && x.s50 < x.s200 ? -1 : 0, rsi: x.rsi >= 50 && x.rsi < CFG.hot ? 1 : x.rsi > CFG.cold && x.rsi < 50 ? -1 : 0, macd: Math.sign(x.hist), vol: x.vr >= CFG.surge ? Math.sign(x.c - x.prev) : 0 }, a = Object.values(v), up = a.filter(q => q > 0).length, dn = a.filter(q => q < 0).length;
+        return { v, up, dn, lv: up >= 3 && !dn ? 'up2' : dn >= 3 && !up ? 'dn2' : up - dn >= 2 ? 'up1' : dn - up >= 2 ? 'dn1' : 'mix' };
+      }
+      // 자동 작도 신호와 맞는지. dir: 1 상승 모양 · −1 하락 모양(뒤집어 본다), mode: break(돌파·이탈) · bounce(선에서 되돌아 나옴)
+      function fit(x, dir, mode) {
+        const g = (a, b) => dir > 0 ? a > b : a < b, r = dir > 0 ? x.rsi : 100 - x.rsi, v = mode === 'break' ? { ma: g(x.c, x.s50) && g(x.s50, x.s200), rsi: r >= 50 && r < CFG.hot, macd: g(x.hist, 0), vol: x.vr >= CFG.surge } : { ma: g(x.s50, x.s200), rsi: r < 50, macd: g(x.hist, x.hist1), vol: x.vr >= CFG.base };
+        const n = Object.values(v).filter(Boolean).length; return { v, n, all: n === 4 };
+      }
+      // '하락 추세 속 과열': 종가가 200일선 아래인데 RSI 14 가 70을 넘은 상태가 '새로' 된 날. 닷새 늦게 봐도 성적이 비슷해서 닷새까지 알린다. 200일선을 낼 수 없으면 null
+      function hot(bars) { const S = series(bars), n = S.n; if (!n || S.s200[n - 1] === null) return null; let was = false, at = -1; for (let i = CFG.rsi; i < n; i++) { const on = S.s200[i] !== null && S.c[i] < S.s200[i] && S.rsi[i] > CFG.hot; if (on && !was) at = i; was = on; } const ago = at < 0 ? null : n - 1 - at; return { on: was, date: at < 0 ? null : S.date[at], ago, fresh: ago !== null && ago <= CFG.days, rsi: S.rsi[n - 1] }; }
+      window.FourCheck = Object.freeze({ CFG, REC, series, read, state, fit, hot });
+    })();
+  </script>
   <script id="mod-advisor-ui">
     // ===== 검증된 조언 카드 — window.AdvisorUI =====
     // 종목 요약 탭 맨 위(#ovAdvice). 엔진(window.Advisor)에 '끝난 일봉'만 넣고, 화면에는 봉인 구간에서 실제로 그랬던 비율(Advisor.BT)을 적는다. 예상 확률 숫자는 적지 않는다.
@@ -26295,7 +26321,14 @@ ${input}
           <details class="adv-d"><summary>이 신호를 얼마나 믿어도 되나요?</summary><ul class="adv-n"><li><b>맞은 것</b> 미국·한국·일본·유럽과 1980~1999년 미국에서 모두 아무 때나 판 것보다 조금 나았어요. 매도 규칙 134가지 중 여러 시장에서 확인된 것은 과열 지표로 파는 방법뿐이에요.</li><li><b>확실하지 않은 것</b> 네 시장을 합쳐야 차이가 확인돼요. 미국 2019~2026년만 보면 우연과 구별되지 않아요. 이득의 절반 넘게가 2020년과 2022년에 산 경우에서 나왔고, 2024~2025년에는 거의 없었어요.</li><li><b>승률에 속지 마세요</b> 이 신호에 판 거래는 ${E.win}%가 이익이었어요. 하지만 오른 직후에 파니까 당연히 높게 나와요. 무작위로 만든 가격에서도 71%였어요. 이익은 평균 ${sg(E.up)}%, 손실은 평균 ${sg(E.dn)}%로 손실이 더 컸어요.</li><li><b>틀릴 때</b> 꼭대기를 맞히지는 못해요. 판 뒤 한 달이 지났을 때 더 내려가 있던 경우는 ${E.fell}%였어요.</li><li><b>오래 들 종목이라면</b> 팔지 않고 1년 들고 있었을 때는 평균 ${sg(E.hold)}%였어요. 신호까지 걸린 기간은 평균 ${E.days}거래일이라, 판 돈을 다시 투자하지 않으면 들고 있는 편이 나았어요.</li>${us ? '<li><b>손절</b> 지표로 손절하는 방법도 신호마다 시험했지만, 단순한 비율 손절보다 큰 손실을 뚜렷이 더 줄인 것은 없었어요. 그래서 손절은 파는 선을 그대로 써요.</li>' : ''}</ul>
           ${us ? `<div class="adv-t"><table><thead><tr><th scope="col">방법</th><th scope="col">1년 평균</th><th scope="col">가장 나쁜 5%</th><th scope="col">보유</th></tr></thead><tbody>${tr('팔지 않고 1년', X.hold)}${tr(`파는 선만 (${STYLE[style][0]})`, X[style][0])}${tr(`파는 선 + 과열 매도 (${STYLE[style][0]})`, X[style][1])}</tbody></table></div><p>판 돈은 S&amp;P 500 종목들에 고르게 넣은 값이에요. 가장 나쁜 5%가 줄어든 것은 대부분 그 종목을 짧게 들고 있었기 때문이에요. 위험을 줄이는 효과만 보면 처음부터 적게 사는 쪽이 나았어요.</p>` : ''}</details>`;
       }
-      const recHtml = () => `<details class="adv-d"><summary>차트 기법 40가지는 맞았나요?</summary><p>신호가 켜진 뒤 한 달을 같은 날 비슷하게 출렁이는 종목과 견주었어요(미국 2019~2026년). 작은 숫자가 그 차이예요. 대부분 1%p 안팎이고, 다른 시장까지 통과한 매수·매도 신호는 하나도 없었어요. 매도 신호가 떠도 대부분 절반 넘게 올랐어요.</p><div class="adv-t"><table><thead><tr><th scope="col">기법</th><th scope="col">매수 → 오름</th><th scope="col">매도 → 내림</th></tr></thead><tbody>${A.SIGREC.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}%<small>${sg(r[2])}</small></td><td>${r[3]}%<small>${sg(r[4])}</small></td></tr>`).join('')}</tbody></table></div><p>'추세+RSI' 매도(200일선 아래에서 RSI 70 초과)는 다섯 자료에서 모두 맞는 쪽이었지만, 처음 고를 때 기준을 넘지 못해 아직 신호로 쓰지 않아요.</p></details>`;
+      // 하락 추세 속 과열(5차, project-docs/ADVISOR_PROTOCOL_5.md): 켜진 지 닷새 안일 때만 보여 준다. 파는 선·과열 매도와 따로 본다
+      function coldHtml(q, k, pos) {
+        if (!q || !q.fresh) return ''; const r = window.FourCheck.REC.hot[k];
+        return `<div class="adv-h"><h3>하락 추세 속 과열</h3><span class="pf-sub">${q.date}에 켜짐</span></div><p class="adv-st" data-s="sell"><b>새로 사지 않는 자리예요</b> <span>${q.on ? '주가가 200일선 아래인데 RSI가 70을 넘었어요.' : '켜진 날 주가가 200일선 아래인데 RSI가 70을 넘었어요. 지금은 그 상태가 아니지만 닷새까지는 조심할 자리로 봐요.'}${pos ? ' 들고 있다면 위의 파는 선을 확인하세요.' : ''}</span></p>
+          <div class="adv-r"><span class="n">한 달 뒤 내려 있음</span><b class="pf-num">${pc(r[1])}</b><span class="bar" role="img" aria-label="${pc(r[1])}, 비슷한 종목 ${pc(r[2])}"><i style="width:${r[1]}%"></i><u style="left:${r[2]}%"></u></span><span class="s"><span>같은 날 비슷하게 움직이던 종목은 ${pc(r[2])}</span><span>${k === 'US' ? '미국' : MN[k]} 대형주 2019~2026년 ${r[0].toLocaleString('ko-KR')}번</span></span></div>
+          <p class="pf-note" style="margin-top:0">처음 보는 시장 다섯 곳(미국 중형주·캐나다·호주·인도·홍콩)에서 모두 같은 쪽이었고, 합치면 비슷한 종목보다 4~5%p 더 자주 내렸어요. ${k === 'US' ? '미국 대형주만 떼어 보면 차이가 확실하지 않아요. ' : ''}열 번 중 네댓 번은 반대로 올랐으니 이것만 보고 팔지는 마세요.</p>`;
+      }
+      const recHtml = () => `<details class="adv-d"><summary>차트 기법 40가지는 맞았나요?</summary><p>신호가 켜진 뒤 한 달을 같은 날 비슷하게 출렁이는 종목과 견주었어요(미국 2019~2026년). 작은 숫자가 그 차이예요. 대부분 1%p 안팎이고, 처음 시험에서 다른 시장까지 통과한 매수·매도 신호는 하나도 없었어요. 매도 신호가 떠도 대부분 절반 넘게 올랐어요.</p><div class="adv-t"><table><thead><tr><th scope="col">기법</th><th scope="col">매수 → 오름</th><th scope="col">매도 → 내림</th></tr></thead><tbody>${A.SIGREC.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}%<small>${sg(r[2])}</small></td><td>${r[3]}%<small>${sg(r[4])}</small></td></tr>`).join('')}</tbody></table></div><p>'추세+RSI' 매도(200일선 아래에서 RSI 70 초과)는 처음 고를 때 기준을 넘지 못했지만, 처음 보는 시장 다섯 곳으로 다시 시험해 통과했어요. 켜지면 이 카드에 '하락 추세 속 과열'로 따로 알려 드려요.</p></details>`;
       function rangeHtml(r) {
         const g = r.range; if (!g) return ''; const d = v => `${v >= r.price ? '+' : '−'}${Math.abs((v / r.price - 1) * 100).toFixed(0)}%`;
         return `<div class="adv-h"><h3>3개월 뒤 가격 범위</h3><span class="pf-sub">3번 중 2번은 이 안이었어요</span></div><div class="pf-tiles"><div class="pf-tile"><span class="pf-sub">아래</span><b class="pf-num">${fmtPx(g.lo)}</b><span class="pf-sub">지금보다 ${d(g.lo)}</span></div><div class="pf-tile"><span class="pf-sub">위</span><b class="pf-num">${fmtPx(g.hi)}</b><span class="pf-sub">지금보다 ${d(g.hi)}</span></div></div><p class="pf-note" style="margin-top:0">차트만으로 계산했어요. 실제로 범위 안에 든 비율은 1980~1999년 66%(해마다 55~79%), 2019~2026년 67%였어요. 나머지는 위나 아래로 벗어났고, 어느 쪽일지는 알 수 없어요.</p>`;
@@ -26304,7 +26337,7 @@ ${input}
         const r = L.r, k = L.m[0], W = A.WORLD[k], t = W[r.risk3m], T = { high: ['크게 빠질 위험이 큰 편이에요', '석 달 안에 10% 넘게 빠지는 일이 평균보다 잦았어요. 사더라도 평소보다 적게 사는 구간이에요.'], mid: ['위험은 보통이에요', '크게 빠질 위험이 평균에 가까워요.'], low: ['차분한 종목이에요', '크게 빠지는 일이 평균보다 적었어요. 오를지는 알려 주지 못해요.'] }[r.risk3m];
         return shell(`${MN[k]} 대형주 ${W.n}종목 검증 · 2019~2026년`, `<p class="ov-say"><b>${T[0]}</b><span>${T[1]}</span></p><p class="pf-sub">이런 종목이 과거에 실제로 그랬던 비율 <span>(세로선은 전체 평균)</span></p>
           ${row('3개월 안에 10% 넘게 빠짐', { ...t, v: [] }, W.all, -1, `<span>${MN[k]} 종목의 ${t.share}%가 이 등급</span>`)}
-          ${heatHtml(L.heat, k, L.pos, false)}${recHtml()}<details class="adv-d"><summary>언제 맞고 언제 틀렸나요?</summary><ul class="adv-n"><li><b>잘 맞는 것</b> 어느 종목이 더 크게 빠질지. 미국 자료로 만든 규칙을 ${MN[k]} 종목에 처음 써 봤는데도 등급 순서가 맞았어요.</li><li><b>틀릴 때</b> 시장이 한꺼번에 무너질 때. '차분한 종목'도 가장 나빴던 해에는 ${W.low.hi}%가 10% 넘게 빠졌어요.</li><li><b>못 맞히는 것</b> 오를지 내릴지. 차트 지표만으로 1년 뒤 방향을 맞히는 방법도 시험했지만 어느 시장에서도 통과하지 못했어요.</li></ul></details>
+          ${coldHtml(L.cold, k, L.pos)}${heatHtml(L.heat, k, L.pos, false)}${recHtml()}<details class="adv-d"><summary>언제 맞고 언제 틀렸나요?</summary><ul class="adv-n"><li><b>잘 맞는 것</b> 어느 종목이 더 크게 빠질지. 미국 자료로 만든 규칙을 ${MN[k]} 종목에 처음 써 봤는데도 등급 순서가 맞았어요.</li><li><b>틀릴 때</b> 시장이 한꺼번에 무너질 때. '차분한 종목'도 가장 나빴던 해에는 ${W.low.hi}%가 10% 넘게 빠졌어요.</li><li><b>못 맞히는 것</b> 오를지 내릴지. 차트 지표만으로 1년 뒤 방향을 맞히는 방법도 시험했지만 어느 시장에서도 통과하지 못했어요.</li></ul></details>
           <p class="pf-note"><span>${r.asOf} 종가까지로 계산했어요.</span> <span>지금 남아 있는 대형주로만 검증해서 실제 위험은 더 클 수 있어요. 중소형주에는 맞지 않을 수 있어요.</span> <span>파는 선과 비중은 미국 종목으로만 확인해서 보여 드리지 않아요.</span> <span>과거 비율이지 약속이 아니에요. 투자 결정은 직접 하세요.</span></p>`);
       }
       function planHtml(r, x, pos) {
@@ -26355,7 +26388,7 @@ ${input}
           <p class="pf-sub">이런 종목이 과거에 실제로 그랬던 비율 <span>(세로선은 전체 평균)</span></p>
           ${row('3개월 안에 10% 넘게 빠짐', B.dn[r.risk3m], B.dn.all, i)}${row('3개월 안에 10% 넘게 오름', B.up[u], B.up.all, i)}${row('1년 뒤 산 값보다 오름', B.y1[r.call], B.y1.all, i, `<span>SPY는 ${pc(B.y1.spy)}</span>`)}
           ${r.call === 'calm' ? '<p class="pf-note" style="margin-top:0">1년 뒤 비율의 차이는 통계로 확정되지 않았어요.</p>' : r.call === 'wild' ? '<p class="pf-note" style="margin-top:0">출렁이는 종목은 오른 비율이 낮은 대신, 오를 때 크게 올라 평균 수익은 낮지 않았어요.</p>' : ''}
-          ${rangeHtml(r)}${planHtml(r, L.x, L.pos)}${heatHtml(L.heat, 'US', L.pos, true)}${recHtml()}${lensHtml(r)}${proofHtml(r, i)}
+          ${rangeHtml(r)}${planHtml(r, L.x, L.pos)}${coldHtml(L.cold, 'US', L.pos)}${heatHtml(L.heat, 'US', L.pos, true)}${recHtml()}${lensHtml(r)}${proofHtml(r, i)}
           <p class="pf-note"><span>${r.asOf} 종가까지로 계산했어요.</span> <span>상장폐지된 일부 회사는 자료를 구하지 못해 실제 위험은 조금 더 클 수 있어요.</span> <span>과거 비율이지 약속이 아니에요. 투자 결정은 직접 하세요.</span></p>`);
         el.querySelectorAll('details').forEach((d, n) => { if (open[n]) d.open = true; });
       }
@@ -26365,7 +26398,7 @@ ${input}
         if (/^\^|=|-USD$/.test(sym) || (!M && /\.[A-Z]{1,3}$/.test(sym))) { last = { sym, t: Date.now(), msg: NO }; draw(); return; }
         if (M) {
           el.innerHTML = plain('과거 자료와 견주어 보는 중이에요.'); const [x, s] = await Promise.all([load(sym, '2y'), load(M[1], '2y')]); if (me !== turn) return; const b = x && A.clean(x.bars), r = b && s ? A.evaluate(b, s.bars, {}) : null;
-          last = !x || !s ? { sym, t: Date.now() - TTL + 20000, msg: '시세를 받지 못했어요. 잠시 뒤 다시 열어 주세요.' } : x.type !== 'EQUITY' ? { sym, t: Date.now(), msg: NO } : !b ? { sym, t: Date.now(), msg: '최근 1년 안에 분할이 덜 반영됐거나 거래가 멈춘 시세가 있어 판단하지 않아요.' } : r.ok ? { sym, t: Date.now(), r, m: M, heat: A.heat(b), x, pos: position(sym, x) } : { sym, t: Date.now(), msg: r.reason === 'spy' ? '비교할 시장 지수 시세를 받지 못했어요.' : WHY[r.reason] || WHY.short }; draw(); return;
+          last = !x || !s ? { sym, t: Date.now() - TTL + 20000, msg: '시세를 받지 못했어요. 잠시 뒤 다시 열어 주세요.' } : x.type !== 'EQUITY' ? { sym, t: Date.now(), msg: NO } : !b ? { sym, t: Date.now(), msg: '최근 1년 안에 분할이 덜 반영됐거나 거래가 멈춘 시세가 있어 판단하지 않아요.' } : r.ok ? { sym, t: Date.now(), r, m: M, heat: A.heat(b), cold: window.FourCheck.hot(b), x, pos: position(sym, x) } : { sym, t: Date.now(), msg: r.reason === 'spy' ? '비교할 시장 지수 시세를 받지 못했어요.' : WHY[r.reason] || WHY.short }; draw(); return;
         }
         el.innerHTML = plain('과거 자료와 견주어 보는 중이에요.'); const h = held(sym), age = h && h.firstDate ? (Date.now() - Date.parse(h.firstDate)) / 31557600000 : 0, range = age > 4.8 ? '10y' : age > 1.8 ? '5y' : '2y';
         const [x, s, v] = await Promise.all([load(sym, range), load('SPY', '2y'), load('^VIX', '2y')]); if (me !== turn) return;
@@ -26373,7 +26406,7 @@ ${input}
         if (!x || !s) last = { sym, t: Date.now() - TTL + 20000, msg: '시세를 받지 못했어요. 잠시 뒤 다시 열어 주세요.' };
         else if (!x.type || !x.cur) last = { sym, t: Date.now() - TTL + 20000, msg: '종목 종류를 확인하지 못해 판단하지 않아요. 잠시 뒤 다시 열어 주세요.' };
         else if (x.type !== 'EQUITY' || x.cur !== 'USD') last = { sym, t: Date.now(), msg: NO };
-        else { const r = A.evaluate(x.bars, s.bars, { vix, style, fund: { pe: same ? f.pe : null, pb: same ? f.pBook : null, roePct: f.roe, dePct: f.debtToEquity, roaPct: f.roa } }); last = r.ok ? { sym, t: Date.now(), r, x, vix, in: SP500.has(sym), pos: position(sym, x), heat: A.heat(x.bars) } : { sym, t: Date.now(), msg: WHY[r.reason] || WHY.short }; }
+        else { const r = A.evaluate(x.bars, s.bars, { vix, style, fund: { pe: same ? f.pe : null, pb: same ? f.pBook : null, roePct: f.roe, dePct: f.debtToEquity, roaPct: f.roa } }); last = r.ok ? { sym, t: Date.now(), r, x, vix, in: SP500.has(sym), pos: position(sym, x), heat: A.heat(x.bars), cold: window.FourCheck.hot(x.bars) } : { sym, t: Date.now(), msg: WHY[r.reason] || WHY.short }; }
         draw();
       }
       document.addEventListener('click', e => { const b = e.target.closest('[data-adv-style]'); if (!b) return; style = b.dataset.advStyle; try { localStorage.setItem(KEY, style); } catch (err) { /* 저장 못 해도 화면은 바뀐다 */ } draw(true); const n = document.querySelector(`[data-adv-style="${style}"]`); if (n) n.focus({ preventScroll: true }); });
@@ -26480,8 +26513,16 @@ ${input}
         return `<div class="adv-r"><span class="n">${t[0]}</span><b class="pf-num">${Math.round(t[1])}%</b><span class="bar" role="img" aria-label="${Math.round(t[1])}%, 비슷한 종목 ${Math.round(t[2])}%"><i style="width:${t[1]}%"></i><u style="left:${t[2]}%"></u></span><span class="s"><span>같은 날 비슷하게 움직이던 종목은 ${Math.round(t[2])}%</span><span>미국 대형주 2019~2026년 ${cnt(t[3])}번${/^[A-Z]{1,5}(-[A-Z])?$/.test(sym) ? '' : '. 이 시장의 기록은 아니에요.'}</span></span></div>
           <p class="pf-note" style="margin-top:0">${(dir > 0 ? b[5] : s[0] < 500) ? '드문 모양이라 더 나은지 아닌지 가를 수 없었어요.' : dir > 0 ? '이 모양을 보고 사서 더 벌지는 못했어요. 살지 말지는 다른 근거로 정하고, 이 선은 가격을 정할 때 쓰세요.' : '비슷하게 움직이던 종목과 뚜렷한 차이는 없었어요.'}</p>`;
       }
+      // 많이 쓰는 지표 네 개가 이 신호와 맞는지. 넷이 다 맞은 신호에만 성적을 붙인다
+      function four(C, m, g) {
+        const Q = window.FourCheck, p = plan(g), e = g.fired; if (!Q || !p) return ''; const x = Q.read(m.ix.slice(0, (e ? e.j : m.r.s.i) + 1).map(i => C.hist[i])); if (!x) return ''; const f = Q.fit(x, p.dir, p.mode), brk = p.mode === 'break', up = p.dir > 0;
+        const li = (k, n, v, w) => `<li${f.v[k] ? ' data-ok' : ''}><span>${n}</span> <b class="pf-num">${v}</b> <small>${f.v[k] ? '맞음' : '안 맞음'}, 기준은 ${w}</small></li>`;
+        const say = brk ? [up ? '종가 > 50일선 > 200일선' : '종가 < 50일선 < 200일선', up ? '50~70' : '30~50', up ? '0보다 큼' : '0보다 작음', '150% 이상'] : [up ? '50일선 > 200일선' : '50일선 < 200일선', up ? '50 미만(쉬어 감)' : '50 초과(되오름)', up ? '전날보다 커짐' : '전날보다 작아짐', '100% 이상'], ma = x.s50 > x.s200 ? '50일선이 위' : '200일선이 위', r = Q.REC.fit[p.mode];
+        return `<div class="adv-h"><h3>지표 확인</h3><span class="pf-sub">${e ? '신호가 난 날' : '아직 신호 전이라 지금 값'} · ${up ? '오르는 쪽' : '내리는 쪽'} 기준 4개 중 ${f.n}개 맞음</span></div><ul class="adv-c al-c">${li('ma', '이동평균', ma, say[0])}${li('rsi', 'RSI', x.rsi.toFixed(0), say[1])}${li('macd', 'MACD 막대', `${x.hist > 0 ? '+' : '−'}${Math.abs(x.hist).toFixed(2)}`, say[2])}${li('vol', '거래량', x.vr ? `${x.vr.toFixed(0)}%` : '없음', say[3])}</ul>
+          <p class="pf-note" style="margin-top:0">${e && f.all && up ? `넷이 모두 맞은 ${brk ? '돌파' : '반등'}은 ${Math.round(r[1])}%가 목표에 먼저 닿았어요. 같은 날 비슷한 종목도 ${Math.round(r[2])}%라 더 낫지는 않았어요(미국 대형주 2019~2026년 ${cnt(r[0])}번).` : `${e ? '' : '신호가 난 날 값으로 다시 확인해요. '}지표가 맞는 신호만 골라도 비슷한 종목보다 더 잘 맞지는 않았어요. 신호가 어긋나 있는지 살피는 데 쓰세요.`}</p>`;
+      }
       function table() {
-        const L = REC.line; return `<details class="adv-d"><summary>자동으로 그은 선은 얼마나 맞았나요?</summary><ul class="adv-n"><li><b>선 자체</b> 세 번 이상 닿은 선에 다시 닿은 뒤 튄 비율은 ${L[1]}%였어요. 일부러 위아래로 옮긴 가짜 선은 ${L[2]}%였어요(${cnt(L[0])}번).</li><li><b>모양</b> 모양마다 방향과 매매 계획을 나눠 49가지를 시험했는데, 여러 시장과 시기에서 모두 확인된 것은 하나도 없었어요. 하락 추세선 돌파는 2018년까지는 조금 나았지만 그 뒤로는 아니었어요.</li><li><b>손절 자리</b> 돌파한 뒤 손절을 모양 아래에 두는 것과 선 바로 아래에 두는 것 가운데, 여러 시장에서 확인될 만큼 나은 쪽은 없었어요.</li></ul>
+        const L = REC.line, K = window.FourCheck ? window.FourCheck.REC.fit : null; return `<details class="adv-d"><summary>자동으로 그은 선은 얼마나 맞았나요?</summary><ul class="adv-n"><li><b>선 자체</b> 세 번 이상 닿은 선에 다시 닿은 뒤 튄 비율은 ${L[1]}%였어요. 일부러 위아래로 옮긴 가짜 선은 ${L[2]}%였어요(${cnt(L[0])}번).</li><li><b>모양</b> 모양마다 방향과 매매 계획을 나눠 49가지를 시험했는데, 여러 시장과 시기에서 모두 확인된 것은 하나도 없었어요. 하락 추세선 돌파는 2018년까지는 조금 나았지만 그 뒤로는 아니었어요.</li><li><b>손절 자리</b> 돌파한 뒤 손절을 모양 아래에 두는 것과 선 바로 아래에 두는 것 가운데, 여러 시장에서 확인될 만큼 나은 쪽은 없었어요.</li>${K ? `<li><b>지표로 거르기</b> 이동평균·RSI·MACD·거래량이 모두 맞는 신호만 골라도 목표에 먼저 닿은 비율은 돌파 ${Math.round(K.break[1])}%(비슷한 종목 ${Math.round(K.break[2])}%), 반등 ${Math.round(K.bounce[1])}%(${Math.round(K.bounce[2])}%)였어요. 지표 3~4개를 섞는 다섯 가지 방법이 모두 그랬어요.</li><li><b>더 좋은 선 고르기</b> 다섯 번 이상 닿은 선, 석 달 이상 이어진 선, 이동평균과 겹친 선도 일부러 옮긴 가짜 선보다 낫지 않았어요.</li>` : ''}</ul>
           <div class="adv-t"><table><thead><tr><th scope="col">모양 (살 때)</th><th scope="col">횟수</th><th scope="col">목표에 먼저</th><th scope="col">비슷한 종목</th><th scope="col">평균 손익</th><th scope="col">비슷한 종목</th></tr></thead><tbody>${Object.keys(REC).filter(k => k !== 'line').map(k => { const b = REC[k][0]; return `<tr><th scope="row">${two(NM, k, 1)}${b[5] ? ' *' : ''}</th><td>${cnt(b[0])}</td><td>${Math.round(b[1])}%</td><td>${Math.round(b[2])}%</td><td>${b[3].toFixed(2)}</td><td>${b[4].toFixed(2)}</td></tr>`; }).join('')}</tbody></table></div>
           <p>평균 손익은 잃을 폭을 1로 본 값이에요. *는 드물어서 가를 수 없는 모양이에요. 미국 대형주 2019~2026년, 수수료 0.05%씩, 손절·목표·63일 중 먼저 오는 것에 판 결과예요.</p></details>`;
       }
@@ -26494,13 +26535,15 @@ ${input}
         const t = trendSay(m.r.s.trend), g = cur(C, m), z = m.r.bars[m.r.s.i], G = gran(C), day = z.t ? new Date((z.t + (C.hist.off || 0) + 3600) * 1000).toISOString().slice(0, 10) : z.date;
         el.innerHTML = `<section class="pf-card adv al">${head(`${esc(C.ticker)} ${{ D: '일봉', W: '주봉', M: '월봉', Q: '3개월봉' }[G] || iv.name} · ${G === 'W' ? `${day.slice(5)} 주` : G === 'M' || G === 'Q' ? day.slice(0, 7) : z.date + (z.hm ? ' ' + z.hm : '')}까지${done(C).open ? ' (끝나지 않은 봉은 뺐어요)' : ''}`)}<p class="ov-say"><b>${t[0]}</b><span>${t[1]}</span></p>
           ${m.g.length > 1 ? `<div class="al-tabs" role="group" aria-label="찾은 모양">${m.g.map(x => `<button type="button" data-al="${esc(x.id)}" aria-pressed="${x === g}">${two(NM, x.kind, x.dir)}<small>${status(x, m.r.s.i, unit)}</small></button>`).join('')}</div>` : ''}
-          ${g ? `<div class="al-b"><h4>${two(NM, g.kind, g.dir)} <span class="pf-sub">${status(g, m.r.s.i, unit)}</span></h4>${g.fired && !['double', 'hs'].includes(g.kind) ? '' : `<p class="pf-note" style="margin:0 0 .75rem">${two(SAY, g.kind, g.dir)}</p>`}${planHtml(C, m, g, C.interval === 'D')}</div>` : '<p class="pf-note">지금은 뚜렷한 모양이 없어요. 이럴 때는 억지로 자리를 찾지 않는 편이 나아요.</p>'}
+          ${g ? `<div class="al-b"><h4>${two(NM, g.kind, g.dir)} <span class="pf-sub">${status(g, m.r.s.i, unit)}</span></h4>${g.fired && !['double', 'hs'].includes(g.kind) ? '' : `<p class="pf-note" style="margin:0 0 .75rem">${two(SAY, g.kind, g.dir)}</p>`}${planHtml(C, m, g, C.interval === 'D')}${C.interval === 'D' ? four(C, m, g) : ''}</div>` : '<p class="pf-note">지금은 뚜렷한 모양이 없어요. 이럴 때는 억지로 자리를 찾지 않는 편이 나아요.</p>'}
           ${table()}</section>`;
       }
       function toggle() { const C = CH; if (CHS.host) return; if (C === CH_ALL[0]) { main = !main; try { localStorage.setItem(KEY, main ? '1' : '0'); } catch (e) { /* 이번에만 적용 */ } render(); } else C.linesOn = !C.linesOn; chSyncToolbar(); if (C.hist.length) chDraw(); }
       document.addEventListener('click', ev => { const b = ev.target.closest('#chLines [data-al]'); if (!b) return; const k = b.dataset.al; if (k === 'toggle') { chWith(CH_ALL[0], toggle); const t = document.querySelector('#chLines [data-al="toggle"]'); if (t) t.focus({ preventScroll: true }); return; } const C = CH_ALL[0]; pick[C.ticker + C.interval] = k; render(); chWith(C, chDraw); const f = document.querySelector(`#chLines [data-al="${CSS.escape(k)}"]`); if (f) f.focus({ preventScroll: true }); });
-      window.LinesUI = { draw, range, render, toggle, on, model, done, mute: false };
-      const css = document.createElement('style'); css.textContent = `.al .adv-h h3 { margin-right: auto; } .al-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; } .al-tabs button { display: grid; text-align: left; padding: .5rem .75rem; border: 1px solid var(--ui-line); border-radius: .625rem; font-size: .8125rem; font-weight: 600; color: var(--ui-sub); min-height: 2.75rem; } .al-tabs button[aria-pressed="true"] { border-color: var(--ui-accent); color: var(--ui-text); } .al-tabs small { font-size: .75rem; font-weight: 400; color: var(--ui-sub); } .al-b h4 { font-size: .9375rem; font-weight: 700; margin: .75rem 0 .25rem; } .al-b .adv-r { margin-top: .75rem; }`; document.head.appendChild(css);
+      // 일봉 배열에서 끝난 봉만(다른 모듈이 지표를 낼 때 쓴다)
+      const closed = h => h && h.length ? h.slice(0, done({ interval: 'D', hist: h }).n) : [];
+      window.LinesUI = { draw, range, render, toggle, on, model, done, closed, mute: false };
+      const css = document.createElement('style'); css.textContent = `.al .adv-h h3 { margin-right: auto; } .al-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; } .al-tabs button { display: grid; text-align: left; padding: .5rem .75rem; border: 1px solid var(--ui-line); border-radius: .625rem; font-size: .8125rem; font-weight: 600; color: var(--ui-sub); min-height: 2.75rem; } .al-tabs button[aria-pressed="true"] { border-color: var(--ui-accent); color: var(--ui-text); } .al-tabs small { font-size: .75rem; font-weight: 400; color: var(--ui-sub); } .al-b h4 { font-size: .9375rem; font-weight: 700; margin: .75rem 0 .25rem; } .al-b .adv-r { margin-top: .75rem; } .al-c li[data-ok] { border-color: var(--ui-accent); } .al-c li[data-ok] small { color: var(--ui-text); }`; document.head.appendChild(css);
     })();
   </script>
   <script id="mod-overview">
@@ -31667,39 +31710,38 @@ ${input}
         const P = (window.StockOverview && window.StockOverview.PART) || {};
         return `[앱 규칙 신호] 판정 ${VW[r.v] || r.v}, 점수 ${r.sc}. 점수 근거: ${r.p.filter(x => x[1]).map(x => `${P[x[0]] || x[0]} ${x[1] > 0 ? '+' : ''}${x[1]}`).join(', ')}. 가격대: ${r.lv ? `지지 ${r2(r.lv.support)}, 매수 ${r2(r.lv.buy)}, 손절 ${r2(r.lv.stop)}, 목표 ${r2(r.lv.sell)}` : '없음'}. 표시: ${r.f.map(x => FLAG[x] || x).join(', ') || '없음'}`;
       }
-      function facts(h) {
+      // 지표는 네 가지(이동평균 50·200, RSI, MACD, 거래량)만 넘긴다. ATR·52주·수익률은 가격의 크기를 재는 값이라 둔다. 끝난 봉만 본다
+      function facts(all) {
+        const h = window.LinesUI ? window.LinesUI.closed(all) : all; if (h.length < 30) return { 기준일: null, 비고: '일봉 부족' };
         const n = h.length, cl = h.map(b => b.close), last = cl[n - 1], ret = k => n > k ? r2((last / cl[n - 1 - k] - 1) * 100) : null, sm = p => n >= p ? smaSeries(cl, p)[n - 1] : null;
-        const m = macdSeries(cl), bb = bollingerSeries(cl, 20, 2), at = TA.atr(h, 14)[n - 1], w = h.slice(-252), hi = Math.max(...w.map(b => b.high)), lo = Math.min(...w.map(b => b.low)), v20 = h.slice(-20).reduce((a, b) => a + (b.volume || 0), 0) / 20, L0 = h[n - 1], s20 = sm(20), s50 = sm(50), s200 = sm(200), gap = s => s ? r2((last / s - 1) * 100) : null;
-        return { 기준일: L0.date, 종가: r2(last), 수익률_퍼센트: { '5일': ret(5), '20일': ret(20), '60일': ret(60), '120일': ret(120), '250일': ret(250) }, 이동평균: { '20일': r2(s20), '50일': r2(s50), '200일': r2(s200), '20일선대비': gap(s20), '50일선대비': gap(s50), '200일선대비': gap(s200) }, RSI14: r2(rsiSeries(cl, 14)[n - 1]), MACD: { 선: r2(m.macd[n - 1]), 시그널: r2(m.signal[n - 1]), 히스토그램: r2(m.hist[n - 1]), 전봉: r2(m.hist[n - 2]) }, 볼린저: { 상단: r2(bb.upper[n - 1]), 하단: r2(bb.lower[n - 1]) }, ATR14: r2(at), ATR_퍼센트: r2(at / last * 100), '52주': { 고점: r2(hi), 저점: r2(lo), 고점대비: r2((last / hi - 1) * 100) }, 거래량_대_20일평균: v20 ? r2(L0.volume / v20) : null };
+        const m = macdSeries(cl), at = TA.atr(h, 14)[n - 1], w = h.slice(-252), hi = Math.max(...w.map(b => b.high)), lo = Math.min(...w.map(b => b.low)), L0 = h[n - 1], s50 = sm(50), s200 = sm(200), gap = s => s ? r2((last / s - 1) * 100) : null, x = window.FourCheck.read(h), st = x && window.FourCheck.state(x), SD = { 1: '오르는 쪽', '-1': '내리는 쪽', 0: '중립' }, hot = window.FourCheck.hot(h);
+        return { 기준일: L0.date, 종가: r2(last), 수익률_퍼센트: { '5일': ret(5), '20일': ret(20), '60일': ret(60), '120일': ret(120), '250일': ret(250) }, 이동평균: { '50일': r2(s50), '200일': r2(s200), '50일선대비': gap(s50), '200일선대비': gap(s200) }, RSI14: r2(rsiSeries(cl, 14)[n - 1]), MACD: { 선: r2(m.macd[n - 1]), 시그널: r2(m.signal[n - 1]), 히스토그램: r2(m.hist[n - 1]), 전봉: r2(m.hist[n - 2]) }, 거래량_대_앞20일평균_퍼센트: x && x.vr ? r2(x.vr) : null, 네지표_상태: st ? { 이동평균: SD[st.v.ma], RSI: SD[st.v.rsi], MACD: SD[st.v.macd], 거래량: SD[st.v.vol] } : null, 하락추세속_과열신호: hot && hot.fresh ? hot.date : '없음', ATR14: r2(at), ATR_퍼센트: r2(at / last * 100), '52주': { 고점: r2(hi), 저점: r2(lo), 고점대비: r2((last / hi - 1) * 100) } };
       }
       const cur = sym => analysisInputs && currentAnalysisData && analysisInputs.upperTicker === sym ? { inp: analysisInputs, d: currentAnalysisData, h: arr(analysisInputs.history) } : null;
-      const stockText = (sym, c) => `[종목] ${c.d.name || sym} (${sym}), 통화 ${activeCurrency}, 섹터 ${c.d.sector || '-'} / 산업 ${c.d.industry || '-'}\n${ruleText(sym)}\n[앱이 받은 시세·재무]\n${buildVerifiedDataText(c.inp).replace(/\d+\.\d{3,}/g, x => String(+(+x).toFixed(2)))}\n[앱이 계산한 일봉 지표]\n${c.h.length > 30 ? JSON.stringify(facts(c.h)) : '일봉 부족'}`;
+      const stockText = (sym, c) => `[종목] ${c.d.name || sym} (${sym}), 통화 ${activeCurrency}, 섹터 ${c.d.sector || '-'} / 산업 ${c.d.industry || '-'}\n${ruleText(sym)}\n[앱이 받은 시세·재무]\n${buildVerifiedDataText(c.inp).split('\n').filter(x => !/^- (RSI\(14\)|vs SMA)/.test(x)).join('\n').replace(/\d+\.\d{3,}/g, x => String(+(+x).toFixed(2)))}\n[앱이 계산한 일봉 지표] 끝난 일봉 기준. 지표 값은 이것만 써\n${c.h.length > 30 ? JSON.stringify(facts(c.h)) : '일봉 부족'}`;
 
-      // 레벨 지도: 이동평균·볼린저·고저점·스윙·전략 가격대·내가 그은 선을 모아 0.3 ATR 안에서 겹치면 한 줄로 묶는다
-      const BOARD = ['brooks', 'bdw4', 'sqz', 'turtle', 'elder', 'ichimoku'];
-      const board = h => BOARD.map(id => { const P = CHART_PRESETS[id]; let r = null; try { r = P && h.length >= 60 ? P.analyze(h, {}) : null; } catch (e) { /* 계산 불가 */ } return P && { id, name: P.short || P.name, full: P.name, r }; }).filter(Boolean);
+      const FOUR = '기술적 판단은 이동평균(50·200일), RSI, MACD, 거래량 네 가지로만 해. 이미지에 다른 지표가 보여도 근거로 쓰지 마. 네 지표가 엇갈리면 억지로 한쪽을 고르지 말고 엇갈린다고 써. 네 지표가 같은 쪽이어도 과거에 더 잘 맞지는 않았으니 확신의 근거로 삼지 마.';
+      // 레벨 지도: 이동평균(50·200일)·고저점·스윙·내가 그은 선을 모아 0.3 ATR 안에서 겹치면 한 줄로 묶는다
       function swings(h, k, look) {
         const n = h.length, out = [];
         for (let i = Math.max(k, n - look); i < n - k; i++) { let hi = true, lo = true; for (let j = i - k; j <= i + k; j++) if (j !== i) { if (h[j].high >= h[i].high) hi = false; if (h[j].low <= h[i].low) lo = false; } if (hi) out.push({ t: '고점', i, p: h[i].high }); if (lo) out.push({ t: '저점', i, p: h[i].low }); }
         return out;
       }
-      function packet(sym, h, bd) {
+      function packet(sym, h) {
         const n = h.length, cl = h.map(b => b.close), last = cl[n - 1], atr = TA.atr(h, 14)[n - 1] || last * .01, X = [], add = (p, s) => { if (num(p) && p > 0) X.push({ p, s }); }, f = v => v.toFixed(2);
-        [20, 50, 200].forEach(p => { if (n >= p) add(smaSeries(cl, p)[n - 1], p + '일선'); });
-        const bb = bollingerSeries(cl, 20, 2), mx = a => Math.max(...a.map(b => b.high)), mn = a => Math.min(...a.map(b => b.low)); add(bb.upper[n - 1], '볼린저 상단'); add(bb.lower[n - 1], '볼린저 하단');
+        [50, 200].forEach(p => { if (n >= p) add(smaSeries(cl, p)[n - 1], p + '일선'); });
+        const mx = a => Math.max(...a.map(b => b.high)), mn = a => Math.min(...a.map(b => b.low));
         [[252, 0, '52주'], [21, 1, '직전20일'], [61, 1, '직전60일']].forEach(([a, b, t]) => { const w = b ? h.slice(-a, -1) : h.slice(-a); if (w.length) { add(mx(w), t + ' 고점'); add(mn(w), t + ' 저점'); } }); add(h[n - 2].high, '전일 고가'); add(h[n - 2].low, '전일 저가');
         const sw = swings(h, 5, 250), sh = sw.filter(s => s.t === '고점').slice(-4), sl = sw.filter(s => s.t === '저점').slice(-4); sh.concat(sl).forEach(s => add(s.p, `스윙${s.t}(${h[s.i].date.slice(5)})`));
         if (CH.ticker === sym) arr(CH.drawings).forEach(d => { if (d.type === 'hline') add(d.pts[0].p, '내가 그은 수평선'); else if (d.type === 'rect') { add(Math.max(d.pts[0].p, d.pts[1].p), '내가 그린 박스 상단'); add(Math.min(d.pts[0].p, d.pts[1].p), '내가 그린 박스 하단'); } });
-        bd.forEach(b => arr(b.r && b.r.annot && b.r.annot.levels).forEach(l => add(l.price, `${b.name} ${String(l.label).replace(/\s*[-\d.,]+$/, '').trim()}`)));
         X.sort((a, b) => a.p - b.p); const g = [];
         X.forEach(x => { const c = g[g.length - 1]; if (c && x.p - c.hi <= atr * .3) { c.hi = x.p; c.it.push(x); } else g.push({ lo: x.p, hi: x.p, it: [x] }); });
-        const dist = p => `${(p - last) / atr >= 0 ? '+' : ''}${((p - last) / atr).toFixed(1)} ATR, ${pct((p / last - 1) * 100)}`, out = [`[기준] ${sym} 일봉, 기준일 ${h[n - 1].date}, 종가 ${f(last)}, ATR14 ${f(atr)}`, '[레벨 지도] 위에서 아래로. 괄호는 현재가와의 거리, 겹침은 0.3 ATR 안에 모인 레벨 수']; let put = false;
+        const live = window.LinesUI && window.LinesUI.closed(h).length < n ? ' (진행 중인 봉)' : '', dist = p => `${(p - last) / atr >= 0 ? '+' : ''}${((p - last) / atr).toFixed(1)} ATR, ${pct((p / last - 1) * 100)}`, out = [`[기준] ${sym} 일봉, 기준일 ${h[n - 1].date}${live}, ${live ? '현재가' : '종가'} ${f(last)}, ATR14 ${f(atr)}`, '[레벨 지도] 위에서 아래로. 괄호는 현재가와의 거리, 겹침은 0.3 ATR 안에 모인 레벨 수']; let put = false;
         g.reverse().forEach(c => { const mid = c.it.reduce((a, x) => a + x.p, 0) / c.it.length; if (!put && mid < last) { out.push(`  > 현재가 ${f(last)}`); put = true; } out.push(`  ${c.hi - c.lo > .005 ? `${f(c.lo)}~${f(c.hi)}` : f(mid)} (${dist(mid)}) ${[...new Set(c.it.map(x => x.s))].join(' · ')}${c.it.length > 1 ? ` [겹침 ${c.it.length}]` : ''}`); }); if (!put) out.push(`  > 현재가 ${f(last)}`);
         const sp = a => a.map(s => `${h[s.i].date} ${f(s.p)} (${n - 1 - s.i}봉 전)`).join(' / ') || '없음'; out.push(`[최근 스윙] 고점: ${sp(sh)} | 저점: ${sp(sl)}`, '[최근 40봉] 날짜 시/고/저/종 등락 거래량');
-        for (let i = Math.max(1, n - 40); i < n; i++) { const b = h[i]; out.push(`  ${b.date} ${f(b.open)}/${f(b.high)}/${f(b.low)}/${f(b.close)} ${pct((b.close / h[i - 1].close - 1) * 100, 2)} ${b.volume || 0}`); }
+        for (let i = Math.max(1, n - 40); i < n; i++) { const b = h[i]; out.push(`  ${b.date} ${f(b.open)}/${f(b.high)}/${f(b.low)}/${f(b.close)} ${pct((b.close / h[i - 1].close - 1) * 100, 2)} ${b.volume || 0}${i === n - 1 ? live : ''}`); }
         return out.join('\n');
       }
-      const boardJson = bd => bd.map(b => { if (!b.r) return { 전략: b.full, 상태: '자료 부족' }; const s = b.r.stats, v = b.r.verdict || {}; return { 전략: b.full, 판정톤: v.tone || 'info', 판정: v.text || '', 핵심항목: arr(b.r.rows).filter(x => x.v).slice(0, 7).map(x => `${x.k}: ${String(x.v).slice(0, 140)}`), 과거신호: b.r.noStats || !s || !s.n ? '없음' : { 횟수: s.n, 승률: r2(s.winRate), 평균수익률: r2(s.avgRet), 손익비: r2(s.profitFactor), 표본부족: s.n < 20 } }; });
       function chartPng(sym) {
         if (CH.ticker !== sym || !CH.W || !arr(CH.hist).length || !$('dashChartCol') || !$('dashChartCol').offsetParent) return null;
         const jr = CH.showJournal;   // 매매일지 표시(내 진입가·손절선)는 보내지 않는다: 잠깐 끄고 찍은 뒤 되돌린다
@@ -31712,7 +31754,7 @@ ${input}
       const BUILD = {
         opinion({ sym }) {
           const c = cur(sym); if (!c) return null;
-          return { prompt: `아래 자료를 보고, 앱이 이미 계산한 규칙 신호에 대한 의견을 써. 점수와 판정을 다시 계산하거나 바꾸지 마. 자료에 없는 뉴스·실적·수치는 쓰지 마. ${STYLE}\n\n첫 줄에는 다음 셋 중 하나만 그대로 써: STANCE: agree (규칙 신호에 동의) / STANCE: counter (반론) / STANCE: hold (판단 보류)\n둘째 줄에는 이유를 한 문장으로 써. 그 다음 아래 소제목을 그대로 쓰고, 각 소제목 아래에 불릿 2~4개(불릿 하나는 두 문장 이내, 가능하면 숫자 근거 포함)를 써:\n## 강점\n## 리스크\n## 거시 환경 영향\n## 확인할 신호\n(가격이나 지표가 얼마가 되면 생각을 바꿀지)\n## 이 규칙이 놓칠 수 있는 것\n${END}\n\n${stockText(sym, c)}\n\n${macroText()}` };
+          return { prompt: `아래 자료를 보고, 앱이 이미 계산한 규칙 신호에 대한 의견을 써. 점수와 판정을 다시 계산하거나 바꾸지 마. 자료에 없는 뉴스·실적·수치는 쓰지 마. ${FOUR} ${STYLE}\n\n첫 줄에는 다음 셋 중 하나만 그대로 써: STANCE: agree (규칙 신호에 동의) / STANCE: counter (반론) / STANCE: hold (판단 보류)\n둘째 줄에는 이유를 한 문장으로 써. 그 다음 아래 소제목을 그대로 쓰고, 각 소제목 아래에 불릿 2~4개(불릿 하나는 두 문장 이내, 가능하면 숫자 근거 포함)를 써:\n## 강점\n## 리스크\n## 거시 환경 영향\n## 확인할 신호\n(가격이나 지표가 얼마가 되면 생각을 바꿀지)\n## 이 규칙이 놓칠 수 있는 것\n${END}\n\n${stockText(sym, c)}\n\n${macroText()}` };
         },
         async macrofit({ sym }) {
           const c = cur(sym); if (!c) return null;
@@ -31725,8 +31767,8 @@ ${input}
         },
         chart({ sym }) {
           const c = cur(sym); if (!c || c.h.length < 60) return null;
-          const bd = board(c.h), image = chartPng(sym), st = image ? { 보고있는_봉: CH_IV[CH.interval].name, 표시구간: CH.range, 적용한_프리셋: CH.presetId ? CHART_PRESETS[CH.presetId].name : null, 내가_그은_선: arr(CH.drawings).length } : null;
-          return { image, prompt: `주식 차트를 읽어 줘. ${image ? '첨부 이미지는 사용자가 지금 보고 있는 차트 화면이야. 이미지에서 눈으로 읽은 것과 표의 숫자에서 읽은 것을 구분하고, 이미지는 모양을 확인하는 데만 써. ' : ''}아래 자료에 있는 것만 근거로 써. 뉴스·실적처럼 자료에 없는 사실은 쓰지 마. 전략 신호가 엇갈리면 왜 엇갈리는지 설명해. 진입·손절·목표 가격은 [레벨 지도]에 있는 가격에서만 고르고 ATR 거리와 손익비를 계산해. 겹침이 많은 구간은 근거가 더 강하다고 봐. 과거 신호가 20회 미만이면 참고만 하라고 써. ${STYLE}\n소제목은 그대로 써:\n## 한 줄 결론\n(관망 / 눌림 대기 / 분할 접근 / 비중 축소 중 하나 + 확신도 낮음·보통·높음 + 이유 한 문장)\n## 차트에서 읽은 것\n(추세·구조·거래량·가격 반응 3~5개)\n## 전략 신호 정리\n## 시나리오\n(상승·횡보·하락을 표로: 조건 가격 | 다음에 볼 가격 | 볼 신호)\n## 진입·손절 후보\n(레벨과 근거, 손익비)\n## 틀렸다는 신호\n## 이 자료로는 모르는 것\n${END}\n\n${st ? `[화면 상태] ${JSON.stringify(st)}\n` : ''}${ruleText(sym)}\n[일봉 지표] ${JSON.stringify(facts(c.h))}\n[6개 전략 판정] ${JSON.stringify(boardJson(bd))}\n${packet(sym, c.h, bd)}` };
+          const image = chartPng(sym), st = image ? { 보고있는_봉: CH_IV[CH.interval].name, 표시구간: CH.range, 적용한_프리셋: CH.presetId ? CHART_PRESETS[CH.presetId].name : null, 내가_그은_선: arr(CH.drawings).length } : null;
+          return { image, prompt: `주식 차트를 읽어 줘. ${image ? '첨부 이미지는 사용자가 지금 보고 있는 차트 화면이야. 이미지에서 눈으로 읽은 것과 표의 숫자에서 읽은 것을 구분하고, 이미지는 모양을 확인하는 데만 써. ' : ''}아래 자료에 있는 것만 근거로 써. 뉴스·실적처럼 자료에 없는 사실은 쓰지 마. ${FOUR} 진입·손절·목표 가격은 [레벨 지도]에 있는 가격에서만 고르고 ATR 거리와 손익비를 계산해. 겹침은 여러 가격이 모여 있다는 뜻일 뿐 더 강하다는 증거는 아니야. ${STYLE}\n소제목은 그대로 써:\n## 한 줄 결론\n(관망 / 눌림 대기 / 분할 접근 / 비중 축소 중 하나 + 확신도 낮음·보통·높음 + 이유 한 문장)\n## 차트에서 읽은 것\n(추세·구조·거래량·가격 반응 3~5개)\n## 네 지표 정리\n(지표마다 한 줄: 값, 어느 쪽인지)\n## 시나리오\n(상승·횡보·하락을 표로: 조건 가격 | 다음에 볼 가격 | 볼 신호)\n## 진입·손절 후보\n(레벨과 근거, 손익비)\n## 틀렸다는 신호\n## 이 자료로는 모르는 것\n${END}\n\n${st ? `[화면 상태] ${JSON.stringify(st)}\n` : ''}${ruleText(sym)}\n[일봉 지표] 끝난 일봉 기준. 지표 값은 이것만 써 ${JSON.stringify(facts(c.h))}\n${packet(sym, c.h)}` };
         },
         async macro() {
           const NM = { '^GSPC': 'S&P 500', '^IXIC': '나스닥', '^RUT': '러셀 2000', '^VIX': 'VIX', '^TNX': '미 10년 국채금리(%)', 'DX-Y.NYB': '달러지수', 'KRW=X': '달러/원', 'EURUSD=X': '유로/달러', 'CL=F': 'WTI 유가', 'GC=F': '금' }, q = await fetchQuotes(Object.keys(NM)).catch(() => null);
@@ -31843,7 +31885,7 @@ ${input}
       function chart() {
         const el = $('chClaude'), d = currentAnalysisData; if (!el || !d) return; const key = `chart|${d.ticker}`;
         if (!ready() && !desktop() && !store().notes[key]) { el.innerHTML = ''; return; }
-        el.innerHTML = noteCard(key, 'chart', { sym: d.ticker }, 'Claude 차트 판독', '지금 보이는 차트 화면과 일봉 지표, 여섯 가지 전략 판정, 겹치는 가격대를 함께 읽어요. 내가 그은 수평선과 박스도 반영해요.', '차트 읽어 달라고 하기');
+        el.innerHTML = noteCard(key, 'chart', { sym: d.ticker }, 'Claude 차트 판독', '지금 보이는 차트 화면과 네 가지 지표(이동평균·RSI·MACD·거래량), 가격대를 함께 읽어요. 내가 그은 수평선과 박스도 반영해요.', '차트 읽어 달라고 하기');
       }
 
       // ---------- 종목 찾기 ----------

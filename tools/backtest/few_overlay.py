@@ -1,0 +1,13 @@
+# 5차 참고(판정 아님, 새 시장을 연 뒤에 본 것): '하락 추세 속 과열'일 때 나온 상승 모양의 계획 성적. 사용: python few_overlay.py <표 폴더> <결과 폴더>
+import sys, os, json, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lines_score import plans, split, lists, ym; from lines_verdict import blocks, ci; from few_verdict import pool
+CD, OD = sys.argv[1:3]; A = {}
+for S in ['us_design', 'MID', 'CA', 'AU', 'IN', 'HK', 'RANDOM1', 'RANDOM2', 'RANDOM3']:
+    Z = np.load(f'{CD}/{S}.npz', allow_pickle=True); M = {k: Z[k] for k in Z.files if k != 'votes'}; n, T = M['C'].shape; yr = np.array([int(d[:4]) for d in M['cal'].astype(str)]); ok = M['ok'].astype(bool) & np.isfinite(M['v63']) & np.isfinite(M['atr']) & np.isfinite(M['s200']) & np.isfinite(M['hist1']) & (M['cal'].astype(str) >= str(M['start']))[None]; O, H, L, C, atr = (M[k].astype('f8') for k in ('O', 'H', 'L', 'C', 'atr')); mv = np.full((n, T), np.nan); mv[:, 5:] = (C[:, 5:] - C[:, :-5]) / atr[:, 5:]; ok &= np.isfinite(mv); q = 5 if np.median(ok.sum(0)[ok.sum(0) > 0]) >= 300 else 3; day = np.arange(T)[None]; vb = split(M['v63'], ok, q); mb = np.full((n, T), -1)
+    for i in range(q): u = vb == i; mb = np.where(u, split(mv, u, q), mb)
+    b1, b2 = np.where(ok, day * q + vb, -1), np.where(ok, day * q * q + vb * q + mb, -1); ev = [e for e in json.load(open(f'{OD}/{S}.json'))['ev'] if e[3] > 0 and e[7] is not None and ok[e[0], e[1]]]; s, k = (np.array([e[i] for e in ev], 'i8') for i in (0, 1)); m = np.array([e[4:10] for e in ev], float); La, Lb = lists(b2, T * q * q), lists(b1, T * q)
+    R = plans(O, H, L, C, atr, M['last'].astype('i8'), np.cumsum(np.c_[np.zeros(n), M['bad']], 1), s, k, m[:, 1], m[:, 3], m[:, 4], m[:, 1] + .5 * m[:, 5], *La, b2[s, k], *Lb, b1[s, k]); f = np.isfinite(R[:, 0]); D = R[:, 0] - R[:, 1]; y = yr[k]; r = M['rsi'][s, k]; lo = C[s, k] < M['s200'][s, k]; o = {}
+    for nm, c in {'200일선 아래·RSI>70': lo & (r > 70), '200일선 아래·RSI≤70': lo & (r <= 70), '200일선 위·RSI>70': ~lo & (r > 70), '200일선 위·RSI≤70': ~lo & (r <= 70)}.items(): z = c & f; o[nm] = dict(n=int(z.sum()), diff=float(D[z].mean()), hit=float(R[z, 4].mean() * 100), hit0=float(R[z, 5].mean() * 100), years=ym(D[z], y[z]))
+    A[S] = o
+for nm in A['MID']: print(f'{nm:18s}', ' '.join('%+.3f(%d, %.0f/%.0f)' % (A[s][nm]['diff'], A[s][nm]['n'], A[s][nm]['hit'], A[s][nm]['hit0']) for s in A), '| 새 시장 2019~ %+.3f±%.3f ~2018 %+.3f±%.3f' % (*ci(blocks(pool([A[s][nm] for s in ('MID', 'CA', 'AU', 'IN', 'HK')], 2019, 2026))), *ci(blocks(pool([A[s][nm] for s in ('MID', 'CA', 'AU', 'IN', 'HK')], 2001, 2018)))))
+json.dump(A, open(f'{OD}/overlay.json', 'w', encoding='utf8'), ensure_ascii=False)
