@@ -49,6 +49,13 @@ fa_cdn = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.
 assert fa_cdn in html
 html = html.replace(fa_cdn, 'fa/css/all.min.css')
 assert 'cdn.tailwindcss.com' not in html
+# 차트 라이브러리: ui.js 가 core.js 를 상대 주소로 읽으므로 폴더 이름에 해시를 붙인다
+fc_src = os.path.join(ROOT, 'vendor', 'funnest')
+fc_dir = 'vendor/funnest-' + hashlib.sha1((digest(os.path.join(fc_src, 'core.js')) + digest(os.path.join(fc_src, 'ui.js'))).encode()).hexdigest()[:10]
+assert html.count("'vendor/funnest/") == 2
+html = html.replace("'vendor/funnest/", f"'{fc_dir}/")
+shutil.rmtree(os.path.join(OUT, 'vendor'), ignore_errors=True)
+shutil.copytree(fc_src, os.path.join(OUT, *fc_dir.split('/')))
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 
 # 4) PWA 파일
@@ -68,7 +75,7 @@ for lang in ('en', 'de'):
 h = hashlib.sha1()
 for p in [os.path.join(OUT, 'index.html'), css_path] + sorted(os.path.join(OUT, 'i18n', f) for f in os.listdir(os.path.join(OUT, 'i18n'))):
     h.update(open(p, 'rb').read())
-sw = open(os.path.join(ROOT, 'pwa', 'sw.js'), encoding='utf-8').read().replace('__BUILD__', h.hexdigest()[:10]).replace('__CSS__', css_v)
+sw = open(os.path.join(ROOT, 'pwa', 'sw.js'), encoding='utf-8').read().replace('__BUILD__', h.hexdigest()[:10]).replace('__CSS__', css_v).replace('__FC__', fc_dir)
 open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
 # 켜 둔 앱이 새 버전을 알아채는 데 쓴다 (index.html 의 mod-update)
 ver = re.search(r"const APP_VERSION = '(\d+\.\d+\.\d+)'", src).group(1)

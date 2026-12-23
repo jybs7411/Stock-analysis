@@ -120,6 +120,7 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - **요약 탭**(`mod-overview`, `#ovRoot`): 규칙 판정과 근거, 가격 흐름, 다섯 가지 점검, 좋은 점·조심할 점, 핵심 숫자, 일정, 애널리스트 목표가, 뉴스. 이미 받아 둔 자료를 읽기만 한다. 판정은 `ruleForSym(sym)` 하나를 종목 줄과 함께 쓴다.
 - **구역 탭**(`window.SecTabs`, `mod-quick`): 긴 화면(보유종목·시장·환율·실적 전망·불단왕·전일 복기·계산기)을 `SECS` 표의 선택자로 나눈다. 모듈이 다시 그려도 CSS 라 유지된다. 다른 구역의 입력칸으로 보낼 때는 먼저 `SecTabs.reveal(el)`(종목 화면은 `StockTabs.go`)을 부른다.
 - **홈**(`#view-today`, `mod-portfolio-ui`): 내 자산 → 살펴볼 종목(`attention`) → 지수 → 내 주식 지도·일정. '살펴볼 종목'은 저장한 가격·알림, 매도 점검(`HoldingsUI.checks`), 7일 안의 실적, 관심종목의 규칙 매수 조건을 모으기만 하고 새로 판단하지 않는다.
+- **넓은 화면**(v1.100.0): `wide-boot`가 본문(`#appMain`)의 실제 폭을 재서 `body[data-wide]`에 단계를 적는다(1400px부터 `1`, 1900px부터 `1 2`, 2800px부터 `1 2 3`). 옆 패널을 열면 단계도 내려간다. CSS는 `[data-wide~="2"]`처럼 쓰고, JS는 `wideLevel()`과 `wide-changed` 이벤트를 쓴다. 본문 최대 폭은 `--page-w` 하나다. 글줄을 늘리지 말고 열을 늘린다: 홈·요약 3열, 차트는 옆에 자동 작도·Claude 카드, 모의투자는 보유 종목과 기다리는 주문을 나란히. 차트를 담은 요소의 조상에는 `container-type`을 쓰지 않는다(전체 화면이 깨진다).
 - **스크리너**: 찾는 방법 고르기(`#scrQuick`, 프리셋) → 결과. 세부 조건·도우미·종목 추가는 `scrDrawer` 로 펼친다.
 - **스타일 층**: `<style id="ui2">` 가 토큰(`--ui-*`)과 공통 부품을 정한다. 강조색 1개(파랑) + 상승/하락, 경고·별표만 노랑. 새 화면은 `.pf-card`·`.pf-btn`·`.pf-seg` 를 쓴다. 색을 새로 쓰면 `tools/gen-light-theme.py` 를 다시 돌린다.
 
@@ -165,7 +166,7 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - **합치기**(`merge`): 순서를 바꿔도 결과가 같다. 다른 기기에서 자동 매도선이 먼저 바뀌었으면 옛 선으로 판 기록은 계산에서 뺀다. 시작 금액은 첫 주문에 적힌 값(`st`, 몇 번째 초기화 뒤인지 `sr`)이 우선이고, 주문이 없으면 가장 늦게 바꾼 값(`sm`)이다. 지운 계좌는 문서 안의 `del`로 전파한다.
 - **통계**: 0주에서 0주까지를 거래 하나로 센다. 거래 수가 모자라면 평균·구간·판단을 내지 않는다(`nCI`·`nJudge`·`nGroup`). 습관은 횟수만 세고 좋다·나쁘다를 말하지 않는다.
 
-**화면 `mod-sim`** (`window.SIM_UI`) — 저장·시세·화면. 탭 `sim`(계좌 / 주문 / 복기 / 성과 / 과거 연습)과 `mod-dock` 옆 패널의 주문.
+**화면 `mod-sim`** (`window.SIM_UI`) — 저장·시세·화면. 탭 `sim`(계좌 / 주문 / 복기 / 성과 / 과거 연습)과 `mod-dock` 옆 패널의 주문. 보유 종목과 기다리는 주문은 통화와 상관없이 모두 보여 주고, 통화 선택은 합계와 순서에만 쓴다(v1.100.0).
 - **저장**: `pentanalyst_sim_v2`(계좌 최대 5개, `MERGERS`가 `SimEngine.merge`를 부름), `pentanalyst_sim_replays_v1`(과거 연습 기록 최근 200판, `COLLS`). 이 기기에만: `pentanalyst_sim_ui`·`sim_chk`(어디까지 확인했는지·추적 손절의 고점)·`sim_replay_cur`·`sim_bad`(읽지 못한 원본). 예전 `pentanalyst_sim_v1`은 읽어서 옮기기만 하고 지우거나 고치지 않는다.
 - **쓰기**는 `commit(fn)` 하나로 한다: 다시 읽기 → 바꾸기 → 저장·확인. 그래서 GSYNC의 `frozen` 동안에도 이 두 키는 쓸 수 있게 예외로 두었다.
 - **체결 확인**(`settleAll`): 종목마다 5분에 한 번(미뤄진 종목은 90초), 동시에 3종목, 선이나 주문이 걸린 종목부터. 보유 종목이 아니어도 판 뒤 10일 동안은 하루 한 번 늦은 배당을 확인한다. 앱을 닫아 두었으면 다시 열 때 그 사이를 봉으로 되짚는다.
@@ -176,12 +177,18 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 
 ## 검증된 조언 (v1.97.0)
 - `mod-advisor`(`window.Advisor`): 순수 함수 엔진. 일봉과 SPY로 시장 대비 변동성, 3개월 ±10%에 닿을 위험 등급, 유명 투자법 12가지의 의견, 비중 한도, 파는 선을 계산한다. 계수는 `CFG`, 봉인 구간에서 실제로 그랬던 비율은 `BT`.
-- `mod-advisor-ui`(`window.AdvisorUI`): 종목 요약 탭 맨 위 카드(`#ovAdvice`). 시세를 직접 받아(`parse`) 끝난 봉만 넣는다. 장중 봉이나 고가·저가가 없는 시세(`fetchSpark`)를 넣으면 위험이 낮게 나온다. 미국 주식만 판단하고 S&P 500 밖은 '참고만'으로 표시한다. S&P 500 명단은 2026-12 기준으로 코드에 들어 있다.
+- `mod-advisor-ui`(`window.AdvisorUI`): 종목 요약 탭의 카드(`#ovAdvice`). 넓은 화면에서는 가운데 열, 좁은 화면에서는 가격 흐름 아래에 둔다(v1.100.0). 결론·핵심 비율·파는 선·비중 한도만 보이고 나머지는 '자세히'에 접는다. 파는 선에 닿음, 새로 켜진 과열 매도 신호, 하락 추세 속 과열, 'S&P 500 밖' 표시는 접지 않는다. 시세를 직접 받아(`parse`) 끝난 봉만 넣는다. 장중 봉이나 고가·저가가 없는 시세(`fetchSpark`)를 넣으면 위험이 낮게 나온다. 미국 주식만 판단하고 S&P 500 밖은 '참고만'으로 표시한다. S&P 500 명단은 2026-12 기준으로 코드에 들어 있다.
 - 화면에는 예상 확률이 아니라 등급별 과거 비율을 적는다. 확률의 수준은 해마다 크게 어긋나고 등급 순서만 유지됐기 때문이다.
 - 규칙 엔진(`RuleEngine`)의 판정은 그대로 두되 '자리 설명'으로 낮추고, 요약 탭에 검증 결과를 함께 적는다. 브릿지로 내보내는 `rule`은 바뀌지 않는다.
 - 검증: `tools/backtest/`(자료 받기 → `dump` → `report`·`exits`·`fundcheck`), 규약과 결과는 `ADVISOR_PROTOCOL.md`, 회귀 검사는 `tools/test-advisor.mjs`.
 - 2차(v1.98.0): `Advisor.range3m`(미국 종목의 3개월 가격 범위), `Advisor.WORLD`(한국·일본·유럽 등급별 비율), `Advisor.clean`(해외 시세 정리). 해외 종목은 접미사로 시장 지수를 고르고(`MKT`) `worldHtml`로 그린다. 검증은 `tools/backtest/fetch-world.py` → `tech_panel.py` → `tech_model.py` → `tech_score.py`(방향 후보 비교는 `tech_dir.py`), 규약과 결과는 `ADVISOR_PROTOCOL_2.md`.
 - 3차(v1.98.0): `Advisor.heat`(과열 매도 신호, 해외 포함), `EXIT`·`EXIT_MIX`(시장별 기록), `SIGREC`(차트 기법 40가지 성적). 화면은 `heatHtml`·`recHtml`. 검증은 `tools/backtest/chart_lib.py`(지표·신호) → `chart_test.py`(채점, `RANDOM:n`은 무작위 시장) → `chart_verdict.py`·`chart_confirm.py`(판정) → `chart_ship.py`(화면 숫자), 규약과 결과는 `ADVISOR_PROTOCOL_3.md`.
 - 4차(v1.98.0) 자동 작도: `mod-lines`(`window.AutoLines`, 순수 함수)가 끝난 봉에서 추세·추세선·수평선·모양 12가지를 찾고(추세선·수평선의 지지와 돌파 4가지를 더해 신호 16가지) 진입·손절·목표를 계산한다. `read(bars)` → `{s: 상태, wait: 기다리는 계획, recent: 최근 10봉에 발동한 신호}`. 백테스트가 `index.html`에서 이 블록을 꺼내 그대로 돌리므로 바꾸면 성적이 무효가 된다.
+- **차트 화면 `mod-fchart`**(`window.FChart`, v1.101.0): Funnest Charts(`vendor/funnest/`, Apache-2.0)로 그린다. 앱의 차트 상태(`CH`: 봉·지표·프리셋·그림)가 원본이고, 라이브러리는 그리기와 조작만 맡는다.
+  - 인스턴스마다 `CH.fc`. `chDraw` → `FChart.sync`가 봉·지표·그림·보기 구간(`fcView`)을 맞춘다. 화면에서 바꾼 것은 `pullStudies`·`pullDrawings`가 앱 상태로 되돌려 적는다. 차트를 다른 화면으로 옮길 때 보던 구간은 `fcKeep`이 지킨다.
+  - 지표는 앱의 계산을 `pa_<id>`로 등록해 그대로 쓴다. 프리셋 신호·자동 작도·모의투자 선·일지는 `chDrawBehind`/`chDrawFront`를 라이브러리의 덧그림 자리에서 부른다(좌표는 `geometry`가 맞춘다).
+  - 그림은 예전 저장 형식에 `style`만 더했다. 연장선은 그 안의 `extendLeft`/`extendRight`이고, 오른쪽 클릭 메뉴가 '앞/뒤'를 시간 순서로 바꿔 적는다.
+  - 라이브러리를 못 읽으면 예전 그리기(`chOld()`)로 돌아간다. 밝은 화면은 CSS 반전 대신 `flip`으로 앱의 색을 바꾼다. 도구 설정은 `pa-fc` 키에 두고 동기화하지 않는다.
+  - 왼쪽 아래 로고는 라이선스 표시라 끄지 않는다. 배포본에는 `build.py`가 `vendor/funnest-<해시>/`로 복사하고 서비스 워커가 미리 저장한다.
 - `mod-lines-ui`(`window.LinesUI`): `chDrawBase`가 `draw`를, `chMainScale`이 `range`를, `chRebuildDataset`이 `render`(카드 `#chLines`)를 부른다. 사용자 그림(`CH.drawings`)과 섞지 않는다. 끝나지 않은 봉은 `done(C)`가 뺀다: `parseYahooChart`가 남긴 `history.session`(장 시작·끝·마지막 체결 시각)·`history.off`와 `gotAt`으로 가리고, Yahoo가 주·월·분봉 뒤에 하나 더 붙이는 실시간 행도 같은 기간으로 묶어 뺀다(`tools/test-lines.mjs`가 지킨다). 켜짐은 기기마다(`pentanalyst_ch_lines`, 동기화 제외), 나눠 보는 작은 차트는 따로 켠다. 모의투자 화면과 Claude에 보내는 차트 이미지에는 그리지 않는다. 성적 `REC`는 `tools/backtest/round4/result_us_dev.json`에서 뽑은 값이다.
 - 5차(v1.99.0) 네 지표: `mod-four`(`window.FourCheck`, 순수 함수)가 끝난 일봉에서 `read`(값) · `state`(지금 상태) · `fit`(자동 작도 신호와 맞는지) · `hot`('하락 추세 속 과열')을 낸다. 차트 탭의 머리 판정(`fourSummaryHtml`), 자동 작도 카드의 '지표 확인', 요약 탭의 경고(`coldHtml`), Claude 자료(`facts`)가 함께 쓴다. 끝난 봉은 `LinesUI.closed(일봉 배열)`로 거른다. 거래량은 오늘을 뺀 앞 20일 평균에 대한 %다.

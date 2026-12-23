@@ -3,7 +3,7 @@
 const VERSION = '__BUILD__';
 const SHELL = 'pa-shell-' + VERSION;
 const RUNTIME = 'pa-runtime';
-const PRECACHE = ['./', 'app.css?v=__CSS__', 'fa/css/all.min.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const PRECACHE = ['./', 'app.css?v=__CSS__', 'fa/css/all.min.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', '__FC__/core.js', '__FC__/ui.js'];
 const RUNTIME_HOSTS = ['cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
