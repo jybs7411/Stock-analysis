@@ -1,6 +1,6 @@
 // PentAnalyst 서비스 워커 — 앱 껍데기(HTML·CSS·아이콘·글꼴)만 저장한다. 시세·검색 같은 API 응답은 절대 저장하지 않는다(항상 최신).
-// 867b9e34ef 는 build.py 가 내용 해시로 바꿔 넣는다 (배포할 때마다 캐시가 새로 만들어짐).
-const VERSION = '867b9e34ef';
+// c2bd6d3e99 는 build.py 가 내용 해시로 바꿔 넣는다 (배포할 때마다 캐시가 새로 만들어짐).
+const VERSION = 'c2bd6d3e99';
 const SHELL = 'pa-shell-' + VERSION;
 const RUNTIME = 'pa-runtime';
 const PRECACHE = ['./', 'app.css?v=639618aaf6', 'fa/css/all.min.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];

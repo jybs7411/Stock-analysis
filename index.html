@@ -1180,6 +1180,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     .sim-first { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .sim-first h2, .sim-start h2 { font-size: 1.0625rem; font-weight: 700; margin-bottom: .375rem; } .sim-first p, .sim-start p { color: var(--ui-sub); } .sim-first .pf-card { display: flex; flex-direction: column; align-items: flex-start; } .sim-first .pf-card > .pf-btn { margin-top: auto; } .sim-first .pf-card > p, .sim-first .sim-l { margin-bottom: .875rem; }
     .sim-order { display: grid; gap: .75rem; grid-template-columns: 22rem minmax(0, 1fr); align-items: start; } .sim-side2 { display: grid; gap: .75rem; min-width: 0; }
     .sim-chart { position: relative; height: 26rem; touch-action: pan-y; } .sim-chart canvas { display: block; width: 100%; height: 100%; cursor: crosshair; } .sim-msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ui-sub); pointer-events: none; }
+    .sim-pro { position: relative; min-width: 0; } .sim-pro.is-msg > #chmWrap { visibility: hidden; } .sim-pro:not(.is-msg) > .sim-msg { display: none; }
     .sim-sug { position: relative; } .sim-sug > .pf-in { width: 100%; font-weight: 600; } .sim-sug > div { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + .25rem); max-height: 18rem; overflow-y: auto; padding: .25rem; border: 1px solid var(--ui-line); border-radius: .625rem; background: var(--ui-panel); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); } .sim-sug > div p { padding: .5rem; }
     .sim-sug button { display: block; width: 100%; min-height: 2.5rem; padding: .25rem .5rem; border-radius: .4rem; text-align: left; } .sim-sug button:hover, .sim-sug button:focus-visible { background: var(--ui-panel2); }
     .sim-tk > .sim-follow { margin-top: .5rem; } .sim-q { margin-top: .5rem; min-height: 1.75rem; } .sim-px { font-size: 1.25rem; } .sim-side { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; margin-top: .5rem; padding: .1875rem; border-radius: .625rem; background: var(--ui-panel2); }
@@ -2431,7 +2432,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     let activeAppTab = 'analysis';
 
     // 앱 버전: 업데이트할 때마다 올린다 (화면 맨 아래에 표시).
-    const APP_VERSION = '1.95.0';
+    const APP_VERSION = '1.97.0';
     (function () { const el = document.getElementById('appVersion'); if (el) el.textContent = `PentAnalyst v${APP_VERSION}`; })();
 
     // ===== 미국장 개장/폐장 시계 (헤더) =====
@@ -2674,6 +2675,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     function switchAppTab(tab) {
       if (!APP_TABS[tab]) tab = 'analysis';
       if (LAZY_TAB[tab]) loadLazyMod(LAZY_TAB[tab]);
+      if (tab !== 'sim' && window.ChartShare) window.ChartShare.home();
       if (!tabBackBusy && tab !== activeAppTab) { TAB_HIST.push(activeAppTab); if (TAB_HIST.length > 30) TAB_HIST.shift(); }
       activeAppTab = tab;
       if (tab === 'analysis' && typeof refreshRecentQuotes === 'function') setTimeout(() => refreshRecentQuotes(false), 0);
@@ -4143,7 +4145,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
           if (!same) await writeRemote(token, payload, !!opt.keepalive);
           ls.set(META_KEY, JSON.stringify(meta));
           if (same && remoteMt) setMt(remoteMt);
-          S.last = Date.now(); ls.set(LAST_KEY, String(S.last)); setDirty(false); dirtySince = 0; pending = false; ok = true; retryN = 0; clearTimeout(retryTimer);
+          S.last = Date.now(); ls.set(LAST_KEY, String(S.last)); setDirty(false); dirtySince = 0; pending = false; ok = true; if (opt.apply) ls.set(NUDGE_KEY, missing().join(',')); retryN = 0; clearTimeout(retryTimer);
           lastRemoteDevices = payload.devices || lastRemoteDevices;
           rmap = {}; Object.keys(payload.keys).forEach(k => { rmap[k] = hash(payload.keys[k].v); });
           log(`${opt.apply ? '불러오기+저장' : '저장'} 성공 (${Object.keys(payload.keys).length}개 키${changed.length ? ', 반영 ' + changed.length : ''}${same ? ', 변경 없음' : ''})`);
@@ -4194,13 +4196,37 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
         frozen = true; showBanner(sum);   // 열려 있는 동안엔 옛 메모리가 새 값을 덮어쓰지 못하게 막고, 새로고침을 안내한다
       }
       function showBanner(sum) {
-        if (frozenBanner) return; frozenBanner = true;
+        if (frozenBanner) return; frozenBanner = true; nudge();
         const el = document.createElement('div'); el.id = 'gsyncBanner';
         el.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:92vw';
         el.className = 'flex items-center gap-3 px-4 py-2.5 rounded-xl bg-sky-950 border border-sky-500/60 text-sky-100 text-xs shadow-2xl';
         el.innerHTML = `<i class="fa-solid fa-cloud-arrow-down text-sky-300"></i><span>다른 기기에서 바뀐 내용을 받았어요${sum ? ' (' + escapeHtml(sum) + ')' : ''}. 새로고침하면 화면에 반영돼요.</span><button type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold" onclick="location.reload()">새로고침</button>`;
         document.body.appendChild(el);
       }
+      // 목록이 비어 있는데 Drive 와 맞추지 못한 상태(로그인 만료·로그아웃)면 조용히 비워 두지 않고 알린다. 로그인 창은 버튼을 눌렀을 때만 뜬다.
+      // 이미 맞춰 봤거나 닫은 뒤에도 똑같이 비어 있으면(정말 안 쓰는 기능) 다시 띄우지 않는다
+      const NUDGE_KEY = 'pentanalyst_sync_nudge';
+      function missing() {
+        const w = jparse(ls.get('pentanalyst_watch_v1')), s2 = jparse(ls.get('pentanalyst_sim_v2')), s1 = jparse(ls.get('pentanalyst_sim_v1')), out = [];
+        if (!(w && isObj(w.items) && Object.keys(w.items).length)) out.push('watch');
+        if (!(s2 && Array.isArray(s2.accts) && s2.accts.some(a => a && Array.isArray(a.orders) && a.orders.length)) && !(s1 && Array.isArray(s1.orders) && s1.orders.length)) out.push('sim');
+        return out;
+      }
+      function nudge() {
+        const old = document.getElementById('gsyncNudge'), seen = (ls.get(NUDGE_KEY) || '').split(','), m = missing(), inn = !!user();
+        const show = !frozenBanner && !busy && !offline && (inn ? waiting && m.length > 0 : m.length === 2) && m.some(x => !seen.includes(x));
+        const key = show ? String(inn) : ''; if ((old ? old.dataset.k : '') === key) return;
+        if (old) old.remove(); if (!show) return;
+        const el = document.createElement('div'); el.id = 'gsyncNudge'; el.dataset.k = key; el.setAttribute('role', 'status');
+        el.style.cssText = 'position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;width:max-content;max-width:92vw';
+        el.className = 'flex items-center gap-3 px-4 py-2.5 rounded-xl bg-sky-950 border border-sky-500/60 text-sky-100 text-xs shadow-2xl';
+        el.innerHTML = `<i class="fa-brands fa-google-drive text-sky-300"></i><span>${inn ? 'Google 로그인이 만료돼 Drive에 저장된 목록을 받지 못했어요.' : '쓰던 관심종목이나 모의투자가 안 보이면, Google 로그인으로 Drive에서 불러오세요.'}</span><button type="button" data-go class="shrink-0 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">${inn ? '지금 동기화' : 'Google 로그인'}</button><button type="button" data-x class="shrink-0 px-1 text-sky-200" aria-label="닫기">✕</button>`;
+        el.querySelector('[data-go]').onclick = () => { if (user()) run({ apply: true, manual: true, interactive: true }); else auth().login(); };
+        el.querySelector('[data-x]').onclick = () => { ls.set(NUDGE_KEY, missing().join(',')); nudge(); };
+        document.body.appendChild(el);
+      }
+      // 저장 공간이 모자랄 때 브라우저가 이 앱의 기록을 임의로 지우지 않게 요청한다 (Firefox 는 허용 창이 떠서 뺀다)
+      if (navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(() => { /* 무시 */ });
       document.addEventListener('visibilitychange', () => { if (frozen && document.visibilityState === 'hidden') { try { location.reload(); } catch (e) { /* 무시 */ } } });
 
       // ---------- 동기화 상세 창: 탭별 동기화 상태·기기 목록·기록 ----------
@@ -4274,13 +4300,14 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
         if (!user()) return '<span class="text-slate-400"><i class="fa-brands fa-google-drive mr-1"></i>Google 로그인하면 모든 데이터가 Drive로 한 번에 동기화돼요.</span>';
         if (busy) return '<span class="text-sky-300"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Drive 동기화 중…</span>';
         if (offline || navigator.onLine === false) return '<span class="text-slate-300"><i class="fa-solid fa-plane mr-1"></i>오프라인 — 연결되면 자동으로 동기화해요' + (dirty ? ' (변경 대기)' : '') + '</span>';
-        if (waiting) return '<span class="text-amber-300"><i class="fa-brands fa-google-drive mr-1"></i>로그인 갱신 대기 — 화면을 한 번 누르면 바로 동기화해요</span>';
+        if (waiting) return '<span class="text-amber-300"><i class="fa-brands fa-google-drive mr-1"></i>Google 로그인이 만료됐어요 — ‘지금 동기화’를 누르면 다시 맞춰요</span>';
         if (lastErr) return `<span class="text-rose-300" title="${escapeHtml(lastErr)}"><i class="fa-solid fa-triangle-exclamation mr-1"></i>동기화 실패 — 자동으로 다시 시도 중 (직접 다시 시도도 가능)</span>`;
         return `<span class="text-emerald-300" title="${escapeHtml(hist.slice(0, 6).map(h => timeTxt(h.t) + ' ' + h.m).join('\n'))}"><i class="fa-brands fa-google-drive mr-1"></i>통합 동기화 켜짐${S.last ? ' · ' + timeTxt(S.last) : ''}${dirty ? ' · 변경 대기' : ''}</span>`;
       }
       // 헤더 불빛: 꺼짐(회색)=로그아웃, 파랑=동기화 중, 빨강=실패, 주황=변경 대기, 초록=최신
       function renderBadges() {
         document.querySelectorAll('[data-gsync-status]').forEach(el => { el.innerHTML = statusHtml(); });
+        nudge();
         const sb = document.querySelector('#btnSyncNow i'); if (sb) sb.classList.toggle('fa-spin', !!busy);
         const dot = document.getElementById('liveFeedDot'); if (!dot) return;
         const c = !user() ? ['bg-slate-500', ''] : busy ? ['bg-sky-400 animate-pulse', 'shadow-sky-500/60'] : lastErr ? ['bg-rose-400', 'shadow-rose-500/60'] : dirty || waiting ? ['bg-amber-400', 'shadow-amber-500/60'] : ['bg-emerald-400', 'shadow-emerald-500/60'];
@@ -8322,6 +8349,8 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
     // 차트는 여러 개(5인분석 분할 보기)일 수 있다: CH 는 '지금 다루는' 인스턴스. 이벤트·비동기 진입점에서 chUse 로 바꿔 끼운다.
     let CH = chNewState();
     const CH_ALL = [CH];
+    const CH_FRESH = 600000;   // 받은 지 10분이 지난 봉은 다시 받는다
+    const CHS = { wrap: null, host: null, sym: '', layer: null, key: '', busy: '', bad: {}, foc: null };   // 모의투자와 함께 쓰는 상태 (ChartShare)
     const chUse = inst => { CH = inst; };
     function chWith(inst, fn) { const prev = CH; CH = inst; try { return fn(); } finally { CH = prev; } }
     const $id = id => document.getElementById(id);
@@ -8377,28 +8406,44 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
 
     // ---------- 데이터 ----------
     function chSetData(ticker, history, currency) {
+      history = history || []; if (!history.gotAt) history.gotAt = Date.now();
+      if (CHS.host && CHS.sym !== ticker) return;   // 모의투자가 다른 종목의 차트를 보고 있다. 종목 분석으로 돌아갈 때 chHome 이 맞춘다
       chUse(CH_ALL[0]);
-      const changed = ticker !== CH.ticker;
+      const changed = ticker !== CH.ticker, n0 = CH.hist.length, iv = CH.interval;
+      const keep = !changed && CH.ready && n0 > 0, old = keep && iv !== 'D' ? CH.sets[iv] : null;   // 같은 종목이면 보던 봉 주기와 확대 상태를 지킨다(두 화면이 차트를 함께 쓴다)
       CH.ticker = ticker; CH.currency = currency || 'USD';
-      CH.sets = { D: history || [] };
-      CH.interval = 'D';
-      CH.hist = CH.sets.D;
+      CH.sets = { D: history }; if (old) CH.sets[iv] = old;
+      CH.interval = old ? iv : 'D';
+      CH.hist = CH.sets[CH.interval];
       if (!CH.studies.length) CH.studies = chDefaultStudies();
       if (changed || !CH.ready) { CH.drawings = chLoadDrawings(ticker); CH.sel = -1; CH.draft = null; CH.measure = null; }
       chRebuildDataset();
       if (!CH.ready) CH.ready = true;
       chResize(true);
-      chSetRange(CH.range, false);
+      if (keep) { CH.R += CH.hist.length - n0; chClampView(); } else chSetRange(CH.range, false);
       chRunPreset();
       chBuildLegend();
       chSyncToolbar();
       chDraw();
-      if (typeof chmOnSymbol === 'function') chmOnSymbol();
+      if (keep) CH_ALL.forEach(inst => { if (inst.ticker === ticker && inst.interval !== 'D' || inst !== CH) chRefreshSet(inst); });
+      else if (typeof chmOnSymbol === 'function') chmOnSymbol();
+    }
+    // 보고 있는 봉이 오래됐으면 뒤에서 받아 바꿔 끼운다. 확대·위치·기간은 그대로, 못 받으면 있던 봉을 둔다
+    async function chRefreshSet(C) {
+      const iv = C.interval, tk = C.ticker, old = C.sets[iv];
+      if (!old || C.fresh || Date.now() - (old.gotAt || 0) < CH_FRESH) return;
+      C.fresh = true; let r = null;
+      try { r = await fetchRealYahooFinanceData(tk, CH_IV[iv].range, CH_IV[iv].iv, !!(C.ext && CH_IV[iv].intraday)); } catch (e) { r = null; }
+      C.fresh = false;
+      if (!r || r.notFound || !r.history || r.history.length < 5 || (CH_IV[iv].intraday && !r.intraday)) return;
+      if (C.ticker !== tk || C.sets[iv] !== old || (C.interval === iv && (C.draft || C.drag))) return;
+      r.history.gotAt = Date.now(); C.sets[iv] = r.history; if (C.interval !== iv) return;
+      chWith(C, () => { CH.R += r.history.length - CH.hist.length; CH.hist = r.history; chRebuildDataset(); chClampView(); chRunPreset(); chBuildLegend(); chDraw(); });
     }
     function chRebuildDataset() {
       CH.tix = TA.timeIndex(CH.hist);
       const n = CH.hist.length;
-      CH.dsKey = `${CH.ticker}|${CH.interval}|${n}|${n ? CH.hist[n - 1].t : 0}`;
+      CH.dsKey = `${CH.ticker}|${CH.interval}|${n}|${n ? `${CH.hist[n - 1].t}|${CH.hist[n - 1].close}|${CH.hist[n - 1].volume}` : 0}`;
       CH.ha = null;
       CH.sessions = TA.sessions(CH.hist);
     }
@@ -8427,8 +8472,9 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       }
       const w = box.clientWidth, h = box.clientHeight;
       if (!w || !h) return;
+      const fit = CH.fitW && CH.W ? (w - CH_AXIS_W) / (CH.W - CH_AXIS_W) : 1; CH.fitW = false;   // 차트를 다른 화면으로 옮긴 뒤: 너비가 달라도 보던 기간을 그대로
       if (!force && w === CH.W && h === CH.H) return;
-      const keepRight = CH.W ? CH.R : null;
+      const keepRight = CH.W ? CH.R : null; if (fit > 0) CH.barW *= fit;
       CH.W = w; CH.H = h; CH.dpr = window.devicePixelRatio || 1;
       ['chartCanvas', 'chartOverlay'].forEach(id => {
         const c = chEl(id);
@@ -8515,6 +8561,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         if (sp.dots) take(sp.dots.v);
       });
       if (!Number.isFinite(lo)) { lo = 0; hi = 1; }
+      const near = (hi - lo) * .35, lo0 = lo, hi0 = hi; chLayer().lines.forEach(l => { if (l.v > lo0 - near && l.v < hi0 + near) { lo = Math.min(lo, l.v); hi = Math.max(hi, l.v); } });   // 가까운 손절선·목표선은 화면에 들어오게
       if (!CH.auto && CH.manual) { lo = CH.manual.lo; hi = CH.manual.hi; }
       else {
         if (hi === lo) { hi = lo * 1.01 + 0.01; lo = lo * 0.99 - 0.01; }
@@ -8781,6 +8828,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       }
       // 매매일지(불단왕 탭)에 적은 이 종목의 진입·청산 표시 (일봉 이상에서만)
       if (CH.showJournal) chDrawJournal(ctx, sc, i0, i1);
+      chDrawLayer(ctx, sc, i0, i1);
       // 사용자 드로잉
       CH.drawings.forEach((d, k) => chDrawDrawing(ctx, sc, d, k === CH.sel));
       ctx.restore();
@@ -9253,7 +9301,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         <span class="font-bold text-slate-100 text-xs">${escapeHtml(CH.ticker)}</span>
         <span class="text-slate-500">${CH_IV[CH.interval].name} · ${CH_TYPES[CH.type]}${CH.log ? ' · 로그' : ''}</span><span id="lgT" class="text-slate-400"></span>
         <span class="text-slate-500">O <b id="lgO" class="text-slate-200 font-semibold"></b></span><span class="text-slate-500">H <b id="lgH" class="text-slate-200 font-semibold"></b></span><span class="text-slate-500">L <b id="lgL" class="text-slate-200 font-semibold"></b></span><span class="text-slate-500">C <b id="lgC" class="text-slate-200 font-semibold"></b></span>
-        <b id="lgChg"></b><span class="text-slate-500">거래량 <b id="lgV" class="text-slate-300 font-semibold"></b></span>${jTag}</div>`;
+        <b id="lgChg"></b><span class="text-slate-500">거래량 <b id="lgV" class="text-slate-300 font-semibold"></b></span><span id="lgSim" class="text-amber-300"></span>${jTag}</div>`;
       lg.innerHTML = head + CH.studies.filter(st => STUDY_DEFS[st.id].pane === 'main' || st.hidden).map(chLegendRow).join('');
       sl.innerHTML = chVisibleSubs().map(st => `<div class="absolute left-2 chart-sublg" data-uid="${st.uid}">${chLegendRow(st)}</div>`).join('');
       chPositionLegends();
@@ -9278,6 +9326,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       set('lgChg', `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`, chg >= 0 ? 'text-emerald-400' : 'text-rose-400');
       set('lgV', fmtVol(c.volume));
       set('lgT', c.hm ? `${c.date.slice(5)} ${c.hm}` : '');
+      set('lgSim', chLayerMarks().filter(m => m.i === i).map(m => m.tip).join(' / '));
       CH.studies.forEach(st => {
         const el = chEl(`lgv-${st.uid}`);
         if (!el) return;
@@ -9373,7 +9422,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       if (CH.interval == null) { CH.ext = !CH.ext; CH.interval = iv; CH.sets[iv] = keep; CH.hist = keep; chSyncToolbar(); }
     }
     async function chSetInterval(iv) {
-      const C = CH;
+      const C = CH, tk = CH.ticker;
       if (!CH_IV[iv] || iv === CH.interval || CH.loading) return;
       if (!CH.sets[iv]) {
         CH.loading = true; chEl('chartLoading').classList.remove('hidden');
@@ -9381,9 +9430,10 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
         try { res = await fetchRealYahooFinanceData(CH.ticker, CH_IV[iv].range, CH_IV[iv].iv, !!(CH.ext && CH_IV[iv].intraday)); } catch (e) { res = null; }
         chUse(C);
         CH.loading = false; chEl('chartLoading').classList.add('hidden');
+        if (CH.ticker !== tk) return;   // 받는 동안 종목이 바뀌었다
         if (!res || res.notFound || !res.history || res.history.length < 5) { showToast('차트 데이터 없음', `${CH_IV[iv].name} 데이터를 불러오지 못했습니다.${CH_IV[iv].intraday ? ' 분봉은 최신 자체 프록시(Worker)가 필요하며, 거래일이 아닌 종목이나 지원하지 않는 종목은 비어 있을 수 있습니다.' : ''}`, 'warning'); return; }
         if (CH_IV[iv].intraday && !res.intraday) { showToast('분봉 데이터 아님', '프록시가 일봉 데이터를 돌려주었습니다. Worker를 최신 버전으로 다시 배포했는지 확인하세요.', 'warning'); return; }
-        CH.sets[iv] = res.history;
+        CH.sets[iv] = res.history; res.history.gotAt = Date.now();
       }
       CH.interval = iv; CH.hist = CH.sets[iv]; CH.draft = null;
       chRebuildDataset();
@@ -9929,6 +9979,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       chBindInst(CH, box);
       document.addEventListener('fullscreenchange', () => { setTimeout(() => CH_ALL.slice().forEach(inst => chWith(inst, () => chResize(true))), 60); const b = $id('btnFull'); if (b) b.title = document.fullscreenElement ? '전체화면 종료 (Esc)' : '전체화면'; });
       const im = $id('indicatorModal');
+      if (im) document.body.appendChild(im);   // 모의투자 화면에서도 열리게 종목 분석 화면 밖에 둔다
       if (im) im.addEventListener('mousedown', e => { if (e.target === im) chCloseIndicators(); });
       const is = $id('indSearch'); if (is) is.addEventListener('input', chRenderIndicatorModal);
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && im && !im.classList.contains('hidden')) chCloseIndicators(); });
@@ -9940,7 +9991,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
     const CHM_KEY = 'pentanalyst_chart_split';
     const CHM_FRAMES = { 1: ['D'], 2: ['D', '60m'], 4: ['W', 'D', '60m', '15m'], 6: ['M', 'W', 'D', '60m', '15m', '5m'] };
     const CHM = { n: 1, cells: [], grid: null, ph: null, full: false };
-    ESC_BUSY.push(() => activeAppTab === 'analysis' && (CHM.full || CH.draft || CH.measure || CH.sel >= 0 || CH.tool !== 'cursor'));   // Esc 가 전체화면 종료·그리기 취소에 쓰인다
+    ESC_BUSY.push(() => (activeAppTab === 'analysis' || CHS.host) && (CHM.full || CH.draft || CH.measure || CH.sel >= 0 || CH.tool !== 'cursor'));   // Esc 가 전체화면 종료·그리기 취소에 쓰인다
     function chResizeAll(force) { CH_ALL.slice().forEach(inst => chWith(inst, () => chResize(force))); }
     function chmCellHtml(no) {
       const ib = (k, t) => `<button type="button" id="iv-${k}" onclick="chSetInterval('${k}')"${t ? ` title="${t}"` : ''}>${CH_IV[k].label}</button>`;
@@ -10006,7 +10057,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       chWith(inst, () => {
         const changed = tk !== CH.ticker;
         CH.ticker = tk; CH.currency = main.currency;
-        CH.sets = { [iv]: res.history }; CH.interval = iv; CH.hist = CH.sets[iv];
+        res.history.gotAt = Date.now(); CH.sets = { [iv]: res.history }; CH.interval = iv; CH.hist = CH.sets[iv];
         if (!CH.studies.length) CH.studies = chDefaultStudies();
         if (changed || !CH.ready) { CH.drawings = chLoadDrawings(tk); CH.sel = -1; CH.draft = null; CH.measure = null; }
         chRebuildDataset(); CH.ready = true;
@@ -10057,7 +10108,7 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       const st = document.getElementById('chartStation');
       if (!st || document.getElementById('chmBar')) return;
       const wrap = document.createElement('div');
-      wrap.id = 'chmWrap';
+      wrap.id = 'chmWrap'; CHS.wrap = wrap;
       st.parentNode.insertBefore(wrap, st);
       const bar = document.createElement('div');
       bar.id = 'chmBar';
@@ -10097,6 +10148,69 @@ Return STRICT JSON ONLY (no markdown fences, no commentary):
       if (e.key === 'Escape' && CHM.full && !(im && !im.classList.contains('hidden'))) chmToggleFull(false);
     });
     window.addEventListener('resize', () => { if (CHM.full) { chmLayoutFull(); chResizeAll(true); } });
+    // ===== 차트 함께 쓰기: 종목 분석과 모의투자가 이 차트 하나를 번갈아 쓴다 =====
+    // 화면을 통째로 옮기므로 지표·그림·봉 주기·확대·분할이 저절로 같다. 모의투자의 선과 매매 표시(CHS.layer)는 그 화면에 있을 때만 얹고, 돌아올 때 지운다(Claude 로 보내는 그림에 들어가지 않게).
+    function chOff() {   // 담고 있던 화면을 다시 그리기 전에 떼어 둔다. 돌려주는 값은 차트 높이(자리 지키기용)
+      const w = CHS.wrap; if (!CHS.host || !w || !w.isConnected) return 0;
+      const h = w.offsetHeight; CHS.foc = w.contains(document.activeElement) ? document.activeElement : null; w.remove(); return h;
+    }
+    function chPut(el, before) {
+      const w = CHS.wrap; if (w.parentNode === el) return;
+      el.insertBefore(w, before || null); CH_ALL.forEach(inst => { inst.fitW = true; });
+      if (CHS.foc) { CHS.foc.focus({ preventScroll: true }); CHS.foc = null; }
+      chResizeAll(false);
+    }
+    // 모의투자가 부른다. 돌려주는 값: ok(그 종목이 보인다) · wait(받는 중) · bad(못 받음). 자료가 오면 done()
+    function chMount(host, sym, done) {
+      if (!CHS.wrap) return 'wait';
+      CHS.host = host; CHS.sym = sym; chPut(host);
+      const m = CH_ALL[0], D = m.ticker === sym ? m.sets.D : null, has = !!(D && D.length), now = Date.now(), hand = m.draft || m.drag;
+      if (!(has && (now - D.gotAt < CH_FRESH || hand)) && CHS.busy !== sym && now - (CHS.bad[sym] || 0) > 60000) {
+        const a = analysisInputs;
+        if (a && a.upperTicker === sym && a.market && a.history.length && now - (a.history.gotAt || 0) < CH_FRESH) { chSetData(sym, a.history, a.market.currency); return 'ok'; }
+        CHS.busy = sym;
+        fetchRealYahooFinanceData(sym, '5y').catch(() => null).then(r => {
+          if (CHS.busy === sym) CHS.busy = '';
+          if (!r || r.notFound || !r.history || !r.history.length) CHS.bad[sym] = Date.now();
+          else { delete CHS.bad[sym]; if (CHS.host && CHS.sym === sym && !(CH_ALL[0].ticker === sym && (CH_ALL[0].draft || CH_ALL[0].drag))) chSetData(sym, r.history, r.currency); }
+          done();
+        });
+      }
+      return has ? 'ok' : CHS.busy === sym ? 'wait' : 'bad';
+    }
+    function chSetLayer(L) { const k = L ? JSON.stringify(L) : ''; if (k === CHS.key) return; CHS.key = k; CHS.layer = L; CH_ALL.slice().forEach(inst => chWith(inst, () => { if (CH.hist.length) { chUpdateLegendValues(CH.hoverIdx); chDraw(); } })); }
+    function chHome() {   // 종목 분석으로 돌려놓는다
+      if (!CHS.host) return;
+      if (CHM.full) chmToggleFull(false);
+      const im = $id('indicatorModal'); if (im && !im.classList.contains('hidden')) chCloseIndicators();
+      CHS.host = null; CHS.sym = ''; CHS.foc = null; chSetLayer(null);
+      chPut($id('dashChartCol'), $id('chClaude'));
+      const a = analysisInputs; if (a && a.upperTicker === APP_SYM.sym && a.upperTicker !== CH_ALL[0].ticker) chSetData(a.upperTicker, a.history, a.market && a.market.currency);
+    }
+    const CH_NOLAYER = { lines: [], marks: [] };
+    const chLayer = () => CHS.layer && CHS.layer.sym === CH.ticker ? CHS.layer : CH_NOLAYER;
+    function chLayerMarks() {   // 매매 표시를 지금 봉 주기의 봉 번호로 옮긴다. 같은 봉의 같은 방향은 하나로 묶는다
+      const L = chLayer(), d = CH.hist, m = {}; if (!L.marks.length || !d.length) return [];
+      const intra = chIsIntra(), after = (b, x) => intra ? b.t > x.t : b.date > x.day;
+      L.marks.forEach(x => {
+        if (after(d[0], x)) return; let lo = 0, hi = d.length - 1; while (lo < hi) { const c = (lo + hi + 1) >> 1; if (after(d[c], x)) hi = c - 1; else lo = c; }
+        const k = `${lo}|${x.buy}`, g = m[k] || (m[k] = { i: lo, dir: x.buy ? 'up' : 'down', color: x.buy ? '#f59e0b' : '#38bdf8', strong: true, n: 0, tips: [] }); g.n++; g.tips.push(x.tip); g.text = g.n > 1 ? `${x.name} ×${g.n}` : `${x.name} ${chFmtPrice(x.price, 0.01)}`;
+      });
+      return Object.values(m).map(g => Object.assign(g, { tip: g.tips.join(' / ') }));
+    }
+    function chDrawLayer(ctx, sc, i0, i1) {
+      const L = chLayer(), pw = chPlotW(), used = []; if (L === CH_NOLAYER) return;
+      ctx.save();
+      L.lines.slice().sort((a, b) => b.v - a.v).forEach(l => {
+        const y = Math.round(sc.yOf(l.v)) + 0.5; if (!(y >= sc.pane.y0 && y <= sc.pane.y1)) return;
+        ctx.strokeStyle = l.c; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); ctx.setLineDash([]);
+        let ty = y - 8; while (used.some(u => Math.abs(u - ty) < 15)) ty += 15; used.push(ty);
+        ctx.font = '600 11px "Pretendard Variable", "Segoe UI", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        const s = `${l.t} ${chFmtPrice(l.v, 0.01)}`, w = ctx.measureText(s).width; ctx.clearRect(pw - w - 11, ty - 7, w + 8, 14); ctx.fillStyle = l.c; ctx.fillText(s, pw - 7, ty);
+      });
+      ctx.restore(); chDrawMarkers(ctx, sc, chLayerMarks(), i0, i1);
+    }
+    window.ChartShare = { mount: chMount, off: chOff, home: chHome, layer: chSetLayer };
     window.chmToggleFull = chmToggleFull;
     window.chmSetLayout = chmSetLayout;
 
@@ -25786,6 +25900,203 @@ ${input}
       window.addEventListener('pf-changed', () => { if (activeAppTab === 'analysis') mineSync(); });
     })();
   </script>
+  <script id="mod-advisor">
+    // ===== 조언 엔진 — window.Advisor =====
+    // 일봉·SPY(와 있으면 VIX·재무)로 '오를 확률 · 크게 빠질 확률 · 유명 기법들의 의견 · 비중 · 팔 가격'을 계산하는 순수 함수 모음(DOM·네트워크·저장소·현재 시각을 쓰지 않는다).
+    // 문구는 만들지 않는다(id·숫자만). 계수·임계값은 CFG 한 곳. 검증 규약과 결과: project-docs/ADVISOR_PROTOCOL.md, 백테스트: tools/backtest/ (이 블록을 그대로 불러 쓴다). 계수·문턱값을 바꾸면 봉인 구간 검증이 무효가 된다.
+    // 백테스트가 알려 준 것: ① 방향을 가르는 힘은 '시장 대비 변동성' 하나뿐이었다 ② 급락 위험은 잘 맞는다 ③ 파는 시점은 평균 수익을 바꾸지 못하고(판 돈을 비슷한 종목에 다시 넣으면 어떤 규칙이든 같다) 큰 손실의 크기만 줄인다. 그래서 확률은 이 둘에서만 만들고, 나머지 기법은 과거 성적과 함께 '의견'으로만 보여 준다.
+    (function () {
+      const num = v => typeof v === 'number' && Number.isFinite(v);
+      const CFG = Object.freeze({
+        version: 1, minBars: 260,
+        // 로지스틱 계수 [절편, 기울기…] — 2000~2018 자료로만 맞춤 (tools/backtest/fit.py)
+        up: /*UP*/{ 63: [0.5779, -0.2299], 126: [0.793, -0.3187], 252: [1.1315, -0.5581] }/*/UP*/,          // 입력: rvol = ln(63일 변동성 / SPY 63일 변동성)
+        risk: /*RISK*/{ dn5_21: [4.287, 0.551, 0.9432, -0.2949], dn10_21: [4.4368, 0.6458, 1.3153, -0.3451], dn10_63: [3.8233, 0.634, 0.8779, -0.2665], dn20_63: [4.0829, 0.6554, 1.3463, -0.3046], dn20_126: [3.9687, 0.5725, 1.1535, -0.2835], up10_63: [4.5374, 0.4027, 0.9831, -0.4146], up20_126: [4.1969, 0.6492, 0.922, -0.6073] }/*/RISK*/,    // 입력: ln(63일 변동성), ln(ATR14/가격), 20일/120일 변동성 비율
+        clip: { rvol: [-0.5, 1.8], lvol: [-2.5, 0.5], latr: [-4.8, -2.3], volR: [0.4, 2.2] },
+        good: 0.72, poor: 0.63,        // 12개월 확률로 나눈 묶음: 안정 / 출렁. 확률 숫자 자체는 해마다 크게 어긋나므로 화면에는 묶음의 과거 비율을 쓴다
+        riskHi: 0.45, riskLo: 0.25,    // 3개월 안 −10% 확률: 높음 / 낮음
+        styles: Object.freeze({ guard: Object.freeze({ stop: 0.15, atr: 8 }), balance: Object.freeze({ stop: 0.25, atr: 12 }), long: Object.freeze({ stop: 0.35, atr: null }) }),
+        lossBudget: 0.01, maxWeight: 0.15
+      });
+      const clip = (v, r) => v < r[0] ? r[0] : v > r[1] ? r[1] : v, sig = z => 1 / (1 + Math.exp(-z));
+      const LENS = ['faber', 'dual', 'minervini', 'weinstein', 'turtle', 'connors', 'high52', 'lowvol', 'templeton', 'buffett', 'graham', 'greenblatt'];
+
+      // 봉인 구간(2019-01~2026-12, 엔진을 확정한 뒤 한 번만 연 자료)에서 실제로 그랬던 비율(%). v: VIX 16 미만 · 16~25 · 25 이상일 때. null 은 표본 부족. 만드는 법: tools/backtest/tables.py
+      const BT = Object.freeze({ from: 2019, to: 2026,
+        dn: { all: 41.8, v: [43.3, 41.2, 41.3], high: { p: 51.3, lo: 39, hi: 63, v: [62.8, 53.0, 43.8] }, mid: { p: 39.6, lo: 32, hi: 54, v: [42.3, 38.4, 37.9] }, low: { p: 29.1, lo: 18, hi: 92, v: [32.5, 24.2, null] } },
+        up: { all: 52.6, v: [45.7, 51.3, 68.6], high: { p: 73.4, lo: 64, hi: 83, v: [62.6, 70.1, 80.7] }, mid: { p: 51.2, lo: 45, hi: 56, v: [48.1, 50.6, 59.6] }, low: { p: 36.2, lo: 20, hi: 42, v: [37.4, 34.8, 35.6] } },
+        y1: { all: 63.3, spy: 83.9, v: [60.5, 60.6, 75.2], calm: { p: 65.7, lo: 54, hi: 89, v: [62.6, 62.1, 72.9], avg: 11.6, tail: -27.5 }, mid: { p: 63.4, lo: 47, hi: 90, v: [61.4, 60.7, 77.2], avg: 14.3, tail: -35.1 }, wild: { p: 56.8, lo: 40, hi: 81, v: [54.3, 56.2, 75.4], avg: 17.2, tail: -51.9 } },
+        exit: { guard: [13.7, -22.1, 98], balance: [13.9, -26.5, 158], long: [13.6, -36.3, 230], hold: [13.9, -47.8, 251], less: [15.0, -27.9, 251] },   // 1년 평균 수익(판 돈은 같은 종목군에 균등하게) · 가장 나쁜 5% 평균(판 돈은 SPY) · 보유일. less: 처음부터 60%만 사고 40%는 SPY
+        lens: { faber: [62.4, 61.4, 64.6, 66.2], dual: [61.7, 61.0, 66.3, 67.7], minervini: [61.8, 60.1, 64.5, 66.3], weinstein: [62.5, 61.3, 65.0, 66.8], turtle: [62.9, 61.7, 63.0, 63.9], connors: [60.6, 60.6, 64.5, 66.1], high52: [61.9, 59.2, 65.9, 69.9], lowvol: [65.7, 65.5, 57.1, 61.9], templeton: null, buffett: [64.5, 64.8, 65.8, 66.7], graham: [67.3, 67.1, 60.3, 64.5], greenblatt: [63.0, 65.1, 63.6, 65.7] }   // 찬성일 때 1년 뒤 오른 비율, 같은 날 전체, 반대일 때, 같은 날 전체
+      });
+
+      function roll(bars) {
+        const n = bars.length, c = new Float64Array(n), h = new Float64Array(n), l = new Float64Array(n), P = new Float64Array(n + 1), R2 = new Float64Array(n + 1), T = new Float64Array(n + 1);
+        for (let i = 0; i < n; i++) {
+          c[i] = bars[i].close; h[i] = num(bars[i].high) ? bars[i].high : c[i]; l[i] = num(bars[i].low) ? bars[i].low : c[i]; P[i + 1] = P[i] + c[i];
+          const r = i ? Math.log(c[i] / c[i - 1]) : 0; R2[i + 1] = R2[i] + r * r; T[i + 1] = T[i] + (i ? Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])) : h[i] - l[i]);
+        }
+        const avg = (A, i, p) => (A[i + 1] - A[i + 1 - p]) / p;
+        const ext = (a, p, s) => { const o = new Float64Array(n), q = []; let z = 0; for (let i = 0; i < n; i++) { while (q.length > z && s * a[q[q.length - 1]] <= s * a[i]) q.pop(); q.push(i); if (q[z] <= i - p) z++; o[i] = a[q[z]]; } return o; };
+        const rsi2 = new Float64Array(n).fill(50); { let g = 0, d = 0; for (let i = 1; i < n; i++) { const x = c[i] - c[i - 1]; g = (g + Math.max(x, 0)) / 2; d = (d + Math.max(-x, 0)) / 2; if (i > 10) rsi2[i] = d === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / d); } }
+        return { n, c, sma: (i, p) => avg(P, i, p), vol: (i, p) => Math.sqrt(avg(R2, i, p) * 252), atr: (i, p) => avg(T, i, p), hh: ext(h, 252, 1), ll: ext(l, 252, -1), hc55: ext(c, 55, 1), lc20: ext(c, 20, -1), rsi2 };
+      }
+      // i: 종목의 봉, si: 같은 날 SPY 의 봉
+      function features(D, S, i, si) {
+        if (i < CFG.minBars - 1 || si < 252) return null; const p = D.c[i], v = D.vol(i, 63), sv = S.vol(si, 63), v120 = D.vol(i, 120), atr = D.atr(i, 14) / p; if (!(v > 0.02) || !(sv > 0) || !(v120 > 0) || !(atr > 0)) return null;
+        const r = k => p / D.c[i - k] - 1, sr = k => S.c[si] / S.c[si - k] - 1;
+        return { vol: v, atr, rvol: Math.log(v / sv), volR: D.vol(i, 20) / v120, d200: p / D.sma(i, 200) - 1, slope200: D.sma(i, 200) / D.sma(i - 21, 200) - 1, r12: r(252), rs12: r(252) - sr(252), hi52: p / D.hh[i] - 1, lo52: p / D.ll[i] - 1, rsi2: D.rsi2[i], spyD200: S.c[si] / S.sma(si, 200) - 1, spyDd: S.c[si] / S.hh[si] - 1, spyVol: sv };
+      }
+      const upProb = (f, h, cfg) => { const b = (cfg || CFG).up[h]; return b ? sig(b[0] + b[1] * clip(f.rvol, CFG.clip.rvol)) : null; };
+      const riskProb = (f, id, cfg) => { const b = (cfg || CFG).risk[id]; return b ? sig(b[0] + b[1] * clip(Math.log(f.vol), CFG.clip.lvol) + b[2] * clip(Math.log(f.atr), CFG.clip.latr) + b[3] * clip(f.volR, CFG.clip.volR)) : null; };
+      // 유명 기법의 의견: 1 찬성 · −1 반대 · 0 중립 · null 자료 없음. vix: 그날 VIX(없으면 null), fund: { pe, pb, roePct, dePct, roaPct }
+      function lenses(D, f, i, vix, fund) {
+        const p = D.c[i], s50 = D.sma(i, 50), s150 = D.sma(i, 150), s200 = D.sma(i, 200), up150 = s150 > D.sma(i - 21, 150); let hi = false; for (let j = i - 4; j <= i; j++) if (D.c[j] >= D.hc55[j]) hi = true;
+        const mv = [p > s150 && p > s200, s150 > s200, f.slope200 > 0, s50 > s150, p > s50, f.lo52 >= .3, f.hi52 >= -.25, f.rs12 > 0].filter(Boolean).length, q = fund || {}, ey = num(q.pe) && q.pe > 0 ? 1 / q.pe : null;
+        return {
+          faber: p > D.sma(i, 210) ? 1 : -1, dual: f.r12 > 0 && f.rs12 > 0 ? 1 : f.r12 < 0 ? -1 : 0, minervini: mv === 8 ? 1 : mv <= 3 ? -1 : 0, weinstein: p > s150 && up150 ? 1 : p < s150 && !up150 ? -1 : 0,
+          turtle: p <= D.lc20[i] ? -1 : hi ? 1 : 0, connors: p > s200 && f.rsi2 < 10 ? 1 : p < s200 && f.rsi2 > 90 ? -1 : 0, high52: f.hi52 >= -.05 ? 1 : f.hi52 < -.3 ? -1 : 0, lowvol: f.rvol < Math.log(1.4) ? 1 : f.rvol > Math.log(2.5) ? -1 : 0,
+          templeton: !num(vix) ? null : f.spyDd <= -.2 && vix >= 30 ? 1 : 0,
+          buffett: !num(q.roePct) || !num(q.dePct) ? null : q.roePct >= 15 && q.dePct < 100 ? 1 : q.roePct < 5 || q.dePct > 300 ? -1 : 0,
+          graham: !num(q.pe) || !num(q.pb) ? null : q.pe > 0 && q.pe <= 15 && q.pe * q.pb <= 22.5 ? 1 : q.pe > 40 ? -1 : 0,
+          greenblatt: ey === null || !num(q.roaPct) ? null : ey >= .06 && q.roaPct >= 8 ? 1 : ey < .025 || q.roaPct < 1 ? -1 : 0
+        };
+      }
+      // 묶음: calm(시장만큼 차분) / wild(시장보다 훨씬 출렁) / mid — '더 자주 오르는가'이지 '더 많이 버는가'가 아니다. risk: high / low / mid
+      const call = p => !num(p) ? null : p >= CFG.good ? 'calm' : p < CFG.poor ? 'wild' : 'mid', riskTier = p => !num(p) ? null : p >= CFG.riskHi ? 'high' : p <= CFG.riskLo ? 'low' : 'mid';
+      // 팔 가격: 처음엔 매수가 −stop%, 오른 뒤에는 '매수 후 최고 종가 − atr×ATR' 이 더 높으면 그 값. 한 번 올라간 선은 내려오지 않는다. prev: 지금까지의 선(없으면 null)
+      function sellLine(entry, hiClose, atr, style, prev) {
+        const s = CFG.styles[style] || CFG.styles.balance, base = entry * (1 - s.stop), tr = s.atr && num(atr) && hiClose > entry ? hiClose - s.atr * atr : -Infinity, v = Math.max(base, tr, num(prev) ? prev : -Infinity);
+        return { line: v, from: v > base ? 'trail' : 'stop' };
+      }
+      // 보유 점검: bars 는 끝난 일봉 전체(분할 반영), entry 도 분할 반영 값이어야 한다. 산 날의 저가는 산 시각을 몰라 보지 않는다. entryDate 가 없으면 추적선을 만들 수 없어 손절선만 쓴다
+      function holding(bars, entry, entryDate, style) {
+        const h = (bars || []).filter(b => b && num(b.close) && b.close > 0); if (h.length < 30 || !(entry > 0)) return null; const D = roll(h), n = h.length - 1, a = entryDate ? h.findIndex(b => b.date >= entryDate) : -1;
+        const cut = entryDate && a === 0 && h[0].date > entryDate; let hc = -Infinity, L = sellLine(entry, 0, null, style, null), hit = null; // cut: 산 날이 받아 온 일봉보다 앞섬
+        if (a >= 0) for (let j = a; j <= n; j++) { if (hit === null && j > a && num(h[j].low) && h[j].low <= L.line) hit = h[j].date; hc = Math.max(hc, h[j].close); if (j >= 13) L = sellLine(entry, hc, D.atr(j, 14), style, L.line); }
+        const p = h[n].close; return { price: p, line: L.line, from: L.from, below: p <= L.line, hit, gapPct: (L.line / p - 1) * 100, pnlPct: (p / entry - 1) * 100, hiClose: a >= 0 ? hc : null, noDate: !entryDate, pending: !!entryDate && a < 0, cut: !!cut };
+      }
+      // 비중: 손절선에서 팔리면 계좌의 budget 만큼 잃도록(선을 건너뛰어 열리면 1.5배쯤까지 커질 수 있다). 변동성이 커서 평소에도 손절선까지 흔들리는 종목은 더 줄인다
+      function weight(f, style, budget) { const s = CFG.styles[style] || CFG.styles.balance, loss = Math.max(s.stop, f.vol * Math.sqrt(.25) * 1.65); return Math.min(CFG.maxWeight, (num(budget) ? budget : CFG.lossBudget) / loss); }
+
+      // 한 번에: hist·spy 는 일봉 [{date,high,low,close}] 오래된 것 → 최신. opts: { vix, fund, style, budget }
+      function evaluate(hist, spy, opts) {
+        opts = opts || {}; const ok = b => b && num(b.close) && b.close > 0 && b.date, real = a => a.slice(-CFG.minBars).every(b => num(b.high) && num(b.low) && b.low > 0 && b.high >= b.low), h = (hist || []).filter(ok), s = (spy || []).filter(ok), i = h.length - 1; if (i < CFG.minBars - 1) return { ok: false, reason: 'short', bars: h.length }; if (!real(h)) return { ok: false, reason: 'range' }; // 고가·저가가 없는 시세(종가만)로는 위험이 절반으로 보인다
+        let si = s.length - 1; while (si >= 0 && s[si].date > h[i].date) si--; if (si < 252) return { ok: false, reason: 'spy' };
+        if ((Date.parse(h[i].date) - Date.parse(s[si].date)) / 864e5 > 7) return { ok: false, reason: 'spy' };
+        const D = roll(h), S = roll(s), f = features(D, S, i, si); if (!f) return { ok: false, reason: 'flat' };
+        const up = {}, risk = {}; Object.keys(CFG.up).forEach(k => { up[k] = upProb(f, k); }); Object.keys(CFG.risk).forEach(k => { risk[k] = riskProb(f, k); });
+        const style = CFG.styles[opts.style] ? opts.style : 'balance', c = call(up[252]);
+        return { ok: true, cv: CFG.version, asOf: h[i].date, price: D.c[i], f, up, risk, call: c, risk3m: riskTier(risk.dn10_63), lens: lenses(D, f, i, opts.vix, opts.fund), market: { trend: f.spyD200 > 0 ? 'up' : 'down', dd: f.spyDd, vol: f.spyVol, vix: num(opts.vix) ? opts.vix : null, fear: f.spyDd <= -.2 && num(opts.vix) && opts.vix >= 30 }, weight: weight(f, style, opts.budget), plan: { style, line: sellLine(D.c[i], 0, null, style, null).line } };
+      }
+      window.Advisor = Object.freeze({ CFG, BT, LENS, roll, features, upProb, riskProb, lenses, call, riskTier, sellLine, holding, weight, evaluate });
+    })();
+  </script>
+  <script id="mod-advisor-ui">
+    // ===== 검증된 조언 카드 — window.AdvisorUI =====
+    // 종목 요약 탭 맨 위(#ovAdvice). 엔진(window.Advisor)에 '끝난 일봉'만 넣고, 화면에는 봉인 구간에서 실제로 그랬던 비율(Advisor.BT)을 적는다. 예상 확률 숫자는 적지 않는다.
+    // 미국 주식(EQUITY·USD)만 판단한다. S&P 500 밖이면 '검증 밖'이라고 표시한다. 시세는 직접 받는다: 공용 parseYahooChart 는 종목 종류·분할·장 마감 여부를 버린다.
+    (function () {
+      const $ = id => document.getElementById(id), num = v => typeof v === 'number' && Number.isFinite(v), esc = escapeHtml, A = window.Advisor, B = A.BT, KEY = 'pentanalyst_adv_style_v1';
+      const SP500 = new Set('A AAPL ABBV ABNB ABT ACGL ACN ADBE ADI ADM ADP ADSK AEE AEP AFL AIG AIZ AJG AKAM ALB ALGN ALL ALLE AMAT AMCR AMD AME AMGN AMP AMT AMZN ANET AON AOS APA APD APH APO APP APTV ARE ARES ATO AVGO AVY AWK AXON AXP AZO BA BAC BALL BAX BBY BDX BE BEN BF-B BG BIIB BKNG BKR BLK BMY BNY BR BRK-B BRO BSX BX BXP C CAH CARR CASY CAT CB CBOE CBRE CCI CCL CDNS CDW CEG CF CFG CHD CHRW CHTR CI CIEN CINF CL CLX CMCSA CME CMG CMI CMS CNC CNP COF COHR COIN COO COP COR COST CPAY CPRT CPT CRH CRL CRM CRWD CSCO CSGP CSX CTAS CTSH CVNA CVS CVX D DAL DASH DD DDOG DE DECK DELL DG DGX DHI DHR DIS DLR DLTR DOC DOV DOW DPZ DRI DTE DUK DVA DVN DXCM EBAY ECHO ECL ED EFX EG EIX EL ELV EME EMR EOG EQIX EQT ERIE ES ESS ETN ETR EVRG EW EXC EXE EXPD EXPE EXR F FANG FAST FCX FDS FDX FDXF FE FERG FFIV FICO FIS FISV FITB FIX FLEX FOX FOXA FRT FSLR FTNT FTV GD GDDY GE GEHC GEN GEV GILD GIS GL GLW GM GNRC GOOG GOOGL GPC GPN GRMN GS GWW HAL HAS HBAN HCA HD HIG HII HLT HON HONA HOOD HPE HPQ HRL HSIC HST HSY HUBB HUM HWM IBKR IBM ICE IDXX IEX IFF ILMN INCY INTC INTU INVH IP IQV IR IRM ISRG IT ITW IVZ J JBHT JBL JCI JKHY JNJ JPM KDP KEY KEYS KHC KIM KKR KLAC KMB KMI KO KR L LDOS LEN LH LHX LII LIN LITE LLY LMT LNT LOW LRCX LULU LUV LVS LYB LYV MA MAA MAR MAS MCD MCHP MCK MCO MDLZ MDT MET META MGM MKC MLM MMM MNST MO MOS MPC MPWR MRK MRNA MRSH MRVL MS MSCI MSFT MSI MTB MTD MU NCLH NDAQ NDSN NEE NEM NFLX NI NKE NOC NOW NRG NSC NTAP NTRS NUE NVDA NVR NWS NWSA NXPI O ODFL OKE OKTA OMC ON ORCL ORLY OTIS OXY P PANW PAYX PCAR PCG PEG PEP PFE PFG PG PGR PH PHM PKG PLD PLTR PM PNC PNR PNW PODD PPG PPL PRU PSA PSX PTC PWR PYPL Q QCOM RCL RDDT REG REGN RF RJF RKT RL RMD ROK ROL ROP ROST RSG RTX RVTY SBAC SBUX SCHW SHW SJM SKYD SLB SMCI SN SNA SNDK SNPS SO SOLV SPG SPGI SRE STE STLD STT STX STZ SW SWK SWKS SYF SYK SYY T TDG TDY TEL TER TFC TGT TJX TKO TMO TMUS TPL TPR TRGP TRMB TROW TRV TSCO TSLA TSN TT TTWO TWLO TXN TXT TYL UAL UBER UDR UHS ULTA UNH UNP UPS URI USB V VEEV VICI VLO VLTO VMC VMRK VRSK VRSN VRT VRTX VST VTR VTRS VYLR VZ WAB WAT WDAY WDC WEC WELL WFC WM WMB WMT WRB WSM WST WTW WY WYNN XEL XOM XYL XYZ YUM ZBH ZBRA ZTS'.split(' '));
+      const STYLE = { guard: ['지키기', '손실을 작게. 자주 팔게 돼요.'], balance: ['균형', '큰 손실만 막아요.'], long: ['길게', '웬만하면 들고 가요.'] };
+      const LENS = { faber: ['파버', '10개월 평균선 위인가'], dual: ['안토나치', '1년 수익이 플러스이고 시장보다 나은가'], minervini: ['미너비니', '강한 상승 추세 8가지 조건'], weinstein: ['와인스타인', '30주 평균선이 오르는가'], turtle: ['터틀', '55일 최고가를 넘었는가'], connors: ['코너스', '상승 추세에서 며칠 급락했는가'], high52: ['52주 신고가', '1년 최고가에 가까운가'], lowvol: ['저변동성', '시장만큼 차분한가'], templeton: ['템플턴', '모두가 두려워하는 폭락장인가'], buffett: ['버핏', '돈을 잘 벌고 빚이 적은가'], graham: ['그레이엄', '이익·자산에 비해 싼가'], greenblatt: ['그린블라트', '싸면서 수익성이 높은가'] };
+      let style = 'balance'; try { const s = localStorage.getItem(KEY); if (STYLE[s]) style = s; } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
+      const C = new Map(), TTL = 10 * 60000;
+
+      // 끝난 일봉만: 장중이면 오늘 봉을 뺀다. 0 이나 빈 고가·저가는 백테스트 자료와 같은 방법으로 고친다. 날짜는 거래소 현지 기준
+      function parse(j) {
+        const r = j && j.chart && j.chart.result && j.chart.result[0]; if (!r || !r.timestamp) return null; const m = r.meta || {}, q = (r.indicators && r.indicators.quote && r.indicators.quote[0]) || {}, off = m.gmtoffset || 0, day = t => new Date((t + off) * 1000).toISOString().slice(0, 10), reg = m.currentTradingPeriod && m.currentTradingPeriod.regular, bars = [];
+        r.timestamp.forEach((t, i) => { const c = q.close && q.close[i]; if (!num(c) || !(c > 0)) return; if (reg && t >= reg.start && Date.now() / 1000 < reg.end) return;
+          const raw = [q.open, q.high, q.low].map(a => a && a[i]), has = raw.slice(1).every(num), o = num(raw[0]) && raw[0] > 0 ? raw[0] : c, l = num(raw[2]) && raw[2] > 0 ? raw[2] : c, b = { date: day(t), open: o, close: c, high: has ? Math.max(raw[1], o, c) : null, low: has ? Math.min(l, o, c) : null };
+          if (bars.length && bars[bars.length - 1].date === b.date) bars[bars.length - 1] = b; else bars.push(b); });
+        const ev = r.events || {}; return { bars, type: m.instrumentType || '', cur: m.currency || '', live: m.regularMarketPrice, splits: Object.values(ev.splits || {}).map(x => ({ d: day(x.date), r: x.numerator / x.denominator })).filter(x => num(x.r) && x.r > 0 && x.r !== 1), divs: Object.values(ev.dividends || {}).map(x => ({ d: day(x.date), a: x.amount })) };
+      }
+      function load(sym, range) { const k = sym + '|' + range, c = C.get(k); if (c && Date.now() - c.t < TTL) return c.p; const p = fetchRealYahooFinanceData(sym, range, '1d', false, parse).then(x => { if (!x || !x.bars || !x.bars.length) { C.delete(k); return null; } return x; }, () => { C.delete(k); return null; }); C.set(k, { t: Date.now(), p }); return p; }
+
+      // 보유: 장부 거래를 분할에 맞춘 뒤 평균 매수가를 다시 계산한다. 평균 매수가는 마지막으로 산 날부터 맞는 값이라 점검도 그날부터 한다(첫 매수일부터 보면 추가 매수한 종목이 전부 '닿았다'로 나온다)
+      const held = sym => window.Ledger ? window.Ledger.derive().holdings.find(h => h.sym === sym) : null;
+      function position(sym, x) {
+        const tr = window.Ledger ? window.Ledger.load().trades.filter(t => t.sym === sym) : null, h = held(sym); if (!h) return null;
+        if (tr && tr.length && window.Portfolio) { const a = window.Portfolio.adjustTrades(tr, { [sym]: { d: x.bars.map(b => b.date), c: x.bars.map(b => b.close) } }, { [sym]: x.splits }), p = window.TradeImport.buildPositions(a.trades.map((t, i) => ({ ...t, idx: i }))).holdings.find(q => q.sym === sym); if (p) { const b = a.trades.filter(t => t.side === 'buy' && t.date >= p.firstDate).map(t => t.date).sort(); return { avg: p.avg, date: b[b.length - 1], many: b[b.length - 1] !== b[0], bad: !!a.bad[sym] }; } }
+        return { avg: h.avg, date: h.firstDate, bad: x.splits.some(s => s.d > (h.firstDate || '')) };
+      }
+
+      const upTier = p => p >= .6 ? 'high' : p <= .4 ? 'low' : 'mid', pc = v => Math.round(v) + '%', VX = ['VIX 16 미만', 'VIX 16~25', 'VIX 25 이상'], vi = v => !num(v) ? -1 : v < 16 ? 0 : v < 25 ? 1 : 2;
+      function say(r, u) {
+        if (r.risk3m === 'high') return u === 'high' ? ['크게 움직일 종목이에요', '석 달 안에 10% 넘게 오르는 일도, 빠지는 일도 잦았어요. 사더라도 평소보다 적게 사는 구간이에요.'] : ['크게 빠질 위험이 큰 편이에요', '석 달 안에 10% 넘게 빠지는 일이 평균보다 잦았어요. 사더라도 적게 사고 파는 선을 먼저 정하세요.'];
+        if (r.risk3m === 'low') return ['차분한 종목이에요', '크게 빠지는 일이 평균보다 적었어요. 다만 시장보다 더 벌게 해 주지는 않았어요.'];
+        return ['위험은 보통이에요', '크게 빠질 위험도 크게 오를 여지도 평균에 가까워요.'];
+      }
+      const row = (name, t, all, i, extra) => `<div class="adv-r"><span class="n">${name}</span><b class="pf-num">${pc(t.p)}</b><span class="bar" role="img" aria-label="${pc(t.p)}, 평균 ${pc(all)}"><i style="width:${t.p}%"></i><u style="left:${all}%"></u></span><span class="s"><span>평균 ${pc(all)}</span>${extra || ''}<span>해마다 ${t.lo}~${t.hi}%</span>${i >= 0 && num(t.v[i]) ? `<span>${VX[i]}일 때 ${pc(t.v[i])}</span>` : ''}</span></div>`;
+
+      function planHtml(r, x, pos) {
+        const S = A.CFG.styles[style], seg = `<span class="pf-seg" role="group" aria-label="파는 방식">${Object.keys(STYLE).map(k => `<button type="button" data-adv-style="${k}" aria-pressed="${k === style}">${STYLE[k][0]}</button>`).join('')}</span>`, tile = (t, v, s) => `<div class="pf-tile"><span class="pf-sub">${t}</span><b class="pf-num">${v}</b><span class="pf-sub">${s}</span></div>`, D = A.roll(x.bars), atr = D.atr(D.n - 1, 14), h = pos && !pos.bad ? A.holding(x.bars, pos.avg, pos.date, style) : null; let head = '', tiles = '', note = pos && pos.many && h && !h.cut ? `나눠 산 종목이라 마지막으로 산 ${pos.date}부터 점검했어요. ` : '';
+        if (h && !h.cut) {
+          const over = h.below || (h.hit && h.hit <= r.asOf);
+          head = `<p class="adv-st" data-s="${over ? 'sell' : 'hold'}"><b>${h.below ? '파는 선 아래예요' : over ? '파는 선에 이미 닿았어요' : '아직 들고 갈 구간이에요'}</b> <span>${over && h.hit ? `${h.hit}에 처음 닿았어요. 이 방식대로라면 그때 파는 거예요.` : over ? '이 방식대로라면 지금 파는 자리예요.' : `파는 선까지 ${Math.abs(h.gapPct).toFixed(1)}% 남았어요.`}</span></p>`;
+          tiles = tile('파는 선', fmtPx(h.line), h.from === 'trail' ? '오른 만큼 올린 선' : `내 평균 매수가 −${S.stop * 100}%`) + tile('내 수익', `${h.pnlPct >= 0 ? '+' : '−'}${Math.abs(h.pnlPct).toFixed(1)}%`, `평균 매수가 ${fmtPx(pos.avg)}`) + tile('비중 한도', (r.w * 100).toFixed(1) + '%', '전체 투자금에서');
+          if (over) note += `지금도 들고 있다면 오늘 산 것처럼 새 손절선을 잡으세요: ${fmtPx(r.price * (1 - S.stop))}. `; else if (h.noDate) note += '산 날이 없어서 오른 만큼 선을 올리지 못했어요. ';
+        } else {
+          tiles = tile('비중 한도', (r.w * 100).toFixed(1) + '%', '전체 투자금에서') + tile('손절선', fmtPx(r.price * (1 - S.stop)), `산 값 −${S.stop * 100}%`) + (S.atr ? tile('오른 뒤 파는 선', `−${(S.atr * atr / r.price * 100).toFixed(0)}%`, '산 뒤 최고 종가에서') : tile('오른 뒤', '그대로', '선을 올리지 않아요'));
+          if (pos && pos.bad) note = '장부의 매수가가 그날 시세와 맞지 않아요. 액면분할이나 입력값을 확인해 주세요. '; else if (h && h.cut) note = '산 날이 받아 온 시세보다 앞이라 보유 점검은 하지 못했어요. ';
+        }
+        const E = B.exit, tr = (k, n) => `<tr${k === style ? ' aria-current="true"' : ''}><th scope="row">${n}</th><td>${E[k][0].toFixed(0)}%</td><td>${E[k][1].toFixed(0)}%</td><td>${E[k][2]}일</td></tr>`;
+        return `<div class="adv-h"><h3>${pos ? '언제 팔까' : '산다면'}</h3>${seg}</div>${head}<div class="pf-tiles">${tiles}</div>
+          <p class="pf-note" style="margin-top:0"><span>${note}</span><span>비중 한도는 손절선에서 팔려도 전체 투자금의 약 1%만 잃는 크기예요. 선을 건너뛰어 떨어지면 1.5배쯤 잃을 수 있어요.</span></p>
+          <details class="adv-d"><summary>익절 가격은 왜 없나요?</summary><p>+20%나 +50%에 파는 규칙도 시험했지만 평균 수익이 늘지 않았어요. 그래서 목표가 대신, 오르면 따라 올라가는 선을 써요. 파는 선도 평균 수익을 늘려 주지는 않아요. 하는 일은 아주 나쁜 결과를 줄이는 것이고, 그 효과는 처음부터 적게 사는 것과 비슷했어요.</p>
+          <div class="adv-t"><table><thead><tr><th scope="col">파는 방식</th><th scope="col">1년 평균</th><th scope="col">가장 나쁜 5%</th><th scope="col">보유</th></tr></thead><tbody>${tr('guard', '지키기')}${tr('balance', '균형')}${tr('long', '길게')}${tr('hold', '팔지 않음')}${tr('less', '60%만 사고 나머지는 SPY')}</tbody></table></div><p>1년 평균은 판 돈을 S&amp;P 500 종목들에 고르게 다시 넣은 값, 가장 나쁜 5%는 SPY에 넣은 값이에요. 보유종목 화면의 매도 점검은 이보다 촘촘한 선을 써요. 더 자주 팔게 되지만 평균 수익은 비슷했어요.</p></details>`;
+      }
+      function lensHtml(r) {
+        const W = { 1: ['찬성', 'up'], '-1': ['반대', 'dn'], 0: ['중립', ''] }, L = A.LENS.map(k => { const v = r.lens[k], b = B.lens[k], w = v === null ? ['자료 없음', ''] : W[v], s = v && b ? (v > 0 ? `<span>1년 뒤 오른 비율 ${pc(b[0])}</span> <span>(같은 날 전체 ${pc(b[1])})</span>` : `<span>1년 뒤 오른 비율 ${pc(b[2])}</span> <span>(같은 날 전체 ${pc(b[3])})</span>`) : v && !b ? '<span>검증 기간에 두 번뿐이라 비율을 믿기 어려워요</span>' : ''; return `<li><span><b>${LENS[k][0]}</b> <small>${LENS[k][1]}</small></span><span class="w ${w[1]}">${w[0]}</span><small class="r">${s}</small></li>`; }).join(''), n = v => A.LENS.filter(k => r.lens[k] === v).length;
+        return `<details class="adv-d"><summary><span>유명 투자법 12가지의 의견</span> <span class="pf-sub"><span>찬성 ${n(1)}</span> · <span>반대 ${n(-1)}</span></span></summary><p>어느 투자법도 찬성한 종목이 같은 날의 다른 종목보다 뚜렷이 더 자주 오르지 않았어요. 그래서 위 판단에는 넣지 않고 의견으로만 보여 드려요.</p><ul class="adv-l">${L}</ul></details>`;
+      }
+      function proofHtml(r, i) {
+        const t = (n, o, k) => `<tr><th scope="row">${n}</th>${[0, 1, 2].map(j => `<td${j === i ? ' aria-current="true"' : ''}>${num(o[k].v[j]) ? pc(o[k].v[j]) : '—'}<small>/ ${pc(o.v[j])}</small></td>`).join('')}</tr>`;
+        return `<details class="adv-d"><summary>언제 맞고 언제 틀렸나요?</summary><p>2000~2018년 자료로 만들고, 손대지 않은 2019~2026년 자료로 한 번만 시험했어요. 앞 숫자는 그 등급의 종목, 뒤 숫자는 전체 종목이에요.</p>
+          <div class="adv-t"><table><thead><tr><th scope="col">실제로 그랬던 비율</th>${VX.map(v => `<th scope="col">${v}</th>`).join('')}</tr></thead><tbody>${t('하락 위험 높음 → 10% 빠짐', B.dn, 'high')}${t('하락 위험 낮음 → 10% 빠짐', B.dn, 'low')}${t('상승 폭 큼 → 10% 오름', B.up, 'high')}${t('상승 폭 작음 → 10% 오름', B.up, 'low')}${t('차분한 종목 → 1년 뒤 오름', B.y1, 'calm')}${t('출렁이는 종목 → 1년 뒤 오름', B.y1, 'wild')}</tbody></table></div>
+          <ul class="adv-n"><li><b>잘 맞는 것</b> 석 달 안에 크게 움직일지. 10% 넘게 오를지 확신한 경우의 69%가 맞았어요. 같은 종목에 무조건 '오른다'고 했다면 55%였어요. 다만 어느 방향으로 끝날지는 알려 주지 못해요.</li><li><b>약한 것</b> 하락 위험. 시장이 이미 불안할 때(VIX 25 이상)는 종목 사이 차이가 거의 없었어요. 2020년처럼 갑자기 무너지면 '낮음'도 10% 넘게 빠졌어요.</li><li><b>못 맞히는 것</b> 시장을 이길 종목. 같은 기간 1년 뒤 오른 비율은 SPY가 84%로 어느 등급보다 높았어요.</li></ul></details>`;
+      }
+
+      const css = document.createElement('style'); css.textContent = `
+        .adv-r { display: grid; grid-template-columns: minmax(0, 13rem) 3.25rem minmax(0, 1fr); gap: .125rem .75rem; align-items: center; padding: .625rem 0; border-top: 1px solid var(--ui-line); } .adv-r b { font-size: 1.125rem; text-align: right; } .adv-r .s { grid-column: 3; display: flex; flex-wrap: wrap; gap: 0 .75rem; font-size: .75rem; color: var(--ui-sub); }
+        .adv-r .bar { position: relative; height: .5rem; border-radius: 9999px; background: var(--ui-line); } .adv-r .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 9999px; background: var(--ui-accent); } .adv-r .bar u { position: absolute; top: -.25rem; bottom: -.25rem; width: 2px; margin-left: -1px; background: var(--ui-text); }
+        .adv-h { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin: 1rem 0 .625rem; padding-top: 1rem; border-top: 1px solid var(--ui-line); } .adv-h h3 { font-size: .9375rem; font-weight: 700; } .adv .ov-say { margin-bottom: .75rem; } .adv-st { margin-bottom: .625rem; line-height: 1.6; } .adv-st[data-s="sell"] b { color: var(--pf-down); }
+        .adv-d { border-top: 1px solid var(--ui-line); margin-top: .75rem; padding-top: .25rem; } .adv-d + .adv-d { margin-top: 0; } .adv-d summary { cursor: pointer; min-height: 2.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-weight: 600; } .adv-d summary::after { content: '+'; margin-left: auto; color: var(--ui-sub); } .adv-d[open] summary::after { content: '−'; } .adv-d p { font-size: .8125rem; line-height: 1.65; color: var(--ui-sub); margin-bottom: .5rem; }
+        .adv-t { overflow-x: auto; margin-bottom: .5rem; } .adv-t table { width: 100%; font-size: .8125rem; font-variant-numeric: tabular-nums; } .adv-t th, .adv-t td { padding: .5rem .5rem .5rem 0; text-align: right; border-top: 1px solid var(--ui-line); } .adv-t th:first-child { text-align: left; font-weight: 500; } .adv-t thead th { border-top: 0; color: var(--ui-sub); font-weight: 500; white-space: nowrap; } .adv-t td small { color: var(--ui-sub); margin-left: .25rem; } .adv-t td[aria-current], .adv-t tr[aria-current] > * { font-weight: 700; color: var(--ui-text); }
+        .adv-l li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding: .5rem 0; border-top: 1px solid var(--ui-line); } .adv-l small { color: var(--ui-sub); font-size: .75rem; } .adv-l .r { grid-column: 1 / -1; } .adv-l .w { font-weight: 600; color: var(--ui-sub); } .adv-l .w.up { color: var(--pf-up); } .adv-l .w.dn { color: var(--pf-down); } .adv-n li { font-size: .8125rem; line-height: 1.65; padding: .375rem 0; color: var(--ui-sub); } .adv-n b { color: var(--ui-text); margin-right: .375rem; }
+        @media (max-width: 639px) { .adv-r { grid-template-columns: minmax(0, 1fr) auto; } .adv-r .bar, .adv-r .s { grid-column: 1 / -1; } } @media (pointer: coarse) { .adv .pf-seg button { min-height: 2.75rem; } }`; document.head.appendChild(css);
+      const shell = (sub, body) => `<section class="pf-card adv"><div class="pf-h"><h2>검증된 조언</h2><span class="pf-sub">${sub}</span></div>${body}</section>`, plain = t => shell('', `<p class="pf-note" style="margin:0">${t}</p>`);
+      const WHY = { short: '상장한 지 1년이 안 됐거나 시세가 모자라서 판단하지 않아요.', range: '고가·저가가 빠진 시세라 위험을 계산할 수 없어요.', spy: '비교할 시장(SPY) 시세를 받지 못했어요.', flat: '가격 움직임이 거의 없어 판단하지 않아요.' };
+      let last = null, turn = 0;
+      function draw(keep) {
+        const el = $('ovAdvice'), L = last; if (!el || !L) return; if (L.msg) { el.innerHTML = plain(L.msg); return; } const open = keep ? [...el.querySelectorAll('details')].map(d => d.open) : [], r = L.r, i = vi(L.vix), u = upTier(r.risk.up10_63), s = say(r, u); r.w = A.weight(r.f, style);
+        const cash = L.x.divs.find(d => d.d > L.x.bars[Math.max(0, L.x.bars.length - 64)].date && d.a > r.price * .1);
+        el.innerHTML = shell(L.in ? 'S&amp;P 500 종목 검증 · 2019~2026년' : '<b style="color:var(--ui-warn)">S&amp;P 500 밖 · 참고만</b>', `<p class="ov-say"><b>${s[0]}</b><span>${s[1]}</span></p>
+          ${L.in ? '' : '<p class="pf-note" style="margin:0 0 .5rem">아래 비율은 S&amp;P 500 대형주에서 잰 값이에요. 이 종목에는 맞지 않을 수 있어요.</p>'}${cash ? '<p class="pf-note" style="margin:0 0 .5rem">최근 석 달 사이 큰 배당이나 분사가 있어서 위험이 실제보다 높게 보일 수 있어요.</p>' : ''}
+          <p class="pf-sub">이런 종목이 과거에 실제로 그랬던 비율 <span>(세로선은 전체 평균)</span></p>
+          ${row('3개월 안에 10% 넘게 빠짐', B.dn[r.risk3m], B.dn.all, i)}${row('3개월 안에 10% 넘게 오름', B.up[u], B.up.all, i)}${row('1년 뒤 산 값보다 오름', B.y1[r.call], B.y1.all, i, `<span>SPY는 ${pc(B.y1.spy)}</span>`)}
+          ${r.call === 'calm' ? '<p class="pf-note" style="margin-top:0">1년 뒤 비율의 차이는 통계로 확정되지 않았어요.</p>' : r.call === 'wild' ? '<p class="pf-note" style="margin-top:0">출렁이는 종목은 오른 비율이 낮은 대신, 오를 때 크게 올라 평균 수익은 낮지 않았어요.</p>' : ''}
+          ${planHtml(r, L.x, L.pos)}${lensHtml(r)}${proofHtml(r, i)}
+          <p class="pf-note"><span>${r.asOf} 종가까지로 계산했어요.</span> <span>상장폐지된 일부 회사는 자료를 구하지 못해 실제 위험은 조금 더 클 수 있어요.</span> <span>과거 비율이지 약속이 아니에요. 투자 결정은 직접 하세요.</span></p>`);
+        el.querySelectorAll('details').forEach((d, n) => { if (open[n]) d.open = true; });
+      }
+      async function stock() {
+        const el = $('ovAdvice'), d = currentAnalysisData; if (!el || !d) return; const sym = String(d.ticker || '').toUpperCase(), me = ++turn; if (last && last.sym === sym && Date.now() - last.t < TTL) { if (last.x) last.pos = position(sym, last.x); draw(); return; }
+        if (/^\^|=|-USD$/.test(sym) || /\.[A-Z]{1,3}$/.test(sym)) { last = { sym, t: Date.now(), msg: '미국 주식으로만 검증했어요. 지수·환율·해외 종목에는 조언하지 않아요.' }; draw(); return; }
+        el.innerHTML = plain('과거 자료와 견주어 보는 중이에요.'); const h = held(sym), age = h && h.firstDate ? (Date.now() - Date.parse(h.firstDate)) / 31557600000 : 0, range = age > 4.8 ? '10y' : age > 1.8 ? '5y' : '2y';
+        const [x, s, v] = await Promise.all([load(sym, range), load('SPY', '2y'), load('^VIX', '2y')]); if (me !== turn) return;
+        const f = (analysisInputs && analysisInputs.upperTicker === sym && analysisInputs.fundamentals) || {}, same = !f.financialCurrency || !f.currency || f.financialCurrency === f.currency, vix = v ? v.bars[v.bars.length - 1].close : null;
+        if (!x || !s) last = { sym, t: Date.now() - TTL + 20000, msg: '시세를 받지 못했어요. 잠시 뒤 다시 열어 주세요.' };
+        else if (!x.type || !x.cur) last = { sym, t: Date.now() - TTL + 20000, msg: '종목 종류를 확인하지 못해 판단하지 않아요. 잠시 뒤 다시 열어 주세요.' };
+        else if (x.type !== 'EQUITY' || x.cur !== 'USD') last = { sym, t: Date.now(), msg: '미국 주식으로만 검증했어요. ETF·지수·환율·해외 종목에는 조언하지 않아요.' };
+        else { const r = A.evaluate(x.bars, s.bars, { vix, style, fund: { pe: same ? f.pe : null, pb: same ? f.pBook : null, roePct: f.roe, dePct: f.debtToEquity, roaPct: f.roa } }); last = r.ok ? { sym, t: Date.now(), r, x, vix, in: SP500.has(sym), pos: position(sym, x) } : { sym, t: Date.now(), msg: WHY[r.reason] || WHY.short }; }
+        draw();
+      }
+      document.addEventListener('click', e => { const b = e.target.closest('[data-adv-style]'); if (!b) return; style = b.dataset.advStyle; try { localStorage.setItem(KEY, style); } catch (err) { /* 저장 못 해도 화면은 바뀐다 */ } draw(true); const n = document.querySelector(`[data-adv-style="${style}"]`); if (n) n.focus({ preventScroll: true }); });
+      window.AdvisorUI = { stock, parse };
+    })();
+  </script>
   <script id="mod-overview">
     // ===== 종목 요약 탭 — window.StockOverview =====
     // 한 종목의 결론부터 보여 준다: 규칙 판정과 근거 → 가격 흐름 → 다섯 가지 점검 → 좋은 점/조심할 점 → 핵심 숫자·일정·뉴스·회사 소개.
@@ -25813,7 +26124,7 @@ ${input}
           <p class="ov-say"><b>${ruleLabel(r, held)}</b><span>${say}</span></p>
           <div class="ov-parts" aria-label="점수 근거">${r.p.filter(x => x[1]).map(x => `<span class="${x[1] > 0 ? 'plus' : 'minus'}"><b class="pf-num">${x[1] > 0 ? '+' : '−'}${Math.abs(x[1])}</b><span>${PART[x[0]] || esc(x[0])}</span></span>`).join('')}</div>
           ${lv ? `<div class="pf-tiles ov-lv">${cell('지지선', lv.support)}${cell('규칙 매수가', lv.buy)}${cell('규칙 손절가', lv.stop)}${cell('규칙 목표가', lv.sell)}</div>` : ''}
-          <p class="pf-note" style="margin-top:0">정해진 규칙으로 계산한 참고값이에요. 예측이나 투자 권유가 아니에요.${r.f.includes('earnings_unknown') ? ' <span>실적 발표일을 몰라 실적 임박 여부는 반영하지 못했어요.</span>' : ''}</p></section>`;
+          <p class="pf-note" style="margin-top:0">지금 자리를 요약한 설명이에요. 2019~2026년 S&amp;P 500 종목으로 확인해 보니 이 판정은 그 뒤 성과를 가르지 못했어요(석 달 뒤 오른 비율: '매수' 56%, '매수 금지' 61%). 사고파는 결정은 위의 검증된 조언을 먼저 보세요.${r.f.includes('earnings_unknown') ? ' <span>실적 발표일을 몰라 실적 임박 여부는 반영하지 못했어요.</span>' : ''}</p></section>`;
       }
 
       // ---------- 가격 흐름 ----------
@@ -25883,10 +26194,11 @@ ${input}
         const W = root.clientWidth, held = !!heldRow(d.ticker), s = [d.ticker, d.price, d.aiDone, held, W, range, window.THEME, analysisSeq, (d.bullCase || []).length].join('|'); if (!W || (s === sig && !force)) return; sig = s;
         const flags = computeRedFlags(analysisInputs).filter(x => x.rating === 'bad' || x.rating === 'warn').map(x => `${x.label}: ${x.text}`), good = (d.bullCase || []).slice(0, 4), bad = [...(d.bearCase || []), ...flags].slice(0, 5), li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
         const hasPx = d.history && d.history.length > 1, any = (d.finviz || []).some(x => rateMetric(x.key, x.raw));
-        root.innerHTML = `<div class="ov"><div class="ov-main">${hasPx ? verdictHtml(d, held) + '<div id="ovClaude"></div>' + priceHtml(d) : '<section class="pf-card"><div class="pf-skel">시세를 받지 못했어요. 설정에서 시세 서버 주소를 확인해 주세요.</div></section>'}
+        root.innerHTML = `<div class="ov"><div class="ov-main">${hasPx ? '<div id="ovAdvice"></div>' + verdictHtml(d, held) + '<div id="ovClaude"></div>' + priceHtml(d) : '<section class="pf-card"><div class="pf-skel">시세를 받지 못했어요. 설정에서 시세 서버 주소를 확인해 주세요.</div></section>'}
           ${any ? `<section class="pf-card"><div class="pf-h"><h2>다섯 가지 점검</h2><span class="pf-sub">누르면 자세한 자료로 이동해요</span></div>${checks(d)}<p class="pf-note">일반적인 경험칙으로 나눈 등급이에요. 업종마다 적정 수준이 다르니 같은 업종끼리 비교하세요.</p></section>` : ''}
           ${good.length || bad.length ? `<section class="pf-card ov-pc">${good.length ? `<div><h2><i class="fa-solid fa-plus pf-up"></i>좋은 점</h2><ul>${li(good)}</ul></div>` : ''}${bad.length ? `<div><h2><i class="fa-solid fa-minus pf-down"></i>조심할 점</h2><ul>${li(bad)}</ul></div>` : ''}</section>` : ''}</div><div class="ov-side">${sideHtml(d)}</div></div>`;
         if (hasPx) drawPrice(d);
+        if (window.AdvisorUI) window.AdvisorUI.stock();
         if (window.ClaudeDesk) window.ClaudeDesk.stock();
       }
       document.addEventListener('click', e => { const b = e.target.closest('[data-ov-range]'); if (b) { range = b.dataset.ovRange; paint(); const n = document.querySelector(`[data-ov-range="${range}"]`); if (n) n.focus({ preventScroll: true }); } });
@@ -29183,7 +29495,7 @@ ${input}
       // ---------- 화면 상태 ----------
       const V = { sub: 'acct', gear: false, newA: false, line: null, more: false, log: false, page: 0, rv: null, open: null, edit: null, tk: 0, detail: false };
       const NEW = () => ({ sym: '', name: '', side: 'buy', type: 'market', limit: '', mode: 'risk', val: String(C.rules.riskPct), stopK: '', stop: '', rep: false, target: '', tq: '1', trail: '', tif: 'gtc', tag: '', memo: '', arm: '' });
-      let T = NEW(), root = null, dock = null, ready = false, cv = null, L0 = null;
+      let T = NEW(), root = null, dock = null, ready = false, chH = 0, L0 = null;
       const cur = () => UI.cur === 'USD' ? 'USD' : 'KRW';
       const seg = (act, list, val, label) => `<div class="pf-seg" role="group" aria-label="${label}">${list.map(x => `<button type="button" data-act="${act}" data-v="${x[0]}" aria-pressed="${String(val) === String(x[0])}">${x[1]}</button>`).join('')}</div>`;
       const fld = (f, val, o) => { o = o || {}; return `<input class="pf-in" data-f="${f}" type="${o.t || 'number'}" ${o.t ? '' : 'step="any" min="0" inputmode="decimal"'} value="${esc(val)}" ${o.ph ? `placeholder="${o.ph}"` : ''} ${o.max ? `maxlength="${o.max}"` : ''} aria-label="${o.l || ''}">`; };
@@ -29329,9 +29641,9 @@ ${input}
         const mv = UI.moved && a.id === 'base' ? `<div class="sim-follow"><span>전에 쓰던 모의투자 기록을 옮겼어요. 이제 손절선과 목표선을 정해 둘 수 있어요.</span> ${btn('moved', '확인')}</div>` : '';
         return `${mv}<section class="pf-card" data-p="hero">${heroHtml()}</section><div data-p="away">${awayHtml()}</div><div data-p="pos">${posHtml()}</div><div data-p="wait">${waitHtml()}</div>`;
       }
-      const orderHtml = () => `<div class="sim-order"><section class="pf-card">${ticketHtml()}</section><div class="sim-side2"><section class="pf-card"><div data-chart class="sim-chart"></div></section><div data-p="waits">${T.sym ? waitHtml(T.sym) : ''}</div></div></div>`;
+      const orderHtml = () => `<div class="sim-order"><section class="pf-card">${ticketHtml()}</section><div class="sim-side2"><div data-chart class="sim-pro" style="min-height:${chH || 420}px"><div class="sim-msg"></div></div><div data-p="waits">${T.sym ? waitHtml(T.sym) : ''}</div></div></div>`;
 
-      // ---------- 캔들 차트 (주문·과거 연습 공용). 휠=확대, 드래그=이동, 더블클릭=처음 보기 ----------
+      // ---------- 캔들 차트 (과거 연습 전용: 종목과 날짜를 숨겨야 해서 공용 차트를 쓰지 않는다). 휠=확대, 드래그=이동, 더블클릭=처음 보기 ----------
       // 색은 어두운 화면 기준으로만 적는다. 밝은 화면에서는 앱 CSS 가 캔버스를 통째로 뒤집는다
       // d: { bars:[{t,o,h,l,c,v}], lines:[{v,c,t}], marks:{봉번호:[{buy,qty,price,note}]}, fp(가격 글자), msg }
       function mkChart(host) {
@@ -29370,13 +29682,15 @@ ${input}
       }
       const tr = s => typeof window.tr === 'function' ? window.tr(s) : s;
       const LC = { avg: '#f59e0b', stop: '#ef4444', target: '#10b981', wait: '#8b5cf6' };
+      // 주문 화면의 차트는 종목 분석의 차트 그 자체다(ChartShare). 여기서는 내 모의 매매의 선과 표시만 얹는다
       function chartPaint() {
-        const host = root && root.querySelector('[data-chart]'); if (!host || V.sub !== 'order') return; if (!cv || cv.host !== host) { if (cv) cv.off(); cv = mkChart(host); }
-        const s = T.sym, c = cs(), a = A(), fp = v => fmtN(v, c === 'KRW' ? 0 : 2); if (!s) { cv.set({ key: '', bars: null, msg: tr('종목을 고르면 차트가 나와요.'), fp }); return; }
-        const d = SER[s]; if (!d) { cv.set({ key: s, bars: null, msg: tr(LV[s] ? '차트를 받지 못했어요.' : '차트를 받는 중…'), fp }); return; }
-        const p = world(a).pos[s], k = T.side === 'buy' && !keepLine() ? { s: stopVal(), t: +T.target || null } : null, marks = {}; a.orders.forEach(o => { if (o.sym !== s || o.status !== 'filled') return; let i = d.d.length - 1; const day = E.dayOf(o.t1, o.cur); while (i > 0 && d.d[i] > day) i--; const f = E.factorSince(a, s, o.t1); (marks[i] = marks[i] || []).push({ buy: o.side === 'buy', qty: o.qty * f, price: o.price / f, note: o.tag }); });
-        const lines = [{ v: p ? E.costOf(p) / E.held(world(a), s) : null, c: LC.avg, t: '평균' }, { v: p ? E.lineS(p.guard) : null, c: LC.stop, t: '손절' }, { v: p && p.guard ? p.guard.target : null, c: LC.target, t: '목표' }, ...(k ? [{ v: k.s, c: LC.stop, t: '이 주문의 손절' }, { v: k.t, c: LC.target, t: '이 주문의 목표' }] : []), ...(T.type === 'limit' ? [{ v: +T.limit || null, c: LC.wait, t: '지정가' }] : []), ...E.openOrders(a, s).filter(o => num(o.limit)).map(o => ({ v: E.live(a, o).limit, c: LC.wait, t: '기다리는 주문' }))];
-        cv.set({ key: s, bars: d.d.map((x, i) => ({ t: x.slice(2).replace(/-/g, '.'), o: d.o[i], h: d.h[i], l: d.l[i], c: d.c[i], v: d.v[i] })), lines, marks, fp }, host.clientWidth < 500 ? 70 : 120);
+        const host = root && root.querySelector('[data-chart]'), CS = window.ChartShare; if (!host || !CS || V.sub !== 'order' || !on()) return;
+        const s = T.sym, st = s ? CS.mount(host, s, () => bg(chartPaint)) : (CS.home(), ''), ok = st === 'ok'; if (ok) host.style.minHeight = '';
+        host.classList.toggle('is-msg', !ok); const tx = ok ? '' : !s ? '종목을 고르면 차트가 나와요.' : st === 'wait' ? '차트를 받는 중…' : '차트를 받지 못했어요.', el = host.querySelector('.sim-msg'); if (el._t !== tx) { el._t = tx; el.textContent = tx; }
+        if (!s) return;
+        const a = A(), w = world(a), p = w.pos[s], k = T.side === 'buy' && !keepLine() ? { s: stopVal(), t: +T.target || null } : null, L = (v, c, t) => num(v) && v > 0 ? [{ v, c, t: tr(t) }] : [];
+        const marks = a.orders.filter(o => o.sym === s && o.status === 'filled').map(o => { const f = E.factorSince(a, s, o.t1), name = tr(o.side === 'buy' ? '매수' : '매도'); return { t: Math.floor(o.t1 / 1000), day: E.dayOf(o.t1, o.cur), buy: o.side === 'buy', price: o.price / f, name, tip: `${name} ${tr(sh(o.qty * f))} · ${price$(o.price / f, o.cur)}${o.tag ? ` · ${tr(o.tag)}` : ''}` }; });
+        CS.layer({ sym: s, marks, lines: [...L(p && E.costOf(p) / E.held(w, s), LC.avg, '평균'), ...L(p && E.lineS(p.guard), LC.stop, '손절'), ...L(p && p.guard && p.guard.target, LC.target, '목표'), ...(k ? [...L(k.s, LC.stop, '이 주문의 손절'), ...L(k.t, LC.target, '이 주문의 목표')] : []), ...(T.type === 'limit' ? L(+T.limit, LC.wait, '지정가') : []), ...E.openOrders(a, s).filter(o => num(o.limit)).flatMap(o => L(E.live(a, o).limit, LC.wait, '기다리는 주문'))] });
       }
 
       // ---------- 복기 ----------
@@ -29538,7 +29852,7 @@ ${input}
       function part(host, name, html) { const el = host && host.querySelector(`[data-p="${name}"]`); if (!el || el._h === html || typing(el)) return; swap(el, html); el._h = html; }
       function paint() { if (root && on()) paintMain(); if (dock && dock.getClientRects().length) paintDock(); }
       function paintMain() {
-        if (!root) return; const a = A(); if (readonly || !a) { root.innerHTML = `<section class="pf-card"><p>${ERRS.readonly}</p></section>`; return; }
+        if (!root) return; const a = A(), CS = window.ChartShare; if (CS) { chH = CS.off() || chH; if (V.sub !== 'order' || readonly || !a) CS.home(); } if (readonly || !a) { root.innerHTML = `<section class="pf-card"><p>${ERRS.readonly}</p></section>`; return; }
         const two = V.sub === 'stats' || V.sub === 'review', body = BODY[V.sub]();
         const tabs = `<nav class="sec-tabs" aria-label="모의투자 화면">${SUB.map(s => `<button type="button" data-act="sub" data-v="${s[0]}" ${V.sub === s[0] ? 'aria-current="true"' : ''}>${s[1]}</button>`).join('')}</nav>`;
         swap(root, `<div class="pf sim">${tabs}${broken ? '<div class="pf-warn">저장된 모의투자 기록을 읽지 못해 원본을 따로 보관했어요. 새 계좌로 시작하거나 다른 기기의 기록을 불러와 주세요.</div>' : ''}${V.sub === 'replay' ? '' : headHtml()}${V.gear && V.sub !== 'replay' ? gearHtml() : ''}${V.newA ? newHtml() : ''}${two ? `<div data-p="body" class="sim-body">${body}</div>` : body}</div>`); if (two) root.querySelector('[data-p="body"]')._h = body;

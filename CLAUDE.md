@@ -51,6 +51,10 @@
 - 순수 함수 모음이다(DOM·네트워크 금지). 임계값은 `CFG` 한 곳. 바꾸면 `node tools/test-forecast.mjs`가 통과해야 한다(미래 참조 없음·무작위 걸음에서 예측력 없음 검사 포함). 화면은 검증 결과를 넘어서는 확신을 말하지 않는다.
 - 예측 아레나(`mod-game`)의 경험치는 매매 횟수·수익이 아니라 점검·기록·보정에만 준다. 잠근 예측은 수정·삭제 기능을 만들지 않는다.
 
+## 조언 엔진 (`mod-advisor`) 변경 시
+- 순수 함수 모음이다(DOM·네트워크 금지). `CFG`의 계수·문턱값을 바꾸면 봉인 구간 검증이 무효가 되므로 새 자료로 다시 검증하기 전에는 바꾸지 않는다(`project-docs/ADVISOR_PROTOCOL.md`). `node --test tools/test-advisor.mjs`가 통과해야 한다.
+- 화면에는 `BT`의 과거 비율만 적고 기준선(전체 평균)을 항상 함께 보여 준다. 끝난 일봉만 넣는다(`fetchSpark` 금지).
+
 ## 포트폴리오 엔진 (`mod-portfolio`) 변경 시
 - 순수 함수 모음이다(DOM·네트워크 금지). 임계값은 `CFG` 한 곳. 바꾸면 `node tools/test-portfolio.mjs`가 통과해야 한다. 화면은 과거 값만 말하고 수익 예측·최적 비중을 만들지 않는다.
 
@@ -87,6 +91,8 @@
 | `mod-sim-engine` | 모의투자 엔진 `window.SimEngine` (체결·정산·통계·합치기·과거 연습, 순수 함수) | — |
 | `mod-sim` | 모의투자 탭(계좌·주문·복기·성과·과거 연습)과 옆 패널 주문 `window.SIM_UI` | sim- (CSS) |
 | `mod-quick` | 빠른 이동(Ctrl+K)·종목 화면 탭 `StockTabs`·구역 탭 `SecTabs`·왼쪽 메뉴의 내 종목 | qk- (CSS) |
+| `mod-advisor` | 조언 엔진 `window.Advisor` (위험 등급·비중·파는 선·투자법 의견, 순수 함수) | — |
+| `mod-advisor-ui` | 요약 탭의 '검증된 조언' 카드(`#ovAdvice`) `window.AdvisorUI` | adv- (CSS) |
 | `mod-overview` | 종목 화면 '요약' 탭(`#ovRoot`) `window.StockOverview` | ov- (CSS) |
 | `mod-claude` | PC의 Claude 연결·작업·화면(Claude 탭, 요약·차트의 Claude 카드, 종목 찾기 서랍) `window.ClaudeLink`·`window.ClaudeDesk` | cl- (CSS) |
 | `mod-update` | 새 버전 감지·업데이트 알림(`version.json` 비교) `window.AppUpdate` | upd (id) |
