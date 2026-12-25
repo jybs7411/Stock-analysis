@@ -49,13 +49,13 @@ fa_cdn = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.
 assert fa_cdn in html
 html = html.replace(fa_cdn, 'fa/css/all.min.css')
 assert 'cdn.tailwindcss.com' not in html
-# 차트 라이브러리: ui.js 가 core.js 를 상대 주소로 읽으므로 폴더 이름에 해시를 붙인다
+# 차트 라이브러리: 앱이 읽는 것은 funnest.js 하나(tools/vendor-funnest.mjs 가 만듦). 폴더 이름에 내용 해시를 붙인다
 fc_src = os.path.join(ROOT, 'vendor', 'funnest')
-fc_dir = 'vendor/funnest-' + hashlib.sha1((digest(os.path.join(fc_src, 'core.js')) + digest(os.path.join(fc_src, 'ui.js'))).encode()).hexdigest()[:10]
-assert html.count("'vendor/funnest/") == 2
+fc_dir = 'vendor/funnest-' + digest(os.path.join(fc_src, 'funnest.js'))
+assert html.count("'vendor/funnest/") == 1
 html = html.replace("'vendor/funnest/", f"'{fc_dir}/")
 shutil.rmtree(os.path.join(OUT, 'vendor'), ignore_errors=True)
-shutil.copytree(fc_src, os.path.join(OUT, *fc_dir.split('/')))
+shutil.copytree(fc_src, os.path.join(OUT, *fc_dir.split('/')), ignore=shutil.ignore_patterns('core.js', 'ui.js'))
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 
 # 4) PWA 파일

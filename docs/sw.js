@@ -1,9 +1,9 @@
 // PentAnalyst 서비스 워커 — 앱 껍데기(HTML·CSS·아이콘·글꼴)만 저장한다. 시세·검색 같은 API 응답은 절대 저장하지 않는다(항상 최신).
-// 3e5a012b51 는 build.py 가 내용 해시로 바꿔 넣는다 (배포할 때마다 캐시가 새로 만들어짐).
-const VERSION = '3e5a012b51';
+// abee17b14d 는 build.py 가 내용 해시로 바꿔 넣는다 (배포할 때마다 캐시가 새로 만들어짐).
+const VERSION = 'abee17b14d';
 const SHELL = 'pa-shell-' + VERSION;
 const RUNTIME = 'pa-runtime';
-const PRECACHE = ['./', 'app.css?v=1bfbcce6cd', 'fa/css/all.min.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/funnest-3493e523f7/core.js', 'vendor/funnest-3493e523f7/ui.js'];
+const PRECACHE = ['./', 'app.css?v=e4a159c47e', 'fa/css/all.min.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/funnest-df0cb03858/funnest.js'];
 const RUNTIME_HOSTS = ['cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {

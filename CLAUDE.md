@@ -110,6 +110,12 @@
 | `mod-lines` | 자동 작도 엔진 `window.AutoLines` (추세선·모양·진입/손절/목표, 순수 함수) | — |
 | `mod-fchart` | 차트 화면: Funnest Charts와 앱 차트 상태 연결, 오른쪽 클릭 연장선 `window.FChart` | fc- (CSS) |
 | `mod-lines-ui` | 차트의 자동 작도 표시와 카드(`#chLines`) `window.LinesUI` | al- (CSS) |
+| `mod-live` | 실시간 시세·호가·체결 받기 `window.Live` (화면 없음) | — |
+| `mod-book` | 호가·실시간 체결 칸 `window.BookPanel` | bk- (CSS) |
+| `mod-ladder` | 가격 사다리 `window.PriceLadder` | ld- (CSS) |
+| `mod-board` | 종목 화면의 한눈에 보기 보드 `window.Board` | bd- (CSS) |
+| `mod-live-ui` | 실시간 시세를 머리글·메뉴·차트에 반영 `window.LiveUI` | — |
+| `mod-peek` | 넓은 화면의 '고른 종목' 칸 `window.Peek` | pk- (CSS) |
 | `mod-overview` | 종목 화면 '요약' 탭(`#ovRoot`) `window.StockOverview` | ov- (CSS) |
 | `mod-claude` | PC의 Claude 연결·작업·화면(Claude 탭, 요약·차트의 Claude 카드, 종목 찾기 서랍) `window.ClaudeLink`·`window.ClaudeDesk` | cl- (CSS) |
 | `mod-update` | 새 버전 감지·업데이트 알림(`version.json` 비교) `window.AppUpdate` | upd (id) |
