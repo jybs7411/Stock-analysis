@@ -188,11 +188,16 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 - 3차(v1.98.0): `Advisor.heat`(과열 매도 신호, 해외 포함), `EXIT`·`EXIT_MIX`(시장별 기록), `SIGREC`(차트 기법 40가지 성적). 화면은 `heatHtml`·`recHtml`. 검증은 `tools/backtest/chart_lib.py`(지표·신호) → `chart_test.py`(채점, `RANDOM:n`은 무작위 시장) → `chart_verdict.py`·`chart_confirm.py`(판정) → `chart_ship.py`(화면 숫자), 규약과 결과는 `ADVISOR_PROTOCOL_3.md`.
 - 4차(v1.98.0) 자동 작도: `mod-lines`(`window.AutoLines`, 순수 함수)가 끝난 봉에서 추세·추세선·수평선·모양 12가지를 찾고(추세선·수평선의 지지와 돌파 4가지를 더해 신호 16가지) 진입·손절·목표를 계산한다. `read(bars)` → `{s: 상태, wait: 기다리는 계획, recent: 최근 10봉에 발동한 신호}`. 백테스트가 `index.html`에서 이 블록을 꺼내 그대로 돌리므로 바꾸면 성적이 무효가 된다.
 - **차트 화면 `mod-fchart`**(`window.FChart`, v1.101.0): Funnest Charts(`vendor/funnest/`, Apache-2.0)로 그린다. 앱의 차트 상태(`CH`: 봉·지표·프리셋·그림)가 원본이고, 라이브러리는 그리기와 조작만 맡는다.
+- **차트 표시 `mod-marks`**(`window.ChartMarks`, v1.103.0): `chDrawBehind`·`chDrawFront`가 부르는 덧그림이다. 겹친 거래량, 실적(E)·배당(D)·분할(S), 보이는 구간 매물대, 예상 범위(`Forecast.run`의 콘 그대로, 일봉만), 내 평단·매매(장부를 분할에 맞춰 다시 셈), 52주 고저. 켜고 끈 상태는 `pentanalyst_chart_look.marks`에 기본값과 다른 것만 저장한다.
+  - 거래량을 겹치면 `volume` 지표를 라이브러리 목록과 보조 칸 수에서 뺀다(지표 자체는 `CH.studies`에 남는다). 벽돌형 봉에서는 따로 칸을 쓴다.
+  - 숨기는 조건: Claude용 그림에는 거래량만 남긴다. 저장용 그림에는 평단·매매를 뺀다. 다시 보기 중에는 다음 실적·예상 범위·평단을 숨긴다. 모의투자 화면에는 평단·매매를 두지 않는다.
+  - 실적 발표일은 Worker `/api/earnings-dates?symbol=`(Yahoo `sp_earnings`)에서 받는다. 재배포 전에는 과거 발표일 없이 `deep.earnings.nextDate`만 쓴다. 배당·분할은 `parseYahooChart`가 `history.ev`에 붙인다.
   - 인스턴스마다 `CH.fc`. `chDraw` → `FChart.sync`가 봉·지표·그림·보기 구간(`fcView`)을 맞춘다. 화면에서 바꾼 것은 `pullStudies`·`pullDrawings`가 앱 상태로 되돌려 적는다. 차트를 다른 화면으로 옮길 때 보던 구간은 `fcKeep`이 지킨다.
   - 지표는 앱의 계산을 `pa_<id>`로 등록해 그대로 쓴다. 프리셋 신호·자동 작도·모의투자 선·일지는 `chDrawBehind`/`chDrawFront`를 라이브러리의 덧그림 자리에서 부른다(좌표는 `geometry`가 맞춘다).
   - 그림은 예전 저장 형식에 `style`만 더했다. 연장선은 그 안의 `extendLeft`/`extendRight`이고, 오른쪽 클릭 메뉴가 '앞/뒤'를 시간 순서로 바꿔 적는다.
   - v1.102.0: 라이브러리의 차트 종류 14가지, 직접 정하는 봉 주기, 종목 비교, 다시 보기, 상위 봉 지표, 글·붓·화살표·매매 계획 그림, 오른쪽 클릭 알림·모의 주문, 움직이는 주문선, 분할 차트 함께 이동을 앱에 연결했다. 봉은 `feed`가 종목·주기별로 따로 받는다(앱 상태를 바꾸지 않음). 다시 보기 중에는 지표를 그때까지의 봉으로 다시 계산하고 오늘 값으로 만든 칸을 가린다. Claude로 보내는 그림(`snap(I, true)`)에서는 직접 쓴 글·그림에 붙인 글·매매 계획 상자·알림선·주문선·장외 가격을 뺀다. 지표 칸 높이·비교 종목·설정은 이 기기에 저장한다. 앱이 읽는 파일은 `funnest.js` 하나다(`tools/vendor-funnest.mjs`가 만듦).
   - 라이브러리를 못 읽으면 예전 그리기(`chOld()`)로 돌아간다. 밝은 화면은 CSS 반전 대신 `flip`으로 앱의 색을 바꾼다. 도구 설정은 `pa-fc` 키에 두고 동기화하지 않는다.
+  - v1.104.0 그림 도구: 정의는 모두 `drawingDefs`에 있다. 평행 채널(`channel`)은 `inner`·`above`·`below` 줄 수를 옵션으로 갖고, 피보나치 채널(`fibchannel`)과는 `recast`로 종류만 바꾼다(점·옵션은 그대로). 피보나치 계열·피치포크·회귀 채널의 줄은 라이브러리의 `levels`(값·색·글·켜기)로 고친다. 회귀 채널(`regress`)·구간 매물대(`vprange`)는 두 점 사이의 봉으로 셈하므로 벽돌형 봉에서는 그리지 않고, 다시 보기에서는 그때까지의 봉만 쓰며, Claude용 그림에서는 뺀다. 예전 그리기(`chOld()`)에서는 새 종류가 보이지 않지만 저장은 남는다.
   - 왼쪽 아래 로고는 라이선스 표시라 끄지 않는다. 배포본에는 `build.py`가 `vendor/funnest-<해시>/`로 복사하고 서비스 워커가 미리 저장한다.
 - **실시간 자료 `mod-live`**(`window.Live`, v1.102.0): 브라우저가 바로 받는다(Worker를 거치지 않음, 키 없음). 데이터만 넘기고 그리지 않는다.
   - 시세: Yahoo 스트림(호가 없음). `mod-live-ui`가 1초에 한 번 머리글·왼쪽 메뉴·고른 종목 칸·차트의 **마지막 봉**에만 반영한다. 엔진·판정·저장에는 끝난 봉만 들어가고, 장외 가격은 봉에 넣지 않고 점선으로만 그린다. 새 봉이 시작되면 체결값으로 봉을 지어내지 않고 다시 받는다(61초부터 두 배씩 늦춤). 며칠·몇 주씩 묶은 봉은 실시간으로 움직이지 않으며, 그 마지막 봉은 자동 작도에 넣지 않는다.

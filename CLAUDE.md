@@ -110,6 +110,7 @@
 | `mod-lines` | 자동 작도 엔진 `window.AutoLines` (추세선·모양·진입/손절/목표, 순수 함수) | — |
 | `mod-fchart` | 차트 화면: Funnest Charts와 앱 차트 상태 연결, 오른쪽 클릭 연장선 `window.FChart` | fc- (CSS) |
 | `mod-lines-ui` | 차트의 자동 작도 표시와 카드(`#chLines`) `window.LinesUI` | al- (CSS) |
+| `mod-marks` | 차트 표시(겹친 거래량·실적/배당/분할·매물대·예상 범위·내 평단) `window.ChartMarks` | mk- (CSS) |
 | `mod-live` | 실시간 시세·호가·체결 받기 `window.Live` (화면 없음) | — |
 | `mod-book` | 호가·실시간 체결 칸 `window.BookPanel` | bk- (CSS) |
 | `mod-ladder` | 가격 사다리 `window.PriceLadder` | ld- (CSS) |

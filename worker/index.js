@@ -13,6 +13,7 @@
  *   GET /api/fundamentals?symbol=NVDA            -> 정리된 재무 지표 JSON
  *   GET /api/revisions?symbol=NVDA               -> EPS 추정치 변화(7/30/60/90일 전)·상향/하향 건수·최근 서프라이즈·업종 (리비전 랭크용)
  *   GET /api/deep?symbol=NVDA                    -> 실적·재무·애널리스트·수급·배당·뉴스 (심층 분석용)
+ *   GET /api/earnings-dates?symbol=AAPL -> 실적 발표일 {symbol, items:[{ts, est, act, surp, next}]} (지난 것과 다음 것)
  *   GET /api/calendar?type=earnings|economic|ipo|splits&from=YYYY-MM-DD&to=YYYY-MM-DD -> 야후 금융 달력 {type,from,to,items[]} (기간 최대 70일)
  *   GET /api/fred?ids=DGS10,DGS2,T10Y2Y,BAMLH0A0HYM2 -> (키 불필요) FRED 공식 금리·스프레드 시리즈 {series:{ID:{last,prev,d1,d5,d21,pct1y,t,v}}}
  *   GET /api/feargreed                           -> (키 불필요) CNN 공포·탐욕 지수 (비공식)
@@ -551,6 +552,25 @@ async function yahooVisual(body, retry = true) {
   return { total: res.total || 0, rows: (doc.rows || []).map(r => Object.fromEntries(ids.map((id, i) => [id, r[i]]))) };
 }
 
+// 한 종목의 실적 발표일(지난 것과 다음 것). 분기 말일이 아니라 실제로 발표한 때다. 컨퍼런스콜·주주총회 줄은 뺀다
+export function mapEarningsDates(rows, now = Date.now()) {
+  const n = v => (typeof v === 'number' && Number.isFinite(v) ? v : null), seen = new Set(), items = [];
+  (Array.isArray(rows) ? rows : []).forEach(r => {
+    const ts = Date.parse(r && r.startdatetime); if (!Number.isFinite(ts) || (r.eventname && !/earnings announcement/i.test(r.eventname))) return;
+    const act = n(r.epsactual), day = Math.floor(ts / 86400000); if (seen.has(day)) return; seen.add(day);
+    items.push({ ts: Math.floor(ts / 1000), est: n(r.epsestimate), act, surp: act === null ? null : n(r.epssurprisepct), next: ts > now });
+  });
+  return items.sort((a, b) => a.ts - b.ts);
+}
+async function fetchEarningsDates(symbol) {
+  const { rows } = await yahooVisual({
+    sortType: 'DESC', entityIdType: 'sp_earnings', sortField: 'startdatetime',
+    includeFields: ['ticker', 'eventname', 'startdatetime', 'epsestimate', 'epsactual', 'epssurprisepct'],
+    query: { operator: 'eq', operands: ['ticker', symbol] }, offset: 0, size: 100
+  });
+  return mapEarningsDates(rows);
+}
+
 async function fetchCalendar(type, from, to) {
   const query = extra => ({
     operator: 'and',
@@ -1007,11 +1027,15 @@ export default {
     }
 
     const symbol = (url.searchParams.get('symbol') || '').trim().toUpperCase();
-    if (url.pathname === '/api/chart' || url.pathname === '/api/fundamentals' || url.pathname === '/api/deep' || url.pathname === '/api/revisions') {
+    if (url.pathname === '/api/chart' || url.pathname === '/api/fundamentals' || url.pathname === '/api/deep' || url.pathname === '/api/revisions' || url.pathname === '/api/earnings-dates') {
       if (!SYMBOL_RE.test(symbol)) return json({ error: 'invalid symbol' }, 400, request, env);
     }
 
     try {
+      if (url.pathname === '/api/earnings-dates') {
+        return await cached(request, ctx, 6 * 3600, async () => json({ symbol, items: await fetchEarningsDates(symbol) }, 200, request, env, 6 * 3600));
+      }
+
       if (url.pathname === '/api/chart') {
         const range = RANGES.has(url.searchParams.get('range')) ? url.searchParams.get('range') : '1y';
         const interval = INTERVALS.has(url.searchParams.get('interval')) ? url.searchParams.get('interval') : '1d';
