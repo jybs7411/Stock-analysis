@@ -8147,6 +8147,8 @@
 "두 줄만 남기기": "Keep only the two lines",
 "피보나치 채널로 바꾸기": "Change to Fib channel",
 "평행 채널로 바꾸기": "Change to parallel channel",
-"+ 줄": "+ Line",
-"피보나치": "Fibonacci"
+"피보나치": "Fibonacci",
+"↑ 줄": "↑ line",
+"↓ 줄": "↓ line",
+"지금 보이는 차트에 월봉·주봉·일봉을 붙여서 네 가지 지표(이동평균·RSI·MACD·거래량), 가격대와 함께 읽어요. 내가 그은 추세선·채널·피보나치가 잘 맞는지도 봐요.": "Reads the chart on screen together with monthly, weekly and daily charts, the four indicators (moving averages, RSI, MACD, volume) and price levels. It also checks how well your trend lines, channels and Fibonacci lines fit."
 }

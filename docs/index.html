@@ -66,7 +66,7 @@
       document.documentElement.lang = L;
       window.setLang = function (l) { try { localStorage.setItem('pentanalyst_lang', l); } catch (e) { /* ignore */ } location.reload(); };
       window.tr = function (x) { return x; };
-      if (L !== 'ko') document.write('<script src="i18n/' + L + '.js?v=e6a6bd1140"><\/script>');
+      if (L !== 'ko') document.write('<script src="i18n/' + L + '.js?v=541d6b19ec"><\/script>');
       document.addEventListener('DOMContentLoaded', function () { document.querySelectorAll('.lang-btn').forEach(function (b) { b.classList.toggle('is-on', b.dataset.lang === L); }); });
     })();
   </script>
@@ -2586,7 +2586,7 @@ html[data-theme="light"] body [style*="color: #fbbf24" i]{color:#b48303 !importa
     let activeAppTab = 'analysis';
 
     // 앱 버전: 업데이트할 때마다 올린다 (화면 맨 아래에 표시).
-    const APP_VERSION = '1.104.0';
+    const APP_VERSION = '1.105.0';
     (function () { const el = document.getElementById('appVersion'); if (el) el.textContent = `PentAnalyst v${APP_VERSION}`; })();
 
     // ===== 미국장 개장/폐장 시계 (헤더) =====
@@ -27134,14 +27134,14 @@ ${input}
         };
         const band = (c, p, q, color, alpha) => { c.save(); c.globalAlpha = alpha; c.fillStyle = color; c.beginPath(); c.moveTo(...p[0]); c.lineTo(...p[1]); c.lineTo(...q[1]); c.lineTo(...q[0]); c.closePath(); c.fill(); c.restore(); };
         const count = (key, ko, en, max, def) => ({ key, label: L(ko, en), kind: 'number', default: def, min: 0, max, step: 1 }), BACK = { key: 'background', label: L('배경', 'Background'), kind: 'toggle', default: true };
-        const channel = { type: 'channel', name: L('평행 채널 (여러 줄)', 'Parallel channel (multi-line)'), icon: icon('channel'), group: 'line', clicks: 3, options: [count('inner', '안쪽 줄 수', 'Lines inside', 9, 1), count('above', '위로 더할 줄 수', 'Lines above', 10, 0), count('below', '아래로 더할 줄 수', 'Lines below', 10, 0), ...EXT, BACK] };
+        const channel = { type: 'channel', name: L('평행 채널 (여러 줄)', 'Parallel channel (multi-line)'), icon: icon('channel'), group: 'line', clicks: 3, options: [count('above', '위로 더할 줄 수', 'Lines above', 10, 0), count('below', '아래로 더할 줄 수', 'Lines below', 10, 0), count('inner', '안쪽 줄 수', 'Lines inside', 9, 1), ...EXT, BACK] };
         const inner = d => (d.style && d.style.options && d.style.options.middle === false && d.style.options.inner === undefined ? 0 : opt(channel, d, 'inner'));   // 예전에 '가운데 선'을 꺼 둔 채널
         const lanes = (d, off) => { const n = inner(d), up = opt(channel, d, 'above'), dn = opt(channel, d, 'below'), hi = off <= 0 ? 1 : -1, o = []; for (let k = 1; k <= n; k++) o.push([k / (n + 1), 0]); for (let k = 1; k <= up; k++) o.push([hi > 0 ? 1 + k : -k, 1]); for (let k = 1; k <= dn; k++) o.push([hi > 0 ? -k : 1 + k, 1]); return o; };
         channel.distance = (g, x, y, d) => { const s = lane(g, d, channel); return Math.min(...[0, 1].concat(d ? lanes(d, s.off).map(t => t[0]) : []).map(t => dist(x, y, ...s.line(t)[0], ...s.line(t)[1]))); };
         channel.render = (d, rc) => {
           const { painter: p, color } = rc, s = lane(rc, d, channel), w = rc.width(1.6), dash = rc.dash(), one = s.line(0), two = s.line(1); p.line(...one[0], ...one[1], color, w, dash); if (d.points.length < 3) return;
           const more = lanes(d, s.off), t = more.map(x => x[0]).concat(0, 1), lo = Math.min(...t), hi = Math.max(...t); if (rc.option('background')) { band(p.ctx, one, two, color, .08); if (lo < 0) band(p.ctx, s.line(lo), one, color, .035); if (hi > 1) band(p.ctx, two, s.line(hi), color, .035); }
-          p.line(...two[0], ...two[1], color, w, dash); more.forEach(([k, out]) => { const q = s.line(k); p.ctx.save(); p.ctx.globalAlpha = out ? .8 : .6; p.line(...q[0], ...q[1], color, out ? Math.max(1, w * .75) : 1, out ? dash : [4, 4]); p.ctx.restore(); });
+          p.line(...two[0], ...two[1], color, w, dash); more.forEach(([k, out]) => { const q = s.line(k); p.ctx.save(); p.ctx.globalAlpha = out ? 1 : .6; p.line(...q[0], ...q[1], color, out ? w : 1, out ? dash : [4, 4]); p.ctx.restore(); });
         };
         // 피보나치 줄: 값·색·글은 설정 창에서 줄마다 고치고, 더하고, 지울 수 있다
         const FIB = L('피보나치', 'Fibonacci'), HUE = ['#8B95A1', '#F04452', '#FF9F0A', '#12B886', '#3182F6', '#7048E8', '#8B95A1', '#E64980', '#0CA678', '#F76707', '#1C7ED6'], PRICES = { key: 'prices', label: L('가격 표시', 'Show prices'), kind: 'toggle', default: true }, LABELS = { key: 'labels', label: L('비율 표시', 'Show ratios'), kind: 'toggle', default: true };
@@ -27322,7 +27322,7 @@ ${input}
           out.push({ label: T('앞으로 연장 (오른쪽)'), checked: e.fwd, onSelect: () => setExt(I, d, e.back, !e.fwd) }, { label: T('뒤로 연장 (왼쪽)'), checked: e.back, onSelect: () => setExt(I, d, !e.back, e.fwd) }, { label: T(both ? '연장선 모두 지우기' : '양쪽으로 연장'), onSelect: () => setExt(I, d, !both, !both) }, 'separator');
         }
         if (d.type === 'channel') {
-          const n = lineCount(d); out.push({ label: T('안쪽에 줄 하나 더'), onSelect: () => setOpts(I, d, { inner: Math.min(9, n.inner + 1) }) }, { label: T('위로 줄 하나 더'), onSelect: () => setOpts(I, d, { above: Math.min(10, n.above + 1) }) }, { label: T('아래로 줄 하나 더'), onSelect: () => setOpts(I, d, { below: Math.min(10, n.below + 1) }) });
+          const n = lineCount(d); out.push({ label: T('위로 줄 하나 더'), onSelect: () => setOpts(I, d, { above: Math.min(10, n.above + 1) }) }, { label: T('아래로 줄 하나 더'), onSelect: () => setOpts(I, d, { below: Math.min(10, n.below + 1) }) }, { label: T('안쪽에 줄 하나 더'), onSelect: () => setOpts(I, d, { inner: Math.min(9, n.inner + 1) }) });
           if (n.inner || n.above || n.below) out.push({ label: T('두 줄만 남기기'), onSelect: () => setOpts(I, d, { inner: 0, above: 0, below: 0 }) });
           out.push({ label: T('피보나치 채널로 바꾸기'), onSelect: () => recast(I, d, 'fibchannel') }, 'separator');
         }
@@ -27337,7 +27337,7 @@ ${input}
       }
       function actions(I, d) {   // 손가락으로 쓸 때: 그림을 고르면 뜨는 막대의 단추
         if (!EXTENDS.has(d.type)) return []; const now = () => I.fc.w.chart.getDrawings().find(x => x.id === d.id) || d, e = extNow(I, d);
-        const kind = d.type === 'channel' ? [{ label: T('+ 줄'), onSelect: () => { const x = now(); setOpts(I, x, { inner: (lineCount(x).inner + 1) % 10 }); } }, { label: T('피보나치'), onSelect: () => recast(I, now(), 'fibchannel') }] : d.type === 'fibchannel' ? [{ label: T('평행 채널'), onSelect: () => recast(I, now(), 'channel') }] : [];
+        const kind = d.type === 'channel' ? [{ label: T('↑ 줄'), onSelect: () => { const x = now(); setOpts(I, x, { above: Math.min(10, lineCount(x).above + 1) }); } }, { label: T('↓ 줄'), onSelect: () => { const x = now(); setOpts(I, x, { below: Math.min(10, lineCount(x).below + 1) }); } }, { label: T('피보나치'), onSelect: () => recast(I, now(), 'fibchannel') }] : d.type === 'fibchannel' ? [{ label: T('평행 채널'), onSelect: () => recast(I, now(), 'channel') }] : [];
         return kind.concat([{ label: T('← 연장'), pressed: e.back, onSelect: () => { const x = now(), n = extNow(I, x); setExt(I, x, !n.back, n.fwd); } }, { label: T('연장 →'), pressed: e.fwd, onSelect: () => { const x = now(), n = extNow(I, x); setExt(I, x, n.back, !n.fwd); } }]).map(x => ({ ...x, onSelect: () => { x.onSelect(); setTimeout(() => { if (I.fc && I.fc.live && !I.fc.w.chart.drawingTool) I.fc.w.chart.selectDrawing(d.id); }, 0); } }));   // 라이브러리는 단추를 누르면 선택을 푼다. 줄을 이어서 더할 수 있게 다시 고른다
       }
 
@@ -33481,6 +33481,79 @@ ${input}
     })();
   </script>
 
+  <script id="mod-chartread">
+    // Claude 차트 판독에 보낼 자료를 만든다: 내가 그은 선의 가격·닿은 횟수, 일봉을 묶은 주봉·월봉. 순수 함수만 둔다(DOM·네트워크·저장소 금지)
+    (() => {
+      const CFG = { tol: .2, gap: 3, maxDraw: 12, maxLine: 14, weeks: 26, months: 24 };
+      const FIB = [0, .236, .382, .5, .618, .786, 1], FIBCH = [...FIB, 1.272, 1.618], EXT = [0, .618, 1, 1.272, 1.618, 2], FORK = [0, .5, 1];
+      const NAME = { trend: '추세선', ray: '연장선', hline: '수평선', hray: '수평 반직선', channel: '평행 채널', fibchannel: '피보나치 채널', fib: '피보나치 되돌림', fibext: '피보나치 확장', pitchfork: '피치포크', rect: '박스' };
+      const num = v => typeof v === 'number' && Number.isFinite(v), opt = (d, k, def) => { const o = d.style && d.style.options; return o && o[k] !== undefined ? o[k] : def; };
+      const count = (d, k, def, max) => { const v = Number(opt(d, k, def)); return Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : def; };
+      const levels = (d, def) => { const l = d.style && d.style.levels; return Array.isArray(l) ? l.filter(x => x && x.on !== false && num(Number(x.value))).map(x => Number(x.value)) : def; };
+
+      // 그림 하나를 '봉 번호 → 가격' 함수 여러 개로 바꾼다. idx 는 시각을 봉 번호로 바꾸는 함수. 로그 눈금에서는 화면에 곧게 보이는 선이 로그에서 곧다
+      function lines(d, idx, log) {
+        const P = (d.pts || []).map(q => ({ i: idx(q.t), p: q.p })); if (!NAME[d.type] || !P.length || P.some(q => !num(q.i) || !num(q.p) || (log && q.p <= 0))) return [];
+        const F = log ? Math.log : v => v, G = log ? Math.exp : v => v, [a, b, c] = P, flat = (name, p) => ({ name, at: () => p, flat: true });
+        if (d.type === 'hline' || d.type === 'hray') return [flat('', a.p)];
+        if (!b || Math.abs(b.i - a.i) < 1e-9 && !['rect', 'fib', 'fibext', 'pitchfork'].includes(d.type)) return [];
+        if (d.type === 'rect') return [flat('위', Math.max(a.p, b.p)), flat('아래', Math.min(a.p, b.p))];
+        if (d.type === 'fib') { const [x, y] = opt(d, 'reverse', false) ? [b, a] : [a, b], lg = opt(d, 'log', false) && a.p > 0 && b.p > 0; return levels(d, d.style ? FIB : FIBCH).map(v => flat(String(v), lg ? Math.exp(Math.log(y.p) + (Math.log(x.p) - Math.log(y.p)) * v) : y.p + (x.p - y.p) * v)); }
+        const m = (F(b.p) - F(a.p)) / (b.i - a.i), base = i => F(a.p) + m * (i - a.i);
+        if (d.type === 'trend' || d.type === 'ray') return [{ name: '', at: i => G(base(i)) }];
+        if (!c) return [];
+        if (d.type === 'fibext') return levels(d, EXT).map(v => flat(String(v), c.p + (b.p - a.p) * v));
+        if (d.type === 'pitchfork') {
+          const mid = { i: (b.i + c.i) / 2, v: (F(b.p) + F(c.p)) / 2 }; if (Math.abs(mid.i - a.i) < 1e-9) return [];
+          const k = (mid.v - F(a.p)) / (mid.i - a.i), out = []; levels(d, FORK).forEach(t => (t ? [1, -1] : [0]).forEach(s => { const q = { i: mid.i + (b.i - mid.i) * t * s, v: mid.v + (F(b.p) - mid.v) * t * s }; out.push({ name: t ? `${t}(${(F(b.p) >= F(c.p)) === (s > 0) ? '위' : '아래'})` : '가운데', at: i => G(q.v + k * (i - q.i)) }); })); return out;
+        }
+        const off = F(c.p) - base(c.i), row = (name, t) => ({ name, at: i => G(base(i) + off * t) });
+        if (d.type === 'fibchannel') return levels(d, FIBCH).map(v => row(String(v), v));
+        const up = off >= 0, n = opt(d, 'middle', true) === false && opt(d, 'inner') === undefined ? 0 : count(d, 'inner', 1, 9), out = [row(up ? '윗변' : '아랫변', 1), row(up ? '아랫변' : '윗변', 0)];
+        for (let k = 1; k <= n; k++) { const t = k / (n + 1); out.push(row(n === 1 ? '가운데' : `안쪽 아래에서 ${k}번째`, up ? t : 1 - t)); }
+        for (let k = 1, z = count(d, 'above', 0, 10); k <= z; k++) out.push(row(`위로 ${k}번째`, up ? 1 + k : -k));
+        for (let k = 1, z = count(d, 'below', 0, 10); k <= z; k++) out.push(row(`아래로 ${k}번째`, up ? -k : 1 + k));
+        return out;
+      }
+      // 선에 닿은 횟수. 받침: 위에 있다가 내려와 닿고 위에서 끝남, 막힘: 그 반대, 넘어감: 종가가 선의 반대쪽으로 감. 몇 봉 안에 이어진 것은 한 번으로 센다
+      function touches(h, atr, at, from, to) {
+        const r = { up: 0, down: 0, cross: 0 }, was = { up: -99, down: -99 };
+        for (let i = Math.max(1, Math.ceil(from)); i <= to; i++) {
+          const L = at(i), K = at(i - 1), tol = (atr[i] || 0) * CFG.tol, b = h[i], pv = h[i - 1].close; if (!num(L) || !num(K)) continue;
+          if ((b.close - L) * (pv - K) < 0) { r.cross++; continue; }
+          const k = pv > K && b.close > L && b.low <= L + tol ? 'up' : pv < K && b.close < L && b.high >= L - tol ? 'down' : ''; if (!k) continue; if (i - was[k] > CFG.gap) r[k]++; was[k] = i;
+        }
+        return r;
+      }
+      // h: 끝난 봉만. 답은 그림마다 { name, from, to, slope, lines:[{ name, price, atr, all, after }] }
+      function read(drawings, h, atr, idx, log) {
+        const n = h.length, last = n - 1, all = (Array.isArray(drawings) ? drawings : []).filter(d => d && NAME[d.type] && !d.pane && !(d.style && d.style.hidden)); if (n < 20 || !(atr[last] > 0)) return { items: [], left: 0 };
+        const items = all.slice(-CFG.maxDraw).map(d => {
+          const L = lines(d, idx, log).filter(x => num(x.at(last)) && x.at(last) > 0); if (!L.length) return null; const I = d.pts.map(q => idx(q.t)), i0 = Math.max(0, Math.min(...I)), i1 = Math.max(...I), day = i => (i > last ? null : h[Math.max(0, Math.round(i))].date), c = h[last].close;
+          const rows = L.map(x => ({ name: x.name, price: x.at(last), atr: (x.at(last) - c) / atr[last], all: touches(h, atr, x.at, i0, last), after: touches(h, atr, x.at, Math.floor(i1) + 1, last) })).sort((a, b) => Math.abs(a.atr) - Math.abs(b.atr)).slice(0, CFG.maxLine).sort((a, b) => b.price - a.price);
+          return { type: d.type, name: NAME[d.type], from: day(i0), to: day(i1), bars: Math.max(0, last - Math.floor(i1)), slope: L[0].flat ? null : L[0].at(last) - L[0].at(last - 1), lines: rows };
+        }).filter(Boolean);
+        return { items, left: all.length - items.length };
+      }
+      // 일봉을 주봉(월요일 기준)·월봉으로 묶는다. 마지막 봉은 아직 진행 중일 수 있다
+      function group(h, by) {
+        const key = s => { if (by === 'M') return s.slice(0, 7); const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); }, out = []; let k = null;
+        h.forEach(b => { if (!/^\d{4}-\d\d-\d\d/.test(b.date || '')) return; const q = key(b.date.slice(0, 10)), x = out[out.length - 1]; if (q !== k) { k = q; out.push({ date: b.date.slice(0, 10), open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 }); } else { x.high = Math.max(x.high, b.high); x.low = Math.min(x.low, b.low); x.close = b.close; x.volume += b.volume || 0; } });
+        return out;
+      }
+      const f = v => (Math.abs(v) >= 1000 ? v.toFixed(0) : Math.abs(v) < 1 ? v.toFixed(5) : v.toFixed(2)), sg = v => (v >= 0 ? '+' : '');
+      function linesText(r, iv) {
+        if (!r.items.length) return '';
+        const t = x => `받침 ${x.up}, 막힘 ${x.down}, 종가가 넘어감 ${x.cross}`;
+        return [`[내가 그은 선] ${iv} 기준. 선은 끝난 마지막 봉의 가격, 괄호는 종가와의 거리. '전체'에는 선을 그을 때 고른 자리도 들어 있고, '그 뒤'는 마지막으로 찍은 점 다음 봉부터만 센 것이야`].concat(r.items.flatMap((x, i) => [`${i + 1}. ${x.name} (${x.from || '앞날'} ~ ${x.to || '앞날'}에 찍음, 그 뒤 ${x.bars}봉${x.slope === null ? '' : `, 한 봉에 ${sg(x.slope)}${f(x.slope)}`})`, ...x.lines.map(l => `   - ${l.name ? l.name + ' ' : ''}${f(l.price)} (${sg(l.atr)}${l.atr.toFixed(1)} ATR) | 전체: ${t(l.all)} | 그 뒤: ${t(l.after)}`)]), r.left ? [`(이 밖의 그림 ${r.left}개는 뺐어)`] : []).join('\n');
+      }
+      function framesText(h) {
+        const row = (b, i, a) => `  ${b.date} ${f(b.open)}/${f(b.high)}/${f(b.low)}/${f(b.close)}${i ? ` ${sg(b.close - a[i - 1].close)}${((b.close / a[i - 1].close - 1) * 100).toFixed(1)}%` : ''}`, W = group(h, 'W'), M = group(h, 'M'), out = [];
+        if (M.length >= 6) out.push('[월봉] 첫 거래일 시/고/저/종 등락. 마지막 달은 진행 중일 수 있어', ...M.slice(-CFG.months).map(row)); if (W.length >= 10) out.push('[주봉] 첫 거래일 시/고/저/종 등락. 마지막 주는 진행 중일 수 있어', ...W.slice(-CFG.weeks).map(row)); return out.join('\n');
+      }
+      window.ChartRead = { CFG, lines, touches, read, group, linesText, framesText };
+    })();
+  </script>
   <script id="mod-claude">
     // ===== 이 PC의 Claude — window.ClaudeLink(연결·작업) · window.ClaudeDesk(화면) =====
     // PC 연결 프로그램(pc/claude-link.mjs, 127.0.0.1)이 Claude Code CLI 를 대신 불러 준다. 앱은 자료를 묶어 보내고 답을 받아 저장·표시한다.
@@ -33617,6 +33690,7 @@ ${input}
         [[252, 0, '52주'], [21, 1, '직전20일'], [61, 1, '직전60일']].forEach(([a, b, t]) => { const w = b ? h.slice(-a, -1) : h.slice(-a); if (w.length) { add(mx(w), t + ' 고점'); add(mn(w), t + ' 저점'); } }); add(h[n - 2].high, '전일 고가'); add(h[n - 2].low, '전일 저가');
         const sw = swings(h, 5, 250), sh = sw.filter(s => s.t === '고점').slice(-4), sl = sw.filter(s => s.t === '저점').slice(-4); sh.concat(sl).forEach(s => add(s.p, `스윙${s.t}(${h[s.i].date.slice(5)})`));
         if (CH.ticker === sym) arr(CH.drawings).forEach(d => { if (d.type === 'hline') add(d.pts[0].p, '내가 그은 수평선'); else if (d.type === 'rect') { add(Math.max(d.pts[0].p, d.pts[1].p), '내가 그린 박스 상단'); add(Math.min(d.pts[0].p, d.pts[1].p), '내가 그린 박스 하단'); } });
+        const my = myLines(sym); if (my) my.items.forEach((x, i) => { if (x.type !== 'hline' && x.type !== 'rect') x.lines.forEach(l => { if (Math.abs(l.atr) <= 6) add(l.price, `내 ${x.name} ${i + 1}번${l.name ? ' ' + l.name : ''}`); }); });
         X.sort((a, b) => a.p - b.p); const g = [];
         X.forEach(x => { const c = g[g.length - 1]; if (c && x.p - c.hi <= atr * .3) { c.hi = x.p; c.it.push(x); } else g.push({ lo: x.p, hi: x.p, it: [x] }); });
         const live = window.LinesUI && window.LinesUI.closed(h).length < n ? ' (진행 중인 봉)' : '', dist = p => `${(p - last) / atr >= 0 ? '+' : ''}${((p - last) / atr).toFixed(1)} ATR, ${pct((p / last - 1) * 100)}`, out = [`[기준] ${sym} 일봉, 기준일 ${h[n - 1].date}${live}, ${live ? '현재가' : '종가'} ${f(last)}, ATR14 ${f(atr)}`, '[레벨 지도] 위에서 아래로. 괄호는 현재가와의 거리, 겹침은 0.3 ATR 안에 모인 레벨 수']; let put = false;
@@ -33624,6 +33698,31 @@ ${input}
         const sp = a => a.map(s => `${h[s.i].date} ${f(s.p)} (${n - 1 - s.i}봉 전)`).join(' / ') || '없음'; out.push(`[최근 스윙] 고점: ${sp(sh)} | 저점: ${sp(sl)}`, '[최근 40봉] 날짜 시/고/저/종 등락 거래량');
         for (let i = Math.max(1, n - 40); i < n; i++) { const b = h[i]; out.push(`  ${b.date} ${f(b.open)}/${f(b.high)}/${f(b.low)}/${f(b.close)} ${pct((b.close / h[i - 1].close - 1) * 100, 2)} ${b.volume || 0}${i === n - 1 ? live : ''}`); }
         return out.join('\n');
+      }
+      // 내가 그은 선: 차트에 열려 있는 종목일 때만. 글·매매 계획·평단은 여기에 들어가지 않는다
+      function myLines(sym) {
+        if (CH.ticker !== sym || !arr(CH.drawings).length || !arr(CH.hist).length || !CH.tix) return null;
+        const n = window.LinesUI ? window.LinesUI.done(CH).n : CH.hist.length - 1, h = CH.hist.slice(0, n); if (h.length < 20) return null; const r = window.ChartRead.read(CH.drawings, h, TA.atr(h, 14), CH.tix.idxOfTime, !!CH.log); return r.items.length ? r : null;
+      }
+      // 월봉·주봉·일봉 작은 그림. 주봉 10·40, 월봉 10은 50일·200일 이동평균에 가까운 길이다
+      function drawFrame(g, h, x, y, w, ht, title, mas, show) {
+        const a = Math.max(0, h.length - show), v = h.slice(a), M = mas.map(m => ({ ...m, s: smaSeries(h.map(b => b.close), m.p).slice(a) })), R = 74, vh = ht * .16, y0 = y + 34, y1 = y + ht - 26, py = y1 - vh, X = i => x + 8 + (i + .5) * (w - R - 8) / v.length; let lo = Math.min(...v.map(b => b.low)), hi = Math.max(...v.map(b => b.high)); const pad = (hi - lo) * .05 || 1; lo -= pad; hi += pad; const Y = p => y0 + (hi - p) / (hi - lo) * (py - y0), vm = Math.max(1, ...v.map(b => b.volume || 0)), bw = Math.max(1, (w - R) / v.length * .65);
+        g.fillStyle = '#0f1318'; g.fillRect(x, y, w, ht); g.font = '600 17px "Segoe UI", sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#e2e8f0'; g.fillText(title, x + 10, y + 17); let tx = x + 20 + g.measureText(title).width; g.font = '14px "Segoe UI", sans-serif'; M.forEach(m => { g.fillStyle = m.c; g.fillText(m.t, tx, y + 17); tx += g.measureText(m.t).width + 12; });
+        for (let k = 0; k <= 4; k++) { const p = lo + (hi - lo) * k / 4; g.strokeStyle = '#1e2630'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, Y(p)); g.lineTo(x + w - R, Y(p)); g.stroke(); g.fillStyle = '#94a3b8'; g.fillText(p >= 1000 ? p.toFixed(0) : p < 1 ? p.toFixed(4) : p.toFixed(2), x + w - R + 6, Y(p)); }
+        v.forEach((b, i) => { const up = b.close >= b.open, c = up ? '#10b981' : '#f43f5e'; g.fillStyle = g.strokeStyle = c; g.beginPath(); g.moveTo(X(i), Y(b.high)); g.lineTo(X(i), Y(b.low)); g.stroke(); g.fillRect(X(i) - bw / 2, Math.min(Y(b.open), Y(b.close)), bw, Math.max(1, Math.abs(Y(b.open) - Y(b.close)))); g.globalAlpha = .45; g.fillRect(X(i) - bw / 2, y1 - (b.volume || 0) / vm * (vh - 6), bw, (b.volume || 0) / vm * (vh - 6)); g.globalAlpha = 1; });
+        M.forEach(m => { g.strokeStyle = m.c; g.lineWidth = 1.8; g.beginPath(); let on = false; m.s.forEach((q, i) => { if (!num(q)) return; on ? g.lineTo(X(i), Y(q)) : g.moveTo(X(i), Y(q)); on = true; }); g.stroke(); });
+        g.fillStyle = '#94a3b8'; [0, .33, .66].forEach(k => { const i = Math.floor(v.length * k); g.fillText(v[i].date.slice(0, 7), X(i), y + ht - 12); }); const L = v[v.length - 1].close; g.fillStyle = '#e2e8f0'; g.fillRect(x + w - R, Y(L) - 10, R, 20); g.fillStyle = '#0f1318'; g.fillText(L >= 1000 ? L.toFixed(0) : L < 1 ? L.toFixed(4) : L.toFixed(2), x + w - R + 6, Y(L));
+      }
+      const FRAME = { M: { n: '월봉', show: 60, ma: [{ p: 10, t: '10개월선', c: '#c084fc' }] }, W: { n: '주봉', show: 130, ma: [{ p: 10, t: '10주선', c: '#38bdf8' }, { p: 40, t: '40주선', c: '#c084fc' }] }, D: { n: '일봉', show: 130, ma: [{ p: 50, t: '50일선', c: '#38bdf8' }, { p: 200, t: '200일선', c: '#c084fc' }] } };
+      // 한 장에 붙인다: 위는 지금 보는 화면, 아래는 그 화면에 없는 봉 두 개. 차트가 화면에 없으면 월·주·일봉만
+      async function sheet(sym, h) {
+        const scr = chartPng(sym), have = scr ? CH.interval : '', R = window.ChartRead, set = { M: R.group(h, 'M'), W: R.group(h, 'W'), D: h }, want = (scr ? (have === 'D' ? ['W', 'M'] : have === 'W' ? ['D', 'M'] : ['D', 'W']) : ['D', 'W', 'M']).filter(k => set[k].length >= 12); if (!want.length) return scr ? { image: scr, names: [] } : null;
+        try {
+          const W = 1500, o = document.createElement('canvas'), g = o.getContext('2d'); let top = 0, im = null; if (scr) { im = new Image(); im.src = `data:image/png;base64,${scr.data}`; await im.decode(); top = Math.round(Math.min(900, im.height * W / im.width)); }
+          const solo = !scr && want.length === 3, H = 480; o.width = W; o.height = top + (top ? 8 : 0) + (solo ? H * 2 + 8 : H); g.fillStyle = '#334155'; g.fillRect(0, 0, o.width, o.height); if (im) { const w = Math.min(W, im.width * top / im.height); g.drawImage(im, (W - w) / 2, 0, w, top); }
+          let y = top + (top ? 8 : 0), list = want; const put = (k, x, w) => drawFrame(g, set[k], x, y, w, H, FRAME[k].n, FRAME[k].ma, FRAME[k].show); if (solo) { put('D', 0, W); y += H + 8; list = ['W', 'M']; } const w = (W - 8 * (list.length - 1)) / list.length; list.forEach((k, i) => put(k, i * (w + 8), w));
+          return { image: { type: 'image/png', data: o.toDataURL('image/png').split(',')[1] }, screen: !!scr, names: want.map(k => FRAME[k].n) };
+        } catch (e) { return scr ? { image: scr, screen: true, names: [] } : null; }
       }
       function chartPng(sym) {
         if (CH.ticker !== sym || !CH.W || !arr(CH.hist).length || !$('dashChartCol') || !$('dashChartCol').offsetParent) return null;
@@ -33648,10 +33747,10 @@ ${input}
           const c = cur(sym), nm = c ? c.d.name || sym : sym;
           return { web: true, prompt: `오늘은 ${today()}이야. ${nm} (${sym})에 대해 웹에서 최근 30일 뉴스, 가장 최근 실적과 회사 전망(가이던스), 애널리스트 의견 변화, 다가오는 일정을 찾아 정리해. 회사 발표와 주요 언론을 먼저 보고, 중요한 사실은 서로 다른 출처 두 곳에서 확인해. 날짜를 꼭 쓰고, 확인하지 못한 것은 "미확인"이라고 써. 사실마다 끝에 [출처 이름](URL) 링크를 붙여. ${STYLE}\n소제목은 그대로 써:\n## 한눈에\n(두세 문장: 지금 이 회사에서 가장 중요한 일)\n## 최근 소식\n(불릿 4~7개, 날짜 먼저, 주가에 좋은지 나쁜지 이유와 함께)\n## 최근 실적과 회사 전망\n(매출·이익·예상 대비·가이던스)\n## 의견이 갈리는 지점\n(낙관과 비관이 각각 무엇을 근거로 하는지)\n## 다가오는 일정\n## 앱의 규칙 신호와 비교하면\n(규칙이 못 보는 사실이 있는지. 점수나 판정을 새로 만들지는 마)\n${END}\n\n앱이 가진 자료(시세·재무는 이 값을 우선):\n${c ? stockText(sym, c) : ruleText(sym)}` };
         },
-        chart({ sym }) {
+        async chart({ sym }) {
           const c = cur(sym); if (!c || c.h.length < 60) return null;
-          const image = chartPng(sym), st = image ? { 보고있는_봉: CH_IV[CH.interval].name, 표시구간: CH.fc ? window.FChart.dates(CH) : CH.range, 적용한_프리셋: CH.presetId ? CHART_PRESETS[CH.presetId].name : null, 내가_그은_선: arr(CH.drawings).length } : null;
-          return { image, prompt: `주식 차트를 읽어 줘. ${image ? '첨부 이미지는 사용자가 지금 보고 있는 차트 화면이야. 이미지에서 눈으로 읽은 것과 표의 숫자에서 읽은 것을 구분하고, 이미지는 모양을 확인하는 데만 써. ' : ''}아래 자료에 있는 것만 근거로 써. 뉴스·실적처럼 자료에 없는 사실은 쓰지 마. ${FOUR} 진입·손절·목표 가격은 [레벨 지도]에 있는 가격에서만 고르고 ATR 거리와 손익비를 계산해. 겹침은 여러 가격이 모여 있다는 뜻일 뿐 더 강하다는 증거는 아니야. ${STYLE}\n소제목은 그대로 써:\n## 한 줄 결론\n(관망 / 눌림 대기 / 분할 접근 / 비중 축소 중 하나 + 확신도 낮음·보통·높음 + 이유 한 문장)\n## 차트에서 읽은 것\n(추세·구조·거래량·가격 반응 3~5개)\n## 네 지표 정리\n(지표마다 한 줄: 값, 어느 쪽인지)\n## 시나리오\n(상승·횡보·하락을 표로: 조건 가격 | 다음에 볼 가격 | 볼 신호)\n## 진입·손절 후보\n(레벨과 근거, 손익비)\n## 틀렸다는 신호\n## 이 자료로는 모르는 것\n${END}\n\n${st ? `[화면 상태] ${JSON.stringify(st)}\n` : ''}${ruleText(sym)}\n[일봉 지표] 끝난 일봉 기준. 지표 값은 이것만 써 ${JSON.stringify(facts(c.h))}\n${packet(sym, c.h)}` };
+          const my = myLines(sym), iv = CH.ticker === sym ? CH_IV[CH.interval].name : '', sh = await sheet(sym, c.h), image = sh && sh.image, st = sh && sh.screen ? { 보고있는_봉: CH_IV[CH.interval].name, 표시구간: CH.fc ? window.FChart.dates(CH) : CH.range, 적용한_프리셋: CH.presetId ? CHART_PRESETS[CH.presetId].name : null, 내가_그은_선: arr(CH.drawings).length } : null;
+          return { image, prompt: `주식 차트를 읽어 줘. ${image ? '첨부 이미지는 한 장이고 ' + [sh.screen ? '맨 위는 사용자가 지금 보고 있는 차트 화면' : '', sh.names.length ? `${sh.screen ? '아래는' : ''} 앱이 일봉을 묶어 그린 ${sh.names.join('·')}` : ''].filter(Boolean).join(', ') + '이야. 이미지에서 눈으로 읽은 것과 표의 숫자에서 읽은 것을 구분하고, 이미지는 모양을 확인하는 데만 써. ' : ''}아래 자료에 있는 것만 근거로 써. 뉴스·실적처럼 자료에 없는 사실은 쓰지 마. ${FOUR} 진입·손절·목표 가격은 [레벨 지도]에 있는 가격에서만 고르고 ATR 거리와 손익비를 계산해. 겹침은 여러 가격이 모여 있다는 뜻일 뿐 더 강하다는 증거는 아니야. ${my ? '사용자가 그은 선은 칭찬하지 말고 냉정하게 평가해. 선은 지나간 고점·저점에 맞춰 긋기 때문에 전체 횟수는 많게 나오기 쉬우니, 그 뒤의 횟수를 더 무겁게 보고 그 뒤 봉이 적으면 아직 모른다고 써. ' : ''}${STYLE}\n소제목은 그대로 써:\n## 한 줄 결론\n(관망 / 눌림 대기 / 분할 접근 / 비중 축소 중 하나 + 확신도 낮음·보통·높음 + 이유 한 문장)\n## 차트에서 읽은 것\n(추세·구조·거래량·가격 반응 3~5개)\n## 큰 흐름과 작은 흐름\n(월봉·주봉·일봉이 각각 어느 쪽인지 한 줄씩, 서로 맞는지 어긋나는지 한 문장)\n${my ? '## 내가 그은 선\n(선마다: 잘 맞는지·애매한지·안 맞는지와 횟수 근거, 지금 가격과의 거리, 다시 긋는다면 어디를 고칠지. 피보나치는 실제로 반응한 비율만 짚어)\n' : ''}## 네 지표 정리\n(지표마다 한 줄: 값, 어느 쪽인지)\n## 시나리오\n(상승·횡보·하락을 표로: 조건 가격 | 다음에 볼 가격 | 볼 신호)\n## 진입·손절 후보\n(레벨과 근거, 손익비)\n## 틀렸다는 신호\n## 이 자료로는 모르는 것\n${END}\n\n${st ? `[화면 상태] ${JSON.stringify(st)}\n` : ''}${ruleText(sym)}\n[일봉 지표] 끝난 일봉 기준. 지표 값은 이것만 써 ${JSON.stringify(facts(c.h))}\n${packet(sym, c.h)}\n${window.ChartRead.framesText(c.h)}${my ? '\n' + window.ChartRead.linesText(my, iv) : ''}` };
         },
         async macro() {
           const NM = { '^GSPC': 'S&P 500', '^IXIC': '나스닥', '^RUT': '러셀 2000', '^VIX': 'VIX', '^TNX': '미 10년 국채금리(%)', 'DX-Y.NYB': '달러지수', 'KRW=X': '달러/원', 'EURUSD=X': '유로/달러', 'CL=F': 'WTI 유가', 'GC=F': '금' }, q = await fetchQuotes(Object.keys(NM)).catch(() => null);
@@ -33768,7 +33867,7 @@ ${input}
       function chart() {
         const el = $('chClaude'), d = currentAnalysisData; if (!el || !d) return; const key = `chart|${d.ticker}`;
         if (!ready() && !desktop() && !store().notes[key]) { el.innerHTML = ''; return; }
-        el.innerHTML = noteCard(key, 'chart', { sym: d.ticker }, 'Claude 차트 판독', '지금 보이는 차트 화면과 네 가지 지표(이동평균·RSI·MACD·거래량), 가격대를 함께 읽어요. 내가 그은 수평선과 박스도 반영해요.', '차트 읽어 달라고 하기');
+        el.innerHTML = noteCard(key, 'chart', { sym: d.ticker }, 'Claude 차트 판독', '지금 보이는 차트에 월봉·주봉·일봉을 붙여서 네 가지 지표(이동평균·RSI·MACD·거래량), 가격대와 함께 읽어요. 내가 그은 추세선·채널·피보나치가 잘 맞는지도 봐요.', '차트 읽어 달라고 하기');
       }
 
       // ---------- 종목 찾기 ----------

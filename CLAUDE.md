@@ -118,6 +118,7 @@
 | `mod-live-ui` | 실시간 시세를 머리글·메뉴·차트에 반영 `window.LiveUI` | — |
 | `mod-peek` | 넓은 화면의 '고른 종목' 칸 `window.Peek` | pk- (CSS) |
 | `mod-overview` | 종목 화면 '요약' 탭(`#ovRoot`) `window.StockOverview` | ov- (CSS) |
+| `mod-chartread` | Claude 차트 판독 자료 `window.ChartRead` (내가 그은 선의 가격·닿은 횟수, 주봉·월봉 묶기, 순수 함수) | — |
 | `mod-claude` | PC의 Claude 연결·작업·화면(Claude 탭, 요약·차트의 Claude 카드, 종목 찾기 서랍) `window.ClaudeLink`·`window.ClaudeDesk` | cl- (CSS) |
 | `mod-update` | 새 버전 감지·업데이트 알림(`version.json` 비교) `window.AppUpdate` | upd (id) |
 | `mod-watch` | 관심종목 탭(저장·알림·리스크) | watch / wl |

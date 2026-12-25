@@ -152,6 +152,7 @@ bridge/scripts(DB) → features.py (Drive 시세로 지표·점수)
 **앱 `mod-claude`** — `window.ClaudeLink`(연결·`ask`), `window.ClaudeDesk`(화면)
 - 작업은 `BUILD[종류]`(자료를 묶어 프롬프트를 만듦)와 `DONE[종류]`(답을 검사해 저장) 한 쌍이다: `opinion` 규칙 신호 의견, `macrofit` 거시 영향(거시 자료가 없으면 `macro`를 먼저 받음), `news` 뉴스·실적 조사, `chart` 차트 판독, `macro` 거시 브리핑, `scan` 관심종목 살펴보기, `screen` 종목 찾기, `pull` 눌림목 해설.
 - 차트 판독 자료: 화면 이미지(`chSnapCanvas`, 매매일지 표시는 끄고 찍음), 네 지표(`facts`: 이동평균 50·200, RSI, MACD, 거래량. ATR·52주·수익률은 가격 크기용), 레벨 지도(0.3 ATR 안에서 겹치는 가격을 묶음), 스윙, 최근 40봉.
+  - v1.105.0: 이미지는 한 장(`sheet`)으로, 위에 지금 화면, 아래에 그 화면에 없는 월·주·일봉을 붙인다(연결 프로그램은 그대로). 사용자가 그은 추세선·연장선·채널·피보나치·피치포크·수평선·박스는 `mod-chartread`(`window.ChartRead`, 순수 함수)가 선별 가격과 닿은 횟수로 바꾼다. 횟수는 전체와 마지막 점을 찍은 뒤를 나눠 센다. 글·매매 계획·평단과 셈하는 그림(회귀 채널·구간 매물대·VWAP)은 보내지 않는다. 주봉 26개·월봉 24개의 시고저종도 함께 보낸다. 시험은 `node --test tools/test-chartread.mjs`.
 - `macro`·`scan`·`screen`은 JSON으로 받는다. `scan`의 판정·가격대는 답이 아니라 앱 규칙 값을 넣고, `screen`의 티커는 `fetchQuotes`로 확인해 시세가 없으면 뺀다.
 - Claude 없이 계산하는 것: 눌림목 후보, 지난 5거래일 되돌아보기(5일 전 일봉까지만으로 규칙을 다시 계산).
 - 저장: 결과 `pentanalyst_ai_v1`(GSYNC `MERGERS`에서 항목별 최신), 조건 `pentanalyst_ai_cond`. 토큰·작업 번호·자동 실행 설정은 `pentanalyst_bridge_*`(동기화 제외). 새로 고쳐도 진행 중인 작업을 이어받는다.
